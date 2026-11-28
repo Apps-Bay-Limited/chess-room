@@ -1,4 +1,3 @@
-- Empieza una partida con Quick Play y retoma las pendientes con Continue Game.
-- Practica más problemas, incluidos mates en dos, con pistas y explicaciones más claras.
-- Sigue tu progreso en problemas y aperturas desde una interfaz renovada y más fácil de usar.
-- Disfruta de relojes más claros, coordenadas opcionales y controles mejorados para evitar errores al promocionar peones o gestionar partidas guardadas.
+- Nuevos tableros realistas de Nogal, Esmeralda y Mármol, además de piezas de Madera Tallada y Mármol Pulido para Premium.
+- Interfaz y tipografía mejoradas con animaciones más fluidas para una experiencia de juego más ágil.
+- Previsualiza y personaliza temas de tablero y piezas directamente en Configuración, con más beneficios de Premium.

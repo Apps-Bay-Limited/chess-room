@@ -1,0 +1,3 @@
+- Nuove scacchiere realistiche Noce, Smeraldo e Marmo, più i set di pezzi Legno Intagliato e Marmo Lucido per Premium.
+- Interfaccia e tipografia rifinite con animazioni della scacchiera più fluide per un'esperienza di gioco più reattiva.
+- Visualizza in anteprima e personalizza temi e pezzi direttamente nelle Impostazioni, con vantaggi Premium ampliati.

@@ -1,0 +1,3 @@
+- New realistic Walnut, Emerald, and Marble boards, plus Carved Wood and Polished Marble piece sets for Premium.
+- Polished interface, typography, and smoother board animations for a more responsive playing feel.
+- Preview and customise board themes and piece sets directly in Settings, with expanded Premium benefits.

@@ -1,4 +1,3 @@
-- Lancez une partie avec Quick Play et reprenez vos parties en cours avec Continue Game.
-- Plus de problèmes, dont des mats en deux coups, avec indices et explications plus claires.
-- Suivez vos progrès dans les problèmes et les ouvertures grâce à une interface repensée, plus simple à utiliser.
-- Des pendules plus lisibles, des coordonnées en option et une gestion plus sûre des promotions et des parties enregistrées.
+- Nouveaux échiquiers réalistes Noyer, Émeraude et Marbre, ainsi que des pièces Bois Sculpté et Marbre Poli pour Premium.
+- Interface affinée, typographie soignée et animations plus fluides pour un jeu encore plus agréable.
+- Prévisualisez et personnalisez vos échiquiers et pièces directement dans les Réglages, avec des avantages Premium enrichis.

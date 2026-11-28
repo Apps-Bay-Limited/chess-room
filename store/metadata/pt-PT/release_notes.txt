@@ -1,4 +1,3 @@
-- Comece uma partida com Quick Play e retome as partidas por terminar com Continue Game.
-- Pratique mais problemas, incluindo mates em dois lances, com dicas e explicações mais claras.
-- Acompanhe o seu progresso nos problemas e nas aberturas numa interface renovada e mais fácil de usar.
-- Relógios mais claros, coordenadas opcionais e controlos mais seguros para promover peões e gerir partidas guardadas.
+- Novos tabuleiros realistas Nogueira, Esmeralda e Mármore, além dos conjuntos de peças Madeira Esculpida e Mármore Polido no Premium.
+- Interface e tipografia aperfeiçoadas, com animações mais fluidas para uma sensação de jogo mais responsiva.
+- Pré-visualize e personalize temas de tabuleiro e peças diretamente nas Definições, com benefícios Premium alargados.
