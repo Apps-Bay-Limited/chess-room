@@ -14,10 +14,11 @@ class GameInfoAndControls extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const SizedBox(height: 10),
         MovesUndoRedoRow(appModel),
-        const SizedBox(height: 10),
-        Timers(appModel),
+        if (appModel.timeLimit != 0) ...[
+          const SizedBox(height: 10),
+          Timers(appModel),
+        ],
       ],
     );
   }

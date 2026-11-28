@@ -1,4 +1,5 @@
 import 'package:chess_room/model/app_model.dart';
+import 'package:chess_room/util/app_design.dart';
 import 'package:flutter/cupertino.dart';
 
 import 'game_options/ai_difficulty_picker.dart';
@@ -13,30 +14,20 @@ class GameOptions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      // padding: EdgeInsets.zero,
-      // physics: ClampingScrollPhysics(),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // GameModePicker(
-        //   appModel.playerCount,
-        //   appModel.setPlayerCount,
-        // ),
-        const SizedBox(height: 20),
-        appModel.playerCount == 1
-            ? Column(
-                children: [
-                  AIDifficultyPicker(
-                    appModel.aiDifficulty,
-                    (value) => appModel.setAIDifficulty(value ?? 1),
-                  ),
-                  const SizedBox(height: 40),
-                  SidePicker(
-                    appModel.selectedSide,
-                    (value) => appModel.setPlayerSide(value ?? Player.player1),
-                  ),
-                  const SizedBox(height: 40),
-                ],
-              )
-            : Container(),
+        if (appModel.playerCount == 1) ...[
+          AIDifficultyPicker(
+            appModel.aiDifficulty,
+            (value) => appModel.setAIDifficulty(value ?? 1),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          SidePicker(
+            appModel.selectedSide,
+            (value) => appModel.setPlayerSide(value ?? Player.player1),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
         TimeLimitPicker(
           selectedTime: appModel.timeLimit,
           setFunc: (value) => appModel.setTimeLimit(value ?? 0),

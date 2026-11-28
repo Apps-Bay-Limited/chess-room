@@ -2,6 +2,7 @@ import 'package:chess_room/generated/l10n.dart';
 import 'package:chess_room/util/app_design.dart';
 import 'package:chess_room/util/premium.dart';
 import 'package:chess_room/views/components/premium/premium_paywall.dart';
+import 'package:chess_room/views/components/shared/game_surface.dart';
 import 'package:chess_room/views/components/shared/menu_button.dart';
 import 'package:flutter/cupertino.dart';
 
@@ -20,33 +21,30 @@ class PremiumLockedPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = S.of(context);
-    return Container(
+    return GameCard(
       key: const ValueKey('premium-locked-panel'),
-      padding: const EdgeInsets.all(AppSpacing.xl),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border.all(color: AppColors.divider),
-        borderRadius: BorderRadius.circular(AppRadius.md),
-      ),
+      highlighted: true,
+      padding: const EdgeInsets.all(18),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(CupertinoIcons.lock_fill,
-              size: 32, color: AppColors.accent),
-          const SizedBox(height: AppSpacing.md),
+          const IconMedallion(
+            icon: CupertinoIcons.lock_fill,
+            size: 46,
+            iconSize: 22,
+          ),
+          const SizedBox(height: 12),
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 16,
-              height: 1.4,
-            ),
+            style: AppTypography.body,
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: 14),
           MenuButton(
             key: const ValueKey('premium-locked-unlock'),
             label: strings.Premium_Unlock,
+            icon: CupertinoIcons.sparkles,
+            width: double.infinity,
             onTap: () => showPremiumPaywall(context, feature: feature),
           ),
         ],
@@ -72,9 +70,13 @@ class PremiumAllowanceLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = S.of(context);
-    return Text(
-      isPremium ? strings.Premium_Unlimited : describeRemaining(strings, remaining),
-      style: const TextStyle(color: AppColors.accent, fontSize: 14),
+    return StatusPill(
+      label: isPremium
+          ? strings.Premium_Unlimited
+          : describeRemaining(strings, remaining),
+      icon: isPremium ? CupertinoIcons.sparkles : CupertinoIcons.bolt_fill,
+      color: isPremium ? AppColors.success : AppColors.accent,
+      dense: true,
     );
   }
 }

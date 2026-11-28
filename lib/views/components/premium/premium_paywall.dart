@@ -4,6 +4,7 @@ import 'package:chess_room/util/ads_manager.dart';
 import 'package:chess_room/util/app_design.dart';
 import 'package:chess_room/util/premium.dart';
 import 'package:chess_room/util/premium_purchase_service.dart';
+import 'package:chess_room/views/components/shared/game_surface.dart';
 import 'package:chess_room/views/components/shared/menu_button.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
@@ -51,15 +52,22 @@ class PremiumPaywall extends StatelessWidget {
         return Container(
           key: const ValueKey('premium-paywall'),
           padding: const EdgeInsets.only(
-            left: AppSpacing.xl,
-            right: AppSpacing.xl,
-            top: AppSpacing.xl,
-            bottom: AppSpacing.xxl,
+            left: 18,
+            right: 18,
+            top: 12,
+            bottom: 20,
           ),
           decoration: const BoxDecoration(
-            color: AppColors.surface,
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xff2E281F), AppColors.surface],
+            ),
             borderRadius: BorderRadius.vertical(
               top: Radius.circular(AppRadius.lg),
+            ),
+            border: Border(
+              top: BorderSide(color: AppColors.accentBorder, width: 1.1),
             ),
           ),
           child: SafeArea(
@@ -69,66 +77,73 @@ class PremiumPaywall extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppColors.divider,
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
                   Row(
                     children: [
-                      const Icon(CupertinoIcons.sparkles,
-                          color: AppColors.accent, size: 24),
-                      const SizedBox(width: AppSpacing.md),
+                      const IconMedallion(
+                        icon: CupertinoIcons.sparkles,
+                        size: 40,
+                        iconSize: 20,
+                      ),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Text(
                           strings.Premium,
-                          style: const TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: 22,
-                            fontWeight: FontWeight.w700,
+                          style: AppTypography.title.copyWith(
+                            color: AppColors.accentBright,
                           ),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    _lockedReason(strings, feature),
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 16,
-                      height: 1.4,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
+                  const SizedBox(height: 10),
+                  Text(_lockedReason(strings, feature), style: AppTypography.body),
+                  const SizedBox(height: 6),
                   Text(
                     strings.Premium_Description,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 14,
-                      height: 1.4,
-                    ),
+                    style: AppTypography.bodyMuted,
                   ),
-                  const SizedBox(height: AppSpacing.lg),
+                  const SizedBox(height: 14),
                   for (final benefit in premiumBenefits(strings))
                     Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                      padding: const EdgeInsets.only(bottom: 8),
                       child: _Benefit(benefit),
                     ),
-                  const SizedBox(height: AppSpacing.lg),
+                  const SizedBox(height: 14),
                   if (!appModel.isPremium)
                     MenuButton(
                       key: const ValueKey('premium-paywall-buy'),
                       label: price == null
                           ? strings.Premium_Unlock
                           : strings.Premium_Unlock_With_Price(price),
+                      icon: CupertinoIcons.sparkles,
+                      width: double.infinity,
                       onTap: canBuy ? service.buyPremium : null,
                     ),
                   CupertinoButton(
                     key: const ValueKey('premium-paywall-restore'),
-                    padding:
-                        const EdgeInsets.symmetric(vertical: AppSpacing.md),
-                    onPressed:
-                        service.isStoreFlowActive ? null : service.restorePurchases,
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    onPressed: service.isStoreFlowActive
+                        ? null
+                        : service.restorePurchases,
                     child: Text(
                       strings.Restore_Purchases,
                       style: const TextStyle(
-                          color: AppColors.accent, fontSize: 15),
+                        fontFamily: AppTypography.fontFamily,
+                        color: AppColors.accent,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                   if (premiumStatusText(strings, appModel) case final status?)
@@ -138,23 +153,26 @@ class PremiumPaywall extends StatelessWidget {
                         status,
                         textAlign: TextAlign.center,
                         style: TextStyle(
+                          fontFamily: AppTypography.fontFamily,
                           color: appModel.isPremium
                               ? AppColors.success
                               : AppColors.textSecondary,
-                          fontSize: 14,
+                          fontSize: 13.5,
                           height: 1.4,
                         ),
                       ),
                     ),
                   CupertinoButton(
                     key: const ValueKey('premium-paywall-dismiss'),
-                    padding:
-                        const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                    padding: const EdgeInsets.symmetric(vertical: 8),
                     onPressed: () => Navigator.pop(context),
                     child: Text(
                       appModel.isPremium ? strings.Done : strings.Not_Now,
                       style: const TextStyle(
-                          color: AppColors.textSecondary, fontSize: 15),
+                        fontFamily: AppTypography.fontFamily,
+                        color: AppColors.textSecondary,
+                        fontSize: 14.5,
+                      ),
                     ),
                   ),
                 ],
@@ -178,19 +196,15 @@ class _Benefit extends StatelessWidget {
         children: [
           const Padding(
             padding: EdgeInsets.only(top: 2),
-            child: Icon(CupertinoIcons.check_mark_circled,
-                color: AppColors.success, size: 18),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Text(
-              label,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 15,
-                height: 1.35,
-              ),
+            child: Icon(
+              CupertinoIcons.check_mark_circled_solid,
+              color: AppColors.success,
+              size: 17,
             ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(label, style: AppTypography.body),
           ),
         ],
       );

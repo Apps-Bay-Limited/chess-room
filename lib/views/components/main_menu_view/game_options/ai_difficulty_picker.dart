@@ -1,3 +1,4 @@
+import 'package:chess_room/views/components/shared/game_surface.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
@@ -13,6 +14,7 @@ class AIDifficultyPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = S.of(context);
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final options = {
       1: strings.Easy,
       3: strings.Medium,
@@ -22,81 +24,116 @@ class AIDifficultyPicker extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          strings.AI_Difficulty,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 17,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
+        GameSectionLabel(strings.AI_Difficulty),
+        const SizedBox(height: 10),
         LayoutBuilder(builder: (context, constraints) {
           final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
           final columns = scale > 1.4 || constraints.maxWidth < 280 ? 1 : 2;
           final width =
-              (constraints.maxWidth - AppSpacing.sm * (columns - 1)) / columns;
+              (constraints.maxWidth - 10 * (columns - 1)) / columns;
           return Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
+            spacing: 10,
+            runSpacing: 10,
             children: [
               for (final (index, option) in options.entries.indexed)
                 SizedBox(
                   width: width,
                   child: Semantics(
                     selected: aiDifficulty == option.key,
-                    child: CupertinoButton(
-                      key: ValueKey('ai-difficulty-${option.key}'),
-                      padding: EdgeInsets.zero,
-                      onPressed: () {
-                        if (aiDifficulty != option.key) {
-                          HapticFeedback.selectionClick();
-                        }
-                        setFunc(option.key);
-                      },
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(AppSpacing.lg),
-                        decoration: BoxDecoration(
-                          color: aiDifficulty == option.key
-                              ? AppColors.surfaceRaised
-                              : AppColors.surface,
-                          borderRadius: BorderRadius.circular(AppRadius.md),
-                          border: Border.all(
-                            color: aiDifficulty == option.key
-                                ? AppColors.accent
-                                : AppColors.divider,
+                    child: TactilePress(
+                      child: CupertinoButton(
+                        key: ValueKey('ai-difficulty-${option.key}'),
+                        padding: EdgeInsets.zero,
+                        minimumSize:
+                            const Size(kMinTouchTarget, kMinTouchTarget),
+                        onPressed: () {
+                          if (aiDifficulty != option.key) {
+                            HapticFeedback.selectionClick();
+                          }
+                          setFunc(option.key);
+                        },
+                        child: AnimatedContainer(
+                          duration: reduceMotion
+                              ? Duration.zero
+                              : AppDurations.fast,
+                          curve: Curves.easeOutCubic,
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
                           ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              option.value,
-                              style: const TextStyle(
-                                color: AppColors.textPrimary,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                              ),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: aiDifficulty == option.key
+                                  ? const [
+                                      Color(0xff383124),
+                                      AppColors.surfaceRaised,
+                                    ]
+                                  : const [
+                                      AppColors.surfaceElevated,
+                                      AppColors.surface,
+                                    ],
                             ),
-                            const SizedBox(height: AppSpacing.sm),
-                            ExcludeSemantics(
-                              child: Row(
-                                children: [
-                                  for (var star = 0; star <= index; star++)
-                                    const Padding(
-                                      padding:
-                                          EdgeInsetsDirectional.only(end: 3),
-                                      child: Icon(
-                                        CupertinoIcons.star_fill,
-                                        color: AppColors.accent,
-                                        size: 12,
+                            borderRadius: BorderRadius.circular(AppRadius.md),
+                            border: Border.all(
+                              color: aiDifficulty == option.key
+                                  ? AppColors.accent
+                                  : AppColors.dividerSoft,
+                              width: aiDifficulty == option.key ? 1.4 : 0.85,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      option.value,
+                                      style: TextStyle(
+                                        fontFamily: AppTypography.fontFamily,
+                                        color: aiDifficulty == option.key
+                                            ? AppColors.accentBright
+                                            : AppColors.textPrimary,
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                     ),
-                                ],
+                                    const SizedBox(height: 6),
+                                    ExcludeSemantics(
+                                      child: Row(
+                                        children: [
+                                          for (var star = 0; star < 4; star++)
+                                            Padding(
+                                              padding:
+                                                  const EdgeInsetsDirectional
+                                                      .only(end: 3),
+                                              child: Icon(
+                                                CupertinoIcons.star_fill,
+                                                color: star <= index
+                                                    ? AppColors.accent
+                                                    : AppColors.divider
+                                                        .withValues(
+                                                            alpha: 0.55),
+                                                size: 11.5,
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
+                              if (aiDifficulty == option.key)
+                                const Icon(
+                                  CupertinoIcons.check_mark_circled_solid,
+                                  color: AppColors.accent,
+                                  size: 18,
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                     ),

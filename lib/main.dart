@@ -90,9 +90,16 @@ class App extends StatelessWidget {
           barBackgroundColor: AppColors.surface,
           textTheme: CupertinoTextThemeData(
             textStyle: TextStyle(
-                color: AppColors.textPrimary, fontSize: 16, height: 1.35),
-            pickerTextStyle:
-                TextStyle(color: AppColors.textPrimary, fontSize: 20),
+              fontFamily: AppTypography.fontFamily,
+              color: AppColors.textPrimary,
+              fontSize: 15,
+              height: 1.38,
+            ),
+            pickerTextStyle: TextStyle(
+              fontFamily: AppTypography.fontFamily,
+              color: AppColors.textPrimary,
+              fontSize: 19,
+            ),
           ),
         ),
         home: MainMenuView(initializeServices: initializeServices),

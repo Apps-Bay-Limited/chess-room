@@ -1,5 +1,6 @@
 import 'package:chess_room/generated/l10n.dart';
 import 'package:chess_room/util/app_design.dart';
+import 'package:chess_room/views/components/shared/game_surface.dart';
 import 'package:chess_room/views/components/shared/text_variable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
@@ -24,45 +25,79 @@ class TimeLimitPicker extends StatelessWidget {
           MediaQuery.textScalerOf(context).scale(16) > 20;
       final valueButton = CupertinoButton(
         key: const ValueKey('time-limit-picker-button'),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        minimumSize: const Size(kMinTouchTarget, kMinTouchTarget),
         onPressed: () => _showPicker(context),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Flexible(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: AppColors.accentSoft,
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+            border: Border.all(
+              color: AppColors.accentBorder.withValues(alpha: 0.45),
+              width: 0.85,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
                 child: Text(
-              timeLimitLabel(strings, selectedTime),
-              style: const TextStyle(
-                  color: AppColors.textPrimary, fontWeight: FontWeight.w600),
-            )),
-            const SizedBox(width: 6),
-            const Icon(CupertinoIcons.chevron_up_chevron_down,
-                color: AppColors.accent, size: 17),
-          ],
+                  timeLimitLabel(strings, selectedTime),
+                  style: const TextStyle(
+                    fontFamily: AppTypography.fontFamily,
+                    color: AppColors.accentBright,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              const Icon(
+                CupertinoIcons.chevron_up_chevron_down,
+                color: AppColors.accent,
+                size: 14,
+              ),
+            ],
+          ),
         ),
       );
-      return Container(
-        constraints: const BoxConstraints(minHeight: 60),
-        padding: const EdgeInsets.only(left: 16, right: 6),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceRaised,
-          borderRadius: BorderRadius.circular(AppRadius.md),
+      return GameCard(
+        padding: const EdgeInsets.only(left: 14, right: 6, top: 4, bottom: 4),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 54),
+          child: stacked
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        const IconMedallion(
+                          icon: CupertinoIcons.timer,
+                          size: 32,
+                          iconSize: 16,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(child: TextDefault(strings.Time_Limit)),
+                      ],
+                    ),
+                    valueButton,
+                  ],
+                )
+              : Row(
+                  children: [
+                    const IconMedallion(
+                      icon: CupertinoIcons.timer,
+                      size: 32,
+                      iconSize: 16,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(child: TextDefault(strings.Time_Limit)),
+                    Flexible(child: valueButton),
+                  ],
+                ),
         ),
-        child: stacked
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: 12),
-                  TextDefault(strings.Time_Limit),
-                  valueButton
-                ],
-              )
-            : Row(
-                children: [
-                  Expanded(child: TextDefault(strings.Time_Limit)),
-                  Flexible(child: valueButton),
-                ],
-              ),
       );
     });
   }
@@ -78,45 +113,76 @@ class TimeLimitPicker extends StatelessWidget {
       builder: (popupContext) {
         return Container(
           height: 340,
-          color: AppColors.surface,
+          decoration: const BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(AppRadius.lg),
+            ),
+            border: Border(
+              top: BorderSide(color: AppColors.divider, width: 0.8),
+            ),
+          ),
           child: SafeArea(
             top: false,
             child: Column(
               children: [
-                Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  child: Column(children: [
-                    Text(strings.Time_Limit,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                            color: AppColors.textPrimary,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 17)),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Flexible(
-                            child: CupertinoButton(
-                          onPressed: () => Navigator.pop(popupContext),
-                          child: Text(strings.Cancel),
-                        )),
-                        Flexible(
-                            child: CupertinoButton(
-                          key: const ValueKey('time-limit-done-button'),
-                          onPressed: () {
-                            setFunc(pendingTime);
-                            Navigator.pop(popupContext);
-                          },
-                          child: Text(
-                            strings.Done,
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                        )),
-                      ],
-                    ),
-                  ]),
+                const SizedBox(height: 8),
+                Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.divider,
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                  ),
                 ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  child: Column(
+                    children: [
+                      Text(
+                        strings.Time_Limit,
+                        textAlign: TextAlign.center,
+                        style: AppTypography.cardTitle,
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Flexible(
+                            child: CupertinoButton(
+                              onPressed: () => Navigator.pop(popupContext),
+                              child: Text(
+                                strings.Cancel,
+                                style: const TextStyle(
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ),
+                          ),
+                          Flexible(
+                            child: CupertinoButton(
+                              key: const ValueKey('time-limit-done-button'),
+                              onPressed: () {
+                                setFunc(pendingTime);
+                                Navigator.pop(popupContext);
+                              },
+                              child: Text(
+                                strings.Done,
+                                style: const TextStyle(
+                                  color: AppColors.accent,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const GameDivider(indent: 0),
                 Expanded(
                   child: CupertinoPicker(
                     key: const ValueKey('time-limit-wheel'),
@@ -140,8 +206,9 @@ class TimeLimitPicker extends StatelessWidget {
                           child: Text(
                             timeLimitLabel(strings, minutes),
                             style: const TextStyle(
-                              color: CupertinoColors.white,
-                              fontSize: 19,
+                              fontFamily: AppTypography.fontFamily,
+                              color: AppColors.textPrimary,
+                              fontSize: 18,
                             ),
                           ),
                         ),

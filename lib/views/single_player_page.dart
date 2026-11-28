@@ -1,15 +1,15 @@
 import 'package:chess_room/model/app_model.dart';
 import 'package:chess_room/util/app_design.dart';
-import 'package:chess_room/views/components/main_menu_view/game_options.dart';
 import 'package:chess_room/views/components/main_menu_view/confirm_new_game.dart';
+import 'package:chess_room/views/components/main_menu_view/game_options.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 
 import '../generated/l10n.dart';
 import 'chess_view.dart';
+import 'components/shared/app_page.dart';
 import 'components/shared/banner_ad_slot.dart';
 import 'components/shared/menu_button.dart';
-import 'components/shared/app_page.dart';
 
 class SinglePlayerView extends StatefulWidget {
   const SinglePlayerView({super.key});
@@ -53,7 +53,10 @@ class _SinglePlayerViewState extends State<SinglePlayerView> {
             children: [
               Expanded(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(AppSpacing.xl),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 14,
+                  ),
                   child: AppContent(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -62,23 +65,20 @@ class _SinglePlayerViewState extends State<SinglePlayerView> {
                           appModel.playerCount == 1
                               ? strings.Game_Setup_Description
                               : strings.Home_Local_Description,
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 16,
-                            height: 1.5,
-                          ),
+                          style: AppTypography.bodyMuted,
                         ),
-                        const SizedBox(height: AppSpacing.lg),
+                        const SizedBox(height: 16),
                         GameOptions(appModel: appModel),
-                        const SizedBox(height: AppSpacing.xxl),
+                        const SizedBox(height: 22),
                         MenuButton(
                           key: const ValueKey('start-game-button'),
                           label: strings.Start,
+                          icon: CupertinoIcons.play_fill,
                           width: double.infinity,
                           onTap:
                               _startingGame ? null : () => _startGame(appModel),
                         ),
-                        const SizedBox(height: AppSpacing.lg),
+                        const SizedBox(height: AppSpacing.md),
                       ],
                     ),
                   ),

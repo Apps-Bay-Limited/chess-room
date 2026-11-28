@@ -1,12 +1,14 @@
-import 'package:chess_room/util/practice_session_scope.dart';
 import 'package:chess_room/features/opening_trainer/opening_course.dart';
 import 'package:chess_room/features/opening_trainer/opening_trainer_page.dart';
 import 'package:chess_room/features/puzzle_library/puzzle_library_page.dart';
 import 'package:chess_room/features/puzzle_library/themed_puzzle.dart';
 import 'package:chess_room/generated/l10n.dart';
 import 'package:chess_room/util/app_design.dart';
+import 'package:chess_room/util/practice_session_scope.dart';
 import 'package:chess_room/views/components/shared/app_page.dart';
+import 'package:chess_room/views/components/shared/game_surface.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart';
 
 class TrainingHubPage extends StatefulWidget {
   final String pieceTheme;
@@ -110,82 +112,93 @@ class _TrainingHubPageState extends State<TrainingHubPage> {
   @override
   Widget build(BuildContext context) {
     final strings = S.of(context);
+    final puzzleFraction = (_puzzlesSolved ?? 0) /
+        (themedPuzzles.isEmpty ? 1 : themedPuzzles.length);
+    final openingFraction = (_openingsCompleted ?? 0) /
+        (openingCourses.isEmpty ? 1 : openingCourses.length);
+
     return PracticeSessionScope(
       child: AppPage(
         title: strings.Training,
         child: AppContent(
           child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.xl),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
             children: [
               Text(
                 strings.Training_Description,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 17,
-                  height: 1.4,
-                ),
+                style: AppTypography.bodyMuted,
               ),
-              const SizedBox(height: AppSpacing.xl),
-              Container(
+              const SizedBox(height: 14),
+              GameCard(
                 key: const ValueKey('training-progress'),
-                padding: const EdgeInsets.all(AppSpacing.xl),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  border: Border.all(color: AppColors.divider),
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                ),
+                padding: const EdgeInsets.all(14),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      strings.Training_Progress,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
+                    GameSectionLabel(strings.Training_Progress),
+                    const SizedBox(height: 12),
                     _ProgressRow(
                       key: const ValueKey('training-puzzle-progress'),
-                      icon: CupertinoIcons.square_grid_2x2,
+                      icon: CupertinoIcons.square_grid_2x2_fill,
                       label: strings.Puzzle_Library,
                       loading: _puzzlesLoading,
+                      progress:
+                          _puzzlesFailed || _puzzlesSolved == null ? null : puzzleFraction,
                       value: _puzzlesFailed || _puzzlesSolved == null
                           ? null
                           : strings.Puzzles_Completed_Count(
-                              _puzzlesSolved!, themedPuzzles.length),
+                              _puzzlesSolved!,
+                              themedPuzzles.length,
+                            ),
                     ),
-                    const SizedBox(height: AppSpacing.lg),
+                    const SizedBox(height: 12),
                     _ProgressRow(
                       key: const ValueKey('training-opening-progress'),
-                      icon: CupertinoIcons.book,
+                      icon: CupertinoIcons.book_fill,
                       label: strings.Opening_Trainer,
                       loading: _openingsLoading,
+                      progress: _openingsFailed || _openingsCompleted == null
+                          ? null
+                          : openingFraction,
                       value: _openingsFailed || _openingsCompleted == null
                           ? null
                           : strings.Openings_Completed_Count(
-                              _openingsCompleted!, openingCourses.length),
+                              _openingsCompleted!,
+                              openingCourses.length,
+                            ),
                     ),
                     if (_puzzlesFailed || _openingsFailed) ...[
-                      const SizedBox(height: AppSpacing.lg),
-                      Text(
-                        strings.Training_Progress_Unavailable,
-                        style: const TextStyle(color: AppColors.textSecondary),
-                      ),
-                      CupertinoButton(
-                        key: const ValueKey('training-progress-retry'),
-                        padding: EdgeInsets.zero,
-                        onPressed: _loadProgress,
-                        child: Text(strings.Retry),
+                      const SizedBox(height: 12),
+                      const GameDivider(indent: 0),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        children: [
+                          Text(
+                            strings.Training_Progress_Unavailable,
+                            style: AppTypography.caption,
+                          ),
+                          CupertinoButton(
+                            key: const ValueKey('training-progress-retry'),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 4,
+                            ),
+                            onPressed: _loadProgress,
+                            child: Text(strings.Retry),
+                          ),
+                        ],
                       ),
                     ],
                   ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.xl),
+              const SizedBox(height: 16),
               _TrainingCard(
                 key: const ValueKey('training-puzzles-button'),
-                icon: CupertinoIcons.square_grid_2x2,
+                icon: CupertinoIcons.square_grid_2x2_fill,
                 title: strings.Puzzle_Library,
                 description: strings.Puzzle_Library_Description,
                 onTap: () => _openPractice(PuzzleLibraryPage(
@@ -193,10 +206,10 @@ class _TrainingHubPageState extends State<TrainingHubPage> {
                   progressStore: _puzzleStore,
                 )),
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: 10),
               _TrainingCard(
                 key: const ValueKey('training-openings-button'),
-                icon: CupertinoIcons.book,
+                icon: CupertinoIcons.book_fill,
                 title: strings.Opening_Trainer,
                 description: strings.Opening_Trainer_Description,
                 onTap: () => _openPractice(OpeningTrainerPage(
@@ -216,6 +229,7 @@ class _ProgressRow extends StatelessWidget {
   final IconData icon;
   final String label;
   final bool loading;
+  final double? progress;
   final String? value;
 
   const _ProgressRow({
@@ -223,29 +237,46 @@ class _ProgressRow extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.loading,
+    required this.progress,
     required this.value,
   });
 
   @override
   Widget build(BuildContext context) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Icon(icon, size: 24, color: AppColors.accent),
-        const SizedBox(width: AppSpacing.md),
+        IconMedallion(icon: icon, size: 34, iconSize: 16),
+        const SizedBox(width: 12),
         Expanded(
           child: Semantics(
             label: label,
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: loading
-                  ? const CupertinoActivityIndicator()
-                  : value != null
-                      ? Text(value!,
-                          style:
-                              const TextStyle(color: AppColors.textSecondary))
-                      : const Icon(CupertinoIcons.exclamationmark_circle,
-                          size: 20, color: AppColors.textSecondary),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: loading
+                      ? const CupertinoActivityIndicator(radius: 9)
+                      : value != null
+                          ? Text(
+                              value!,
+                              style: AppTypography.body.copyWith(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            )
+                          : const Icon(
+                              CupertinoIcons.exclamationmark_circle,
+                              size: 18,
+                              color: AppColors.textSecondary,
+                            ),
+                ),
+                if (!loading && progress != null) ...[
+                  const SizedBox(height: 6),
+                  GameProgressBar(progress: progress!),
+                ],
+              ],
             ),
           ),
         ),
@@ -270,45 +301,38 @@ class _TrainingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoButton(
-      padding: EdgeInsets.zero,
-      onPressed: onTap,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          border: Border.all(color: AppColors.divider),
-          borderRadius: BorderRadius.circular(AppRadius.md),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: AppColors.accent, size: 28),
-            const SizedBox(width: AppSpacing.lg),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title,
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      )),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(description,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 16,
-                        height: 1.4,
-                      )),
-                ],
+    return TactilePress(
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(kMinTouchTarget, kMinTouchTarget),
+        onPressed: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
+        child: GameCard(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              IconMedallion(icon: icon, size: 42, iconSize: 20),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: AppTypography.heading),
+                    const SizedBox(height: 3),
+                    Text(description, style: AppTypography.bodyMuted),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            const Icon(CupertinoIcons.chevron_forward,
-                color: AppColors.textSecondary, size: 20),
-          ],
+              const SizedBox(width: AppSpacing.sm),
+              const Icon(
+                CupertinoIcons.chevron_forward,
+                color: AppColors.textSecondary,
+                size: 16,
+              ),
+            ],
+          ),
         ),
       ),
     );

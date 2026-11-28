@@ -6,6 +6,7 @@ import '../generated/l10n.dart';
 import '../util/app_design.dart';
 import '../util/store_links.dart';
 import 'components/shared/app_page.dart';
+import 'components/shared/game_surface.dart';
 
 class MoreAppsPage extends StatelessWidget {
   const MoreAppsPage({super.key});
@@ -170,9 +171,9 @@ class MoreAppsPage extends StatelessWidget {
       ),
       child: AppContent(
         child: ListView.separated(
-          padding: const EdgeInsets.all(AppSpacing.xl),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
           itemCount: _items.length,
-          separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
+          separatorBuilder: (_, __) => const SizedBox(height: 10),
           itemBuilder: (context, index) => MoreAppsRow.fromItem(_items[index]),
         ),
       ),
@@ -212,40 +213,29 @@ class MoreAppsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoButton(
-      padding: EdgeInsets.zero,
-      minimumSize: const Size(kMinTouchTarget, kMinTouchTarget),
-      onPressed: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          border: Border.all(color: AppColors.divider),
-        ),
-        child: Row(
-          children: [
-            ExcludeSemantics(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-                child: SizedBox(width: 48, height: 48, child: appIcon),
-              ),
-            ),
-            const SizedBox(width: AppSpacing.lg),
-            Expanded(
-              child: Text(
-                title,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                  height: 1.4,
+    return TactilePress(
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(kMinTouchTarget, kMinTouchTarget),
+        onPressed: onTap,
+        child: GameCard(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            children: [
+              ExcludeSemantics(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  child: SizedBox(width: 44, height: 44, child: appIcon),
                 ),
               ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Icon(trailingIcon, color: AppColors.textSecondary, size: 20),
-          ],
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(title, style: AppTypography.cardTitle),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Icon(trailingIcon, color: AppColors.textSecondary, size: 17),
+            ],
+          ),
         ),
       ),
     );

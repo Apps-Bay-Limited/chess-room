@@ -24,36 +24,25 @@ class Toggle extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: () => _changeValue(!toggle),
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           child: Row(
             children: [
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      label,
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    Text(label, style: AppTypography.cardTitle),
                     if (description != null) ...[
-                      const SizedBox(height: AppSpacing.xs),
+                      const SizedBox(height: 2),
                       Text(
                         description!,
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 13,
-                          height: 1.4,
-                        ),
+                        style: AppTypography.caption.copyWith(height: 1.35),
                       ),
                     ],
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.lg),
+              const SizedBox(width: AppSpacing.md),
               CupertinoSwitch(
                 value: toggle,
                 onChanged: _changeValue,

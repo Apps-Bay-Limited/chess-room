@@ -9,16 +9,21 @@ class TimerWidget extends StatelessWidget {
   final bool isActive;
   final String? activeLabel;
 
-  const TimerWidget(
-      {super.key,
-      required this.timeLeft,
-      required this.color,
-      this.label,
-      this.isActive = false,
-      this.activeLabel});
+  const TimerWidget({
+    super.key,
+    required this.timeLeft,
+    required this.color,
+    this.label,
+    this.isActive = false,
+    this.activeLabel,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final isLowTime = isActive && timeLeft.inSeconds > 0 && timeLeft.inSeconds <= 30;
+    final activeBorderColor = isLowTime ? AppColors.error : AppColors.accent;
+
     return Expanded(
       child: Semantics(
         label: [
@@ -27,53 +32,117 @@ class TimerWidget extends StatelessWidget {
           _durationToString(timeLeft)
         ].join(', '),
         excludeSemantics: true,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        child: AnimatedContainer(
+          duration: reduceMotion ? Duration.zero : AppDurations.fast,
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
           decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: isActive
+                  ? [
+                      isLowTime
+                          ? const Color(0xff38221F)
+                          : const Color(0xff342D22),
+                      AppColors.surfaceRaised,
+                    ]
+                  : const [
+                      AppColors.surfaceElevated,
+                      AppColors.surface,
+                    ],
+            ),
             border: Border.all(
-                color: isActive ? AppColors.accent : AppColors.divider),
+              color: isActive ? activeBorderColor : AppColors.dividerSoft,
+              width: isActive ? 1.3 : 0.8,
+            ),
             borderRadius: BorderRadius.circular(AppRadius.md),
-            color: isActive ? AppColors.surfaceRaised : AppColors.surface,
+            boxShadow: isActive
+                ? [
+                    BoxShadow(
+                      color: activeBorderColor.withValues(alpha: 0.22),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ]
+                : null,
           ),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            if (label != null) ...[
-              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (label != null) ...[
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
                         color: color,
                         shape: BoxShape.circle,
                         border: Border.all(
-                            color: AppColors.textSecondary, width: 0.5))),
-                const SizedBox(width: 8),
-                Flexible(
-                    child: Text(label!,
+                          color: AppColors.textSecondary,
+                          width: 0.7,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        label!,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                            fontSize: 13, color: AppColors.textSecondary))),
-              ]),
-              const SizedBox(height: 4),
-            ],
-            SizedBox(
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: AppTypography.fontFamily,
+                          fontSize: 11.5,
+                          fontWeight:
+                              isActive ? FontWeight.w600 : FontWeight.w500,
+                          color: isActive
+                              ? AppColors.textPrimary
+                              : AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 2),
+              ],
+              SizedBox(
                 width: double.infinity,
                 child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(_durationToString(timeLeft),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                            fontSize: 25,
-                            fontWeight: FontWeight.w500,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                            color: isActive
-                                ? AppColors.accent
-                                : AppColors.textPrimary)))),
-            if (isActive && activeLabel != null)
-              Text(activeLabel!,
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    _durationToString(timeLeft),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: AppTypography.fontFamily,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                      color: isActive
+                          ? (isLowTime
+                              ? AppColors.error
+                              : AppColors.accentBright)
+                          : AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+              ),
+              if (isActive && activeLabel != null)
+                Text(
+                  activeLabel!,
                   textAlign: TextAlign.center,
-                  style:
-                      const TextStyle(fontSize: 12, color: AppColors.accent)),
-          ]),
+                  style: TextStyle(
+                    fontFamily: AppTypography.fontFamily,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w600,
+                    color: activeBorderColor,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -94,7 +163,7 @@ class TimerWidget extends StatelessWidget {
       return '$minutes:$seconds';
     } else {
       String seconds = duration.inSeconds.toString();
-      return '$seconds';
+      return seconds;
     }
   }
 }

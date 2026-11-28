@@ -1,5 +1,5 @@
 import 'package:chess_room/model/app_model.dart';
-import 'package:chess_room/util/app_design.dart';
+import 'package:chess_room/views/components/shared/game_surface.dart';
 import 'package:flutter/cupertino.dart';
 
 import '../../../generated/l10n.dart';
@@ -22,7 +22,7 @@ class Toggles extends StatelessWidget {
           toggle: appModel.showHints,
           setFunc: appModel.setShowHints,
         ),
-        _divider(),
+        const GameDivider(indent: 14),
         Toggle(
           key: const ValueKey('settings-tip-toggle'),
           label: strings.Tip_Button,
@@ -30,7 +30,7 @@ class Toggles extends StatelessWidget {
           toggle: appModel.showTipButton,
           setFunc: appModel.setShowTipButton,
         ),
-        _divider(),
+        const GameDivider(indent: 14),
         Toggle(
           key: const ValueKey('settings-undo-toggle'),
           label: strings.Undo,
@@ -38,7 +38,7 @@ class Toggles extends StatelessWidget {
           toggle: appModel.allowUndoRedo,
           setFunc: appModel.setAllowUndoRedo,
         ),
-        _divider(),
+        const GameDivider(indent: 14),
         Toggle(
           key: const ValueKey('settings-sound-toggle'),
           label: strings.Sound,
@@ -49,10 +49,4 @@ class Toggles extends StatelessWidget {
       ],
     );
   }
-
-  Widget _divider() => Container(
-        height: 1,
-        margin: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-        color: AppColors.divider,
-      );
 }

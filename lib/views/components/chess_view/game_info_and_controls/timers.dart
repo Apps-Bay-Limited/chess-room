@@ -1,13 +1,13 @@
+import 'package:chess_room/generated/l10n.dart';
 import 'package:chess_room/model/app_model.dart';
 import 'package:chess_room/views/components/chess_view/game_info_and_controls/timer_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:chess_room/generated/l10n.dart';
 import 'package:chess_room/views/components/main_menu_view/game_options/side_picker.dart';
+import 'package:flutter/material.dart';
 
 class Timers extends StatelessWidget {
   final AppModel appModel;
 
-  Timers(this.appModel);
+  const Timers(this.appModel, {super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -24,39 +24,32 @@ class Timers extends StatelessWidget {
         6 => strings.Extreme,
         _ => strings.Medium,
       };
-      return '$sideName · ${strings.AI_Difficulty}: $difficulty';
+      return '$sideName · $difficulty';
     }
 
-    return appModel.timeLimit != 0
-        ? Column(
-            children: [
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    TimerWidget(
-                      timeLeft: appModel.player1TimeLeft,
-                      color: Colors.white,
-                      label: label(Player.player1),
-                      isActive:
-                          !appModel.gameOver && appModel.turn == Player.player1,
-                      activeLabel: strings.Clock_Active,
-                    ),
-                    SizedBox(width: 10),
-                    TimerWidget(
-                      timeLeft: appModel.player2TimeLeft,
-                      color: Colors.black,
-                      label: label(Player.player2),
-                      isActive:
-                          !appModel.gameOver && appModel.turn == Player.player2,
-                      activeLabel: strings.Clock_Active,
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: 14),
-            ],
-          )
-        : Container();
+    if (appModel.timeLimit == 0) return const SizedBox.shrink();
+
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TimerWidget(
+            timeLeft: appModel.player1TimeLeft,
+            color: Colors.white,
+            label: label(Player.player1),
+            isActive: !appModel.gameOver && appModel.turn == Player.player1,
+            activeLabel: strings.Clock_Active,
+          ),
+          const SizedBox(width: 10),
+          TimerWidget(
+            timeLeft: appModel.player2TimeLeft,
+            color: Colors.black,
+            label: label(Player.player2),
+            isActive: !appModel.gameOver && appModel.turn == Player.player2,
+            activeLabel: strings.Clock_Active,
+          ),
+        ],
+      ),
+    );
   }
 }

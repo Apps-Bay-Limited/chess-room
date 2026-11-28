@@ -7,13 +7,14 @@ import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 
 import '../generated/l10n.dart';
-import 'more_apps_page.dart';
 import 'components/settings_view/appearance_section.dart';
 import 'components/settings_view/premium_section.dart';
 import 'components/settings_view/settings_navigation_buttons.dart';
 import 'components/settings_view/toggles.dart';
-import 'components/shared/banner_ad_slot.dart';
 import 'components/shared/app_page.dart';
+import 'components/shared/banner_ad_slot.dart';
+import 'components/shared/game_surface.dart';
+import 'more_apps_page.dart';
 
 class SettingsView extends StatelessWidget {
   final AppModel appModel;
@@ -37,33 +38,33 @@ class SettingsView extends StatelessWidget {
           children: [
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(AppSpacing.xl),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 14,
+                ),
                 physics: const ClampingScrollPhysics(),
                 child: AppContent(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _SectionTitle(strings.Gameplay_Settings),
-                      const SizedBox(height: AppSpacing.md),
-                      _SettingsGroup(child: Toggles(appModel)),
-                      const SizedBox(height: AppSpacing.xxl),
-                      _SectionTitle(strings.Appearance),
-                      const SizedBox(height: AppSpacing.md),
-                      _SettingsGroup(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                              vertical: AppSpacing.lg),
-                          child: AppearanceSection(appModel: appModel),
-                        ),
+                      GameSectionLabel(strings.Gameplay_Settings),
+                      const SizedBox(height: 8),
+                      GameCard(child: Toggles(appModel)),
+                      const SizedBox(height: 18),
+                      GameSectionLabel(strings.Appearance),
+                      const SizedBox(height: 8),
+                      GameCard(
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        child: AppearanceSection(appModel: appModel),
                       ),
                       if (appModel.canPurchasePremium) ...[
-                        const SizedBox(height: AppSpacing.xxl),
+                        const SizedBox(height: 18),
                         PremiumSection(appModel: appModel),
                       ],
-                      const SizedBox(height: AppSpacing.xxl),
-                      _SectionTitle(strings.Help_And_Privacy),
-                      const SizedBox(height: AppSpacing.md),
-                      _SettingsGroup(
+                      const SizedBox(height: 18),
+                      GameSectionLabel(strings.Help_And_Privacy),
+                      const SizedBox(height: 8),
+                      GameCard(
                         child: ValueListenableBuilder<bool>(
                           valueListenable: AdsManager.privacyOptionsRequired,
                           builder: (context, privacyOptionsRequired, child) {
@@ -104,6 +105,7 @@ class SettingsView extends StatelessWidget {
                           },
                         ),
                       ),
+                      const SizedBox(height: AppSpacing.md),
                     ],
                   ),
                 ),
@@ -115,36 +117,4 @@ class SettingsView extends StatelessWidget {
       ),
     );
   }
-}
-
-class _SectionTitle extends StatelessWidget {
-  final String text;
-
-  const _SectionTitle(this.text);
-
-  @override
-  Widget build(BuildContext context) => Text(
-        text,
-        style: const TextStyle(
-          color: AppColors.textSecondary,
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-        ),
-      );
-}
-
-class _SettingsGroup extends StatelessWidget {
-  final Widget child;
-
-  const _SettingsGroup({required this.child});
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          border: Border.all(color: AppColors.divider),
-        ),
-        child: child,
-      );
 }

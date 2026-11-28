@@ -1,11 +1,13 @@
 import 'package:chess_room/generated/l10n.dart';
-import 'package:chess_room/util/app_design.dart';
 import 'package:chess_room/logic/chess_board.dart';
 import 'package:chess_room/model/game_review.dart';
-import 'package:chess_room/views/components/shared/position_board.dart';
+import 'package:chess_room/util/app_design.dart';
 import 'package:chess_room/views/components/main_menu_view/game_options/side_picker.dart';
 import 'package:chess_room/views/components/shared/app_page.dart';
+import 'package:chess_room/views/components/shared/game_surface.dart';
+import 'package:chess_room/views/components/shared/position_board.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart';
 
 class GameReviewPage extends StatefulWidget {
   final MoveReviewRecord? record;
@@ -33,6 +35,7 @@ class _GameReviewPageState extends State<GameReviewPage> {
   MoveReviewRecord get _record => _records[_recordIndex];
 
   void _showRecord(int index) {
+    HapticFeedback.selectionClick();
     setState(() {
       _recordIndex = index.clamp(0, _records.length - 1);
       _showBestMove = true;
@@ -46,63 +49,107 @@ class _GameReviewPageState extends State<GameReviewPage> {
     final position = chessPositionFromFen(record.positionBeforeFen);
     final displayedMove = _showBestMove ? record.bestMove : record.playedMove;
     final accent = _showBestMove ? AppColors.success : AppColors.error;
+    final lossColor = _lossColor(record.evaluationLoss);
 
     return AppPage(
       title: strings.Full_Game_Review,
       child: AppContent(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: 16),
-              Text(
-                strings.Review_Move_Title(
-                  _recordIndex + 1,
-                  _records.length,
-                  _classification(strings, record.evaluationLoss),
+              GameCard(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
                 ),
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          strings.Review_Move_Title(
+                            _recordIndex + 1,
+                            _records.length,
+                            _classification(strings, record.evaluationLoss),
+                          ),
+                          style: AppTypography.cardTitle.copyWith(
+                            color: lossColor,
+                          ),
+                        ),
+                        StatusPill(
+                          label: strings
+                              .Pawns_Lost(record.pawnsLost.toStringAsFixed(1)),
+                          color: lossColor,
+                          dense: true,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      _explanation(strings, record.evaluationLoss),
+                      style: AppTypography.bodyMuted,
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 8),
-              Text(
-                _explanation(strings, record.evaluationLoss),
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 16),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                strings.Pawns_Lost(record.pawnsLost.toStringAsFixed(1)),
-                style: const TextStyle(color: AppColors.textSecondary),
-              ),
-              const SizedBox(height: 18),
-              Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
-                alignment: WrapAlignment.center,
-                children: [
-                  for (final showBest in [false, true])
-                    Semantics(
-                      selected: _showBestMove == showBest,
-                      child: CupertinoButton(
-                        color: _showBestMove == showBest
-                            ? AppColors.accent
-                            : AppColors.surfaceRaised,
-                        onPressed: () =>
-                            setState(() => _showBestMove = showBest),
-                        child: Text(
-                            showBest ? strings.Best_Move : strings.Played_Move,
-                            style: TextStyle(
+              const SizedBox(height: 12),
+              Center(
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceDeep,
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    border: Border.all(color: AppColors.dividerSoft),
+                  ),
+                  child: Wrap(
+                    spacing: 4,
+                    runSpacing: 4,
+                    alignment: WrapAlignment.center,
+                    children: [
+                      for (final showBest in [false, true])
+                        Semantics(
+                          selected: _showBestMove == showBest,
+                          child: CupertinoButton(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
+                            minimumSize: const Size(88, 40),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
+                            color: _showBestMove == showBest
+                                ? AppColors.accent
+                                : CupertinoColors.transparent,
+                            onPressed: () {
+                              HapticFeedback.selectionClick();
+                              setState(() => _showBestMove = showBest);
+                            },
+                            child: Text(
+                              showBest
+                                  ? strings.Best_Move
+                                  : strings.Played_Move,
+                              style: TextStyle(
+                                fontFamily: AppTypography.fontFamily,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
                                 color: _showBestMove == showBest
                                     ? AppColors.onAccent
-                                    : AppColors.textPrimary)),
-                      ),
-                    ),
-                ],
+                                    : AppColors.textPrimary,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 12),
               PositionBoard(
                 key: ValueKey(
                   _showBestMove ? 'review-best-board' : 'review-played-board',
@@ -111,16 +158,13 @@ class _GameReviewPageState extends State<GameReviewPage> {
                 pieceTheme: widget.pieceTheme,
                 flipped: record.player == Player.player2,
                 highlightedTiles: {displayedMove.from, displayedMove.to},
-                highlightColor: accent.withValues(alpha: 0.65),
+                highlightColor: accent.withValues(alpha: 0.62),
               ),
-              const SizedBox(height: 18),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  border: Border.all(color: AppColors.divider),
-                  borderRadius: BorderRadius.circular(14),
+              const SizedBox(height: 12),
+              GameCard(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
                 ),
                 child: Column(
                   children: [
@@ -129,7 +173,10 @@ class _GameReviewPageState extends State<GameReviewPage> {
                       move: readableMove(record.playedMove),
                       color: AppColors.error,
                     ),
-                    const SizedBox(height: 12),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 8),
+                      child: GameDivider(indent: 0),
+                    ),
                     _MoveComparisonRow(
                       label: strings.Best_Move,
                       move: readableMove(record.bestMove),
@@ -139,12 +186,13 @@ class _GameReviewPageState extends State<GameReviewPage> {
                 ),
               ),
               if (_records.length > 1) ...[
-                const SizedBox(height: 18),
+                const SizedBox(height: 12),
                 _ReviewTimeline(
                   records: _records,
                   selectedIndex: _recordIndex,
                   onSelected: _showRecord,
                 ),
+                const SizedBox(height: 6),
                 Wrap(
                   alignment: WrapAlignment.center,
                   spacing: AppSpacing.sm,
@@ -199,10 +247,11 @@ class _ReviewTimeline extends StatelessWidget {
         separatorBuilder: (_, __) => const SizedBox(width: 6),
         itemBuilder: (context, index) {
           final loss = records[index].evaluationLoss;
+          final selected = index == selectedIndex;
           return Semantics(
             label: '${strings.Move_Of(index + 1, records.length)}. '
                 '${_classification(strings, loss)}',
-            selected: index == selectedIndex,
+            selected: selected,
             child: CupertinoButton(
               key: ValueKey('review-timeline-$index'),
               padding: EdgeInsets.zero,
@@ -212,16 +261,20 @@ class _ReviewTimeline extends StatelessWidget {
                 height: extent,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: index == selectedIndex
+                  color: selected
                       ? AppColors.accent
-                      : _lossColor(loss).withValues(alpha: 0.65),
-                  borderRadius: BorderRadius.circular(18),
+                      : _lossColor(loss).withValues(alpha: 0.72),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  border: selected
+                      ? Border.all(color: AppColors.accentBright, width: 1.5)
+                      : null,
                 ),
                 child: Text(
                   '${index + 1}',
                   style: const TextStyle(
+                    fontFamily: AppTypography.fontFamily,
                     color: AppColors.onAccent,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -248,9 +301,9 @@ String _explanation(S strings, int loss) {
 }
 
 Color _lossColor(int loss) {
-  if (loss >= 300) return CupertinoColors.systemRed;
-  if (loss >= 100) return CupertinoColors.systemOrange;
-  if (loss >= 50) return CupertinoColors.systemYellow;
+  if (loss >= 300) return AppColors.error;
+  if (loss >= 100) return AppColors.warning;
+  if (loss >= 50) return AppColors.accentBright;
   return AppColors.success;
 }
 
@@ -267,17 +320,24 @@ class _MoveComparisonRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      spacing: AppSpacing.md,
-      runSpacing: AppSpacing.xs,
-      children: [
-        Text(label),
-        Text(
-          move,
-          style: TextStyle(fontWeight: FontWeight.bold, color: color),
-        ),
-      ],
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        spacing: AppSpacing.md,
+        runSpacing: AppSpacing.xs,
+        children: [
+          Text(label, style: AppTypography.bodyMuted),
+          Text(
+            move,
+            style: TextStyle(
+              fontFamily: AppTypography.fontFamily,
+              fontWeight: FontWeight.w700,
+              color: color,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

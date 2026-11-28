@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:chess_room/util/in_app_reviewer_helper.dart';
-import 'package:chess_room/util/practice_session_scope.dart';
 import 'package:chess_room/features/daily_puzzle/daily_puzzle.dart';
 import 'package:chess_room/features/daily_puzzle/daily_puzzle_progress.dart';
 import 'package:chess_room/features/daily_puzzle/puzzle_labels.dart';
@@ -9,10 +7,15 @@ import 'package:chess_room/features/daily_puzzle/puzzle_session.dart';
 import 'package:chess_room/features/puzzle_library/puzzle_library_page.dart';
 import 'package:chess_room/generated/l10n.dart';
 import 'package:chess_room/util/app_design.dart';
-import 'package:chess_room/views/components/shared/position_board.dart';
+import 'package:chess_room/util/in_app_reviewer_helper.dart';
+import 'package:chess_room/util/practice_session_scope.dart';
 import 'package:chess_room/views/components/main_menu_view/game_options/side_picker.dart';
 import 'package:chess_room/views/components/shared/app_page.dart';
+import 'package:chess_room/views/components/shared/game_surface.dart';
+import 'package:chess_room/views/components/shared/menu_button.dart';
+import 'package:chess_room/views/components/shared/position_board.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart';
 
 class DailyPuzzlePage extends StatefulWidget {
   final DailyPuzzle? puzzle;
@@ -145,6 +148,11 @@ class _DailyPuzzlePageState extends State<DailyPuzzlePage>
     final selected = _selectedTile;
     if (selected == null) return;
     final correct = session.tryMove(selected, tile);
+    if (correct) {
+      HapticFeedback.mediumImpact();
+    } else {
+      HapticFeedback.lightImpact();
+    }
     setState(() {
       _selectedTile = null;
       _wrongMove = !correct;
@@ -191,173 +199,261 @@ class _DailyPuzzlePageState extends State<DailyPuzzlePage>
     final solved = _session.isComplete;
     final lastMove = _session.lastMove;
     return PracticeSessionScope(
-        child: AppPage(
-      title: strings.Daily_Puzzle,
-      leading: CupertinoNavigationBarBackButton(
-        key: const ValueKey('daily-puzzle-back-button'),
-        color: AppColors.accent,
-        onPressed: () => Navigator.maybePop(context),
-      ),
-      child: AppContent(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            children: [
-              const SizedBox(height: 16),
-              Wrap(
-                spacing: 12,
-                runSpacing: 10,
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(
-                    _puzzle.mateIn == 1
-                        ? strings.Mate_In_One
-                        : strings.Mate_In_Two,
-                    style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                    ),
+      child: AppPage(
+        title: strings.Daily_Puzzle,
+        leading: CupertinoNavigationBarBackButton(
+          key: const ValueKey('daily-puzzle-back-button'),
+          color: AppColors.accent,
+          onPressed: () => Navigator.maybePop(context),
+        ),
+        child: AppContent(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                GameCard(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
                   ),
-                  if (!_progressFailed)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 8,
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          const Icon(CupertinoIcons.flame, size: 18),
-                          const SizedBox(width: 6),
-                          Flexible(child: Text(strings.Puzzle_Streak(_streak))),
+                          Text(
+                            _puzzle.mateIn == 1
+                                ? strings.Mate_In_One
+                                : strings.Mate_In_Two,
+                            style: AppTypography.heading.copyWith(fontSize: 19),
+                          ),
+                          if (!_progressFailed)
+                            StatusPill(
+                              label: strings.Puzzle_Streak(_streak),
+                              icon: CupertinoIcons.flame_fill,
+                              color: AppColors.warning,
+                              background: AppColors.warningSoft,
+                              dense: true,
+                            ),
                         ],
                       ),
-                    ),
-                ],
-              ),
-              if (_progressFailed) ...[
-                const SizedBox(height: AppSpacing.md),
-                Text(strings.Training_Progress_Unavailable,
-                    style: const TextStyle(color: AppColors.textSecondary)),
-                CupertinoButton(
-                  onPressed: _savingProgress || _loading
-                      ? null
-                      : () {
-                          if (_session.isComplete) {
-                            _saveCompletion(_session, _today);
-                          } else {
-                            _loadProgress();
-                          }
-                        },
-                  child: Text(strings.Retry),
-                ),
-              ],
-              const SizedBox(height: 10),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  '${puzzleDifficultyLabel(strings, _puzzle.difficulty)} · '
-                  '${puzzleMotifLabel(strings, _puzzle.motif)}',
-                  style: const TextStyle(color: AppColors.textSecondary),
-                ),
-              ),
-              const SizedBox(height: 10),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  solved
-                      ? strings.Puzzle_Solved
-                      : _session.movesPlayed > 0
-                          ? strings.Puzzle_Line_Progress
-                          : _puzzle.mateIn == 1
-                              ? strings.Puzzle_Instruction
-                              : strings.Find_Best_Move,
-                  style: const TextStyle(fontSize: 16),
-                ),
-              ),
-              const SizedBox(height: 20),
-              PositionBoard(
-                key: ValueKey('daily-puzzle-${_puzzle.id}'),
-                board: _session.position.board,
-                pieceTheme: widget.pieceTheme,
-                flipped: _session.player == Player.player2,
-                selectedTile: _selectedTile,
-                highlightedTiles: _showHint && !solved
-                    ? {_session.expectedMove.from}
-                    : lastMove == null
-                        ? const {}
-                        : {lastMove.from, lastMove.to},
-                onTileTap: _onTileTap,
-              ),
-              const SizedBox(height: 18),
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 200),
-                child: _wrongMove
-                    ? Text(
-                        strings.Try_Again,
-                        key: const ValueKey('wrong-move'),
-                        style: const TextStyle(
-                          color: CupertinoColors.systemOrange,
-                          fontWeight: FontWeight.bold,
+                      const SizedBox(height: 6),
+                      Text(
+                        '${puzzleDifficultyLabel(strings, _puzzle.difficulty)} · '
+                        '${puzzleMotifLabel(strings, _puzzle.motif)}',
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.accent,
                         ),
-                      )
-                    : solved
-                        ? Text(
-                            strings.Correct,
-                            key: const ValueKey('correct-move'),
-                            style: const TextStyle(
-                              color: AppColors.success,
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          )
-                        : const SizedBox.shrink(),
-              ),
-              if (!solved && !_session.awaitingReply)
-                CupertinoButton(
-                  key: const ValueKey('daily-puzzle-hint'),
-                  onPressed: _loading
-                      ? null
-                      : () => setState(() => _showHint = !_showHint),
-                  child: Text(strings.Puzzle_Hint),
-                ),
-              if (solved) ...[
-                const SizedBox(height: 16),
-                Text(
-                  strings.Puzzle_Why_This_Works,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  puzzlePositionExplanation(
-                    strings,
-                    fen: _puzzle.fen,
-                    solutionLine: _puzzle.solutionLine,
-                    motif: _puzzle.motif,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        solved
+                            ? strings.Puzzle_Solved
+                            : _session.movesPlayed > 0
+                                ? strings.Puzzle_Line_Progress
+                                : _puzzle.mateIn == 1
+                                    ? strings.Puzzle_Instruction
+                                    : strings.Find_Best_Move,
+                        style: AppTypography.bodyMuted,
+                      ),
+                    ],
                   ),
-                  textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 20),
-                CupertinoButton.filled(
-                  key: const ValueKey('daily-puzzle-practice'),
-                  onPressed: () => Navigator.push(
-                    context,
-                    CupertinoPageRoute(
-                      builder: (_) => PuzzleLibraryPage(
-                        pieceTheme: widget.pieceTheme,
+                if (_progressFailed) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  GameCard(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      children: [
+                        Text(
+                          strings.Training_Progress_Unavailable,
+                          style: AppTypography.bodyMuted,
+                        ),
+                        CupertinoButton(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          onPressed: _savingProgress || _loading
+                              ? null
+                              : () {
+                                  if (_session.isComplete) {
+                                    _saveCompletion(_session, _today);
+                                  } else {
+                                    _loadProgress();
+                                  }
+                                },
+                          child: Text(strings.Retry),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 14),
+                PositionBoard(
+                  key: ValueKey('daily-puzzle-${_puzzle.id}'),
+                  board: _session.position.board,
+                  pieceTheme: widget.pieceTheme,
+                  flipped: _session.player == Player.player2,
+                  selectedTile: _selectedTile,
+                  highlightedTiles: _showHint && !solved
+                      ? {_session.expectedMove.from}
+                      : lastMove == null
+                          ? const {}
+                          : {lastMove.from, lastMove.to},
+                  onTileTap: _onTileTap,
+                ),
+                const SizedBox(height: 14),
+                Center(
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 200),
+                    child: _wrongMove
+                        ? StatusPill(
+                            key: const ValueKey('wrong-move'),
+                            label: strings.Try_Again,
+                            icon: CupertinoIcons.exclamationmark_triangle_fill,
+                            color: AppColors.warning,
+                            background: AppColors.warningSoft,
+                          )
+                        : solved
+                            ? StatusPill(
+                                key: const ValueKey('correct-move'),
+                                label: strings.Correct,
+                                icon: CupertinoIcons.check_mark_circled_solid,
+                                color: AppColors.success,
+                                background: AppColors.successSoft,
+                              )
+                            : const SizedBox.shrink(),
+                  ),
+                ),
+                if (!solved && !_session.awaitingReply) ...[
+                  const SizedBox(height: 10),
+                  Center(
+                    child: TactilePress(
+                      enabled: !_loading,
+                      child: CupertinoButton(
+                        key: const ValueKey('daily-puzzle-hint'),
+                        padding: EdgeInsets.zero,
+                        minimumSize:
+                            const Size(kMinTouchTarget, kMinTouchTarget),
+                        onPressed: _loading
+                            ? null
+                            : () {
+                                HapticFeedback.selectionClick();
+                                setState(() => _showHint = !_showHint);
+                              },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _showHint
+                                ? AppColors.accentSoft
+                                : AppColors.surfaceElevated,
+                            borderRadius: BorderRadius.circular(AppRadius.pill),
+                            border: Border.all(
+                              color: _showHint
+                                  ? AppColors.accent
+                                  : AppColors.dividerSoft,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                CupertinoIcons.lightbulb_fill,
+                                size: 16,
+                                color: AppColors.accentBright,
+                              ),
+                              const SizedBox(width: 7),
+                              Flexible(
+                                child: Text(
+                                  strings.Puzzle_Hint,
+                                  style: const TextStyle(
+                                    fontFamily: AppTypography.fontFamily,
+                                    color: AppColors.textPrimary,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                  child: Text(strings.Puzzle_Practice_Next),
-                ),
+                ],
+                if (solved) ...[
+                  const SizedBox(height: 14),
+                  GameCard(
+                    highlighted: true,
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(
+                              CupertinoIcons.sparkles,
+                              size: 16,
+                              color: AppColors.accentBright,
+                            ),
+                            const SizedBox(width: 7),
+                            Expanded(
+                              child: Text(
+                                strings.Puzzle_Why_This_Works,
+                                style: AppTypography.cardTitle,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          puzzlePositionExplanation(
+                            strings,
+                            fen: _puzzle.fen,
+                            solutionLine: _puzzle.solutionLine,
+                            motif: _puzzle.motif,
+                          ),
+                          style: AppTypography.bodyMuted,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  MenuButton(
+                    key: const ValueKey('daily-puzzle-practice'),
+                    label: strings.Puzzle_Practice_Next,
+                    icon: CupertinoIcons.arrow_right_circle_fill,
+                    width: double.infinity,
+                    onTap: () => Navigator.push(
+                      context,
+                      CupertinoPageRoute(
+                        builder: (_) => PuzzleLibraryPage(
+                          pieceTheme: widget.pieceTheme,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
-    ));
+    );
   }
 }

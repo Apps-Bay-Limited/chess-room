@@ -1,6 +1,7 @@
 import 'package:chess_room/generated/l10n.dart';
 import 'package:chess_room/util/app_design.dart';
 import 'package:chess_room/views/components/shared/app_page.dart';
+import 'package:chess_room/views/components/shared/game_surface.dart';
 import 'package:flutter/cupertino.dart';
 
 class HowToPlayPage extends StatelessWidget {
@@ -14,23 +15,20 @@ class HowToPlayPage extends StatelessWidget {
       title: strings.How_To_Play_Chess,
       child: AppContent(
         child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.xl),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
           children: [
-            Text(
-              strings.How_To_Play_Intro,
-              style: const TextStyle(fontSize: 17, height: 1.4),
-            ),
-            const SizedBox(height: AppSpacing.xl),
+            Text(strings.How_To_Play_Intro, style: AppTypography.bodyMuted),
+            const SizedBox(height: 14),
             _RuleSection(
               title: strings.Chess_Goal_Title,
               children: [_RuleText(strings.Chess_Goal_Body)],
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: 10),
             _RuleSection(
               title: strings.Chess_Setup_Title,
               children: [_RuleText(strings.Chess_Setup_Body)],
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: 10),
             _RuleSection(
               key: const ValueKey('how-to-play-pieces'),
               title: strings.Chess_Pieces_Title,
@@ -40,30 +38,31 @@ class HowToPlayPage extends StatelessWidget {
                 _PieceRule(symbol: '♖', rule: strings.Chess_Rook_Rule),
                 _PieceRule(symbol: '♗', rule: strings.Chess_Bishop_Rule),
                 _PieceRule(symbol: '♘', rule: strings.Chess_Knight_Rule),
-                _PieceRule(symbol: '♙', rule: strings.Chess_Pawn_Rule),
+                _PieceRule(
+                    symbol: '♙', rule: strings.Chess_Pawn_Rule, isLast: true),
               ],
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: 10),
             _RuleSection(
               key: const ValueKey('how-to-play-special-moves'),
               title: strings.Chess_Special_Moves_Title,
               children: [
                 _BulletRule(strings.Chess_Castling_Rule),
                 _BulletRule(strings.Chess_En_Passant_Rule),
-                _BulletRule(strings.Chess_Promotion_Rule),
+                _BulletRule(strings.Chess_Promotion_Rule, isLast: true),
               ],
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: 10),
             _RuleSection(
               title: strings.Chess_Check_Title,
               children: [_RuleText(strings.Chess_Check_Body)],
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: 10),
             _RuleSection(
               title: strings.Chess_Draws_Title,
               children: [_RuleText(strings.Chess_Draws_Body)],
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: 10),
             _RuleSection(
               title: strings.Chess_Tips_Title,
               children: [_RuleText(strings.Chess_Tips_Body)],
@@ -87,26 +86,13 @@ class _RuleSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.xl),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border.all(color: AppColors.divider),
-        borderRadius: BorderRadius.circular(AppRadius.md),
-      ),
+    return GameCard(
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: const TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
+          Text(title, style: AppTypography.heading),
+          const SizedBox(height: 8),
           ...children,
         ],
       ),
@@ -121,42 +107,50 @@ class _RuleText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: const TextStyle(
-        color: AppColors.textSecondary,
-        fontSize: 16,
-        height: 1.4,
-      ),
-    );
+    return Text(text, style: AppTypography.bodyMuted);
   }
 }
 
 class _PieceRule extends StatelessWidget {
   final String symbol;
   final String rule;
+  final bool isLast;
 
-  const _PieceRule({required this.symbol, required this.rule});
+  const _PieceRule({
+    required this.symbol,
+    required this.rule,
+    this.isLast = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      padding: EdgeInsets.only(bottom: isLast ? 0 : 10),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 36,
+          Container(
+            width: 34,
+            height: 34,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppColors.accentSoft,
+              borderRadius: BorderRadius.circular(AppRadius.xs),
+              border: Border.all(
+                color: AppColors.accentBorder.withValues(alpha: 0.3),
+              ),
+            ),
             child: Text(
               symbol,
               textScaler: TextScaler.noScaling,
               style: const TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 28,
+                color: AppColors.accentBright,
+                fontSize: 21,
+                height: 1,
               ),
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: 10),
           Expanded(child: _RuleText(rule)),
         ],
       ),
@@ -166,24 +160,28 @@ class _PieceRule extends StatelessWidget {
 
 class _BulletRule extends StatelessWidget {
   final String rule;
+  final bool isLast;
 
-  const _BulletRule(this.rule);
+  const _BulletRule(this.rule, {this.isLast = false});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      padding: EdgeInsets.only(bottom: isLast ? 0 : 8),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            '•',
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 18,
+          const Padding(
+            padding: EdgeInsets.only(top: 6),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: AppColors.accent,
+                shape: BoxShape.circle,
+              ),
+              child: SizedBox(width: 6, height: 6),
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: 10),
           Expanded(child: _RuleText(rule)),
         ],
       ),

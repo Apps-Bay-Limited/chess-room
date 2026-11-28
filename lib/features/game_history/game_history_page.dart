@@ -7,6 +7,7 @@ import 'package:chess_room/util/premium.dart';
 import 'package:chess_room/views/components/premium/premium_locked_panel.dart';
 import 'package:chess_room/views/components/premium/premium_scope.dart';
 import 'package:chess_room/views/components/shared/app_page.dart';
+import 'package:chess_room/views/components/shared/game_surface.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -191,42 +192,60 @@ class _GameHistoryPageState extends State<GameHistoryPage> {
             : _games.isEmpty
                 ? Center(
                     child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.xxl),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(CupertinoIcons.doc_text,
-                            size: 40, color: AppColors.accent),
-                        const SizedBox(height: AppSpacing.lg),
-                        Text(
-                            _loadFailed
-                                ? strings.Local_Data_Unavailable
-                                : strings.No_Saved_Games,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                                color: AppColors.textSecondary)),
-                        if (_loadFailed)
-                          CupertinoButton(
-                              onPressed: _loadGames,
-                              child: Text(strings.Retry)),
-                      ],
+                      padding: const EdgeInsets.all(AppSpacing.xxl),
+                      child: GameCard(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const IconMedallion(
+                              icon: CupertinoIcons.doc_text_fill,
+                              size: 48,
+                              iconSize: 22,
+                            ),
+                            const SizedBox(height: 14),
+                            Text(
+                              _loadFailed
+                                  ? strings.Local_Data_Unavailable
+                                  : strings.No_Saved_Games,
+                              textAlign: TextAlign.center,
+                              style: AppTypography.bodyMuted,
+                            ),
+                            if (_loadFailed) ...[
+                              const SizedBox(height: 8),
+                              CupertinoButton(
+                                onPressed: _loadGames,
+                                child: Text(strings.Retry),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
                     ),
-                  ))
+                  )
                 : ListView.separated(
-                    padding: const EdgeInsets.all(AppSpacing.xl),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 14,
+                    ),
                     itemCount: visibleGames.length +
                         (_loadFailed ? 1 : 0) +
                         (hiddenCount > 0 ? 1 : 0),
-                    separatorBuilder: (_, __) =>
-                        const SizedBox(height: AppSpacing.md),
+                    separatorBuilder: (_, __) => const SizedBox(height: 10),
                     itemBuilder: (context, index) {
                       if (_loadFailed && index == 0) {
-                        return Column(children: [
-                          Text(strings.Local_Data_Unavailable),
-                          CupertinoButton(
-                              onPressed: _loadGames,
-                              child: Text(strings.Retry)),
-                        ]);
+                        return GameCard(
+                          padding: const EdgeInsets.all(12),
+                          child: Column(
+                            children: [
+                              Text(strings.Local_Data_Unavailable),
+                              CupertinoButton(
+                                onPressed: _loadGames,
+                                child: Text(strings.Retry),
+                              ),
+                            ],
+                          ),
+                        );
                       }
                       final gameIndex = index - (_loadFailed ? 1 : 0);
                       if (gameIndex == visibleGames.length) {
@@ -288,8 +307,9 @@ class _PgnImportDialogState extends State<_PgnImportDialog> {
   }
 
   void _finish(String? pgn) {
-    if (!mounted || _answered || !(ModalRoute.of(context)?.isCurrent ?? false))
-      return;
+    if (!mounted ||
+        _answered ||
+        !(ModalRoute.of(context)?.isCurrent ?? false)) return;
     _answered = true;
     Navigator.pop(context, pgn);
   }
@@ -350,60 +370,141 @@ class _GameHistoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = S.of(context);
-    return Container(
+    final resultColor = switch (game.result) {
+      SavedGameResult.whiteWin => AppColors.accentBright,
+      SavedGameResult.blackWin => AppColors.textPrimary,
+      SavedGameResult.draw => AppColors.success,
+      SavedGameResult.unfinished => AppColors.textSecondary,
+    };
+
+    return GameCard(
       key: ValueKey('saved-game-${game.id}'),
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border.all(color: AppColors.divider),
-        borderRadius: BorderRadius.circular(AppRadius.md),
-      ),
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            result,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            '${DateFormat.yMMMd().add_jm().format(game.playedAt)} · '
-            '${strings.Move_Count((game.moves.length / 2).ceil())}',
-            style: const TextStyle(color: AppColors.textSecondary),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
+          Row(
             children: [
-              CupertinoButton.tinted(
-                onPressed: onReplay,
-                child: Text(strings.Replay),
-              ),
-              if (onReview != null)
-                CupertinoButton.tinted(
-                  onPressed: onReview,
-                  child: Text(strings.Review_Game),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      result,
+                      style: AppTypography.cardTitle.copyWith(
+                        fontSize: 16.5,
+                        color: resultColor,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${DateFormat.yMMMd().add_jm().format(game.playedAt)} · '
+                      '${strings.Move_Count((game.moves.length / 2).ceil())}',
+                      style: AppTypography.caption,
+                    ),
+                  ],
                 ),
-              CupertinoButton(
-                onPressed: onExport,
-                child: Text(strings.Export_PGN),
               ),
               Semantics(
                 label: strings.Delete,
                 button: true,
                 child: CupertinoButton(
                   key: ValueKey('delete-saved-game-${game.id}'),
+                  padding: const EdgeInsets.all(8),
+                  minimumSize: const Size(kMinTouchTarget, kMinTouchTarget),
                   onPressed: onDelete,
                   child: const Icon(
                     CupertinoIcons.delete,
                     color: AppColors.error,
+                    size: 19,
                   ),
                 ),
               ),
             ],
           ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _CompactActionChip(
+                label: strings.Replay,
+                icon: CupertinoIcons.play_fill,
+                primary: true,
+                onPressed: onReplay,
+              ),
+              if (onReview != null)
+                _CompactActionChip(
+                  label: strings.Review_Game,
+                  icon: CupertinoIcons.chart_bar_alt_fill,
+                  onPressed: onReview,
+                ),
+              _CompactActionChip(
+                label: strings.Export_PGN,
+                icon: CupertinoIcons.doc_on_clipboard,
+                onPressed: onExport,
+              ),
+            ],
+          ),
         ],
+      ),
+    );
+  }
+}
+
+class _CompactActionChip extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final bool primary;
+  final VoidCallback? onPressed;
+
+  const _CompactActionChip({
+    required this.label,
+    required this.icon,
+    required this.onPressed,
+    this.primary = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TactilePress(
+      enabled: onPressed != null,
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(kMinTouchTarget, 40),
+        onPressed: onPressed,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: primary ? AppColors.accentSoft : AppColors.surfaceRaised,
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+            border: Border.all(
+              color: primary ? AppColors.accentBorder : AppColors.dividerSoft,
+              width: 0.85,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                icon,
+                size: 14,
+                color: primary ? AppColors.accentBright : AppColors.textSecondary,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: TextStyle(
+                  fontFamily: AppTypography.fontFamily,
+                  color:
+                      primary ? AppColors.accentBright : AppColors.textPrimary,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

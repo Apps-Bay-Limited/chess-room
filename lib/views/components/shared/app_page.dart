@@ -35,37 +35,71 @@ class AppPage extends StatelessWidget {
         primaryContrastingColor: AppColors.onAccent,
         textTheme: inherited.textTheme.copyWith(
           textStyle: inherited.textTheme.textStyle.copyWith(
+            fontFamily: AppTypography.fontFamily,
             color: AppColors.textPrimary,
-            fontSize: 16,
-            height: 1.35,
+            fontSize: 15,
+            height: 1.38,
           ),
           navTitleTextStyle: inherited.textTheme.navTitleTextStyle.copyWith(
+            fontFamily: AppTypography.fontFamily,
             color: AppColors.textPrimary,
-            fontSize: 17,
-            fontWeight: FontWeight.w600,
+            fontSize: 16.5,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.15,
           ),
           navActionTextStyle: inherited.textTheme.navActionTextStyle.copyWith(
+            fontFamily: AppTypography.fontFamily,
             color: AppColors.accent,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
       child: DecoratedBox(
         decoration: BoxDecoration(gradient: background),
-        child: CupertinoPageScaffold(
-          backgroundColor: CupertinoColors.transparent,
-          navigationBar: title == null
-              ? null
-              : CupertinoNavigationBar(
-                  backgroundColor: AppColors.surface,
-                  border: const Border(
-                    bottom: BorderSide(color: AppColors.divider, width: 0.5),
+        child: Stack(
+          children: [
+            // Subtle warm overhead ambient spotlight to give the dark chess
+            // room depth without compromising text contrast.
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: const Alignment(0, -0.92),
+                      radius: 1.1,
+                      colors: [
+                        AppColors.accent.withValues(alpha: 0.08),
+                        const Color(0x00000000),
+                      ],
+                    ),
                   ),
-                  middle: Text(title!,
-                      maxLines: 1, overflow: TextOverflow.ellipsis),
-                  leading: leading,
-                  trailing: trailing,
                 ),
-          child: SafeArea(child: child),
+              ),
+            ),
+            CupertinoPageScaffold(
+              backgroundColor: CupertinoColors.transparent,
+              navigationBar: title == null
+                  ? null
+                  : CupertinoNavigationBar(
+                      backgroundColor:
+                          AppColors.surfaceDeep.withValues(alpha: 0.86),
+                      border: const Border(
+                        bottom: BorderSide(
+                          color: AppColors.dividerSoft,
+                          width: 0.6,
+                        ),
+                      ),
+                      middle: Text(
+                        title!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      leading: leading,
+                      trailing: trailing,
+                    ),
+              child: SafeArea(child: child),
+            ),
+          ],
         ),
       ),
     );

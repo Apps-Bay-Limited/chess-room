@@ -1,20 +1,22 @@
 import 'dart:async';
 
-import 'package:chess_room/util/in_app_reviewer_helper.dart';
-import 'package:chess_room/util/practice_session_scope.dart';
 import 'package:chess_room/features/opening_trainer/opening_course.dart';
 import 'package:chess_room/generated/l10n.dart';
 import 'package:chess_room/logic/chess_board.dart';
 import 'package:chess_room/logic/chess_notation.dart';
 import 'package:chess_room/logic/move_calculation/move_classes/move.dart';
 import 'package:chess_room/util/app_design.dart';
+import 'package:chess_room/util/in_app_reviewer_helper.dart';
+import 'package:chess_room/util/practice_session_scope.dart';
 import 'package:chess_room/util/premium.dart';
+import 'package:chess_room/views/components/main_menu_view/game_options/side_picker.dart';
 import 'package:chess_room/views/components/premium/premium_paywall.dart';
 import 'package:chess_room/views/components/premium/premium_scope.dart';
-import 'package:chess_room/views/components/main_menu_view/game_options/side_picker.dart';
-import 'package:chess_room/views/components/shared/position_board.dart';
 import 'package:chess_room/views/components/shared/app_page.dart';
+import 'package:chess_room/views/components/shared/game_surface.dart';
+import 'package:chess_room/views/components/shared/position_board.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart';
 
 class OpeningTrainerPage extends StatefulWidget {
   final OpeningProgressStore? progressStore;
@@ -63,131 +65,143 @@ class _OpeningTrainerPageState extends State<OpeningTrainerPage> {
     final strings = S.of(context);
     final access = premiumAccessOf(context);
     return PracticeSessionScope(
-        child: AppPage(
-      title: strings.Opening_Trainer,
-      child: AppContent(
-        child: ListView.separated(
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          itemCount: openingCourses.length + 1,
-          separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
-          itemBuilder: (context, index) {
-            if (index == 0) {
-              return Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      strings.Opening_Trainer_Description,
-                      style: const TextStyle(
-                          fontSize: 17,
-                          color: AppColors.textSecondary,
-                          height: 1.4),
-                    ),
-                    if (_progressFailed) ...[
-                      const SizedBox(height: AppSpacing.md),
-                      Text(strings.Training_Progress_Unavailable),
-                      CupertinoButton(
-                        onPressed: _loadProgress,
-                        child: Text(strings.Retry),
+      child: AppPage(
+        title: strings.Opening_Trainer,
+        child: AppContent(
+          child: ListView.separated(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+            itemCount: openingCourses.length + 1,
+            separatorBuilder: (_, __) => const SizedBox(height: 10),
+            itemBuilder: (context, index) {
+              if (index == 0) {
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        strings.Opening_Trainer_Description,
+                        style: AppTypography.bodyMuted,
                       ),
+                      if (_progressFailed) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(
+                          strings.Training_Progress_Unavailable,
+                          style: AppTypography.caption,
+                        ),
+                        CupertinoButton(
+                          onPressed: _loadProgress,
+                          child: Text(strings.Retry),
+                        ),
+                      ],
                     ],
-                  ],
-                ),
-              );
-            }
-            final course = openingCourses[index - 1];
-            final complete =
-                !_progressFailed && _completed.contains(course.id.name);
-            final unlocked = access.isOpeningCourseUnlocked(index - 1);
-            return CupertinoButton(
-              key: ValueKey('opening-${course.id.name}'),
-              padding: EdgeInsets.zero,
-              onPressed: () async {
-                if (!unlocked) {
-                  await showPremiumPaywall(
-                    context,
-                    feature: PremiumFeature.openingCourses,
-                  );
-                  return;
-                }
-                await Navigator.push(
-                  context,
-                  CupertinoPageRoute(
-                    builder: (_) => OpeningSessionPage(
-                      course: course,
-                      progressStore: _store,
-                      pieceTheme: widget.pieceTheme,
-                    ),
                   ),
                 );
-                if (mounted) _loadProgress();
-              },
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(AppSpacing.xl),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  border: Border.all(color: AppColors.divider),
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      CupertinoIcons.book,
-                      color: unlocked
-                          ? AppColors.accent
-                          : AppColors.textSecondary,
-                      size: 28,
-                    ),
-                    const SizedBox(width: AppSpacing.lg),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            openingName(strings, course.id),
-                            style: TextStyle(
-                              color: unlocked
-                                  ? AppColors.textPrimary
-                                  : AppColors.textSecondary,
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.xs),
-                          Text(
-                            unlocked
-                                ? openingDescription(strings, course.id)
-                                : strings.Premium_Locked_Opening,
-                            style: const TextStyle(
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
+              }
+              final course = openingCourses[index - 1];
+              final complete =
+                  !_progressFailed && _completed.contains(course.id.name);
+              final unlocked = access.isOpeningCourseUnlocked(index - 1);
+              return TactilePress(
+                child: CupertinoButton(
+                  key: ValueKey('opening-${course.id.name}'),
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(kMinTouchTarget, kMinTouchTarget),
+                  onPressed: () async {
+                    HapticFeedback.selectionClick();
+                    if (!unlocked) {
+                      await showPremiumPaywall(
+                        context,
+                        feature: PremiumFeature.openingCourses,
+                      );
+                      return;
+                    }
+                    await Navigator.push(
+                      context,
+                      CupertinoPageRoute(
+                        builder: (_) => OpeningSessionPage(
+                          course: course,
+                          progressStore: _store,
+                          pieceTheme: widget.pieceTheme,
+                        ),
                       ),
+                    );
+                    if (mounted) _loadProgress();
+                  },
+                  child: GameCard(
+                    highlighted: complete,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 13,
                     ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Icon(
-                      !unlocked
-                          ? CupertinoIcons.lock_fill
-                          : complete
-                              ? CupertinoIcons.check_mark_circled_solid
-                              : CupertinoIcons.chevron_forward,
-                      color: !unlocked
-                          ? AppColors.accent
-                          : complete
-                              ? CupertinoColors.activeGreen
-                              : CupertinoColors.systemGrey,
+                    child: Row(
+                      children: [
+                        IconMedallion(
+                          icon: CupertinoIcons.book_fill,
+                          size: 38,
+                          iconSize: 18,
+                          color: !unlocked
+                              ? AppColors.textSecondary
+                              : complete
+                                  ? AppColors.success
+                                  : AppColors.accent,
+                          background: !unlocked
+                              ? AppColors.surfaceRaised
+                              : complete
+                                  ? AppColors.successSoft
+                                  : AppColors.accentSoft,
+                          borderColor:
+                              !unlocked ? AppColors.dividerSoft : null,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                openingName(strings, course.id),
+                                style: AppTypography.cardTitle.copyWith(
+                                  color: unlocked
+                                      ? AppColors.textPrimary
+                                      : AppColors.textSecondary,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                unlocked
+                                    ? openingDescription(strings, course.id)
+                                    : strings.Premium_Locked_Opening,
+                                style: AppTypography.caption.copyWith(
+                                  height: 1.35,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Icon(
+                          !unlocked
+                              ? CupertinoIcons.lock_fill
+                              : complete
+                                  ? CupertinoIcons.check_mark_circled_solid
+                                  : CupertinoIcons.chevron_forward,
+                          size: !unlocked || complete ? 18 : 16,
+                          color: !unlocked
+                              ? AppColors.accent
+                              : complete
+                                  ? AppColors.success
+                                  : AppColors.textSecondary,
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
-    ));
+    );
   }
 }
 
@@ -232,6 +246,7 @@ class _OpeningSessionPageState extends State<OpeningSessionPage> {
     }
     final attempt = Move(_selectedTile!, tile);
     if (attempt == _expectedMove) {
+      HapticFeedback.mediumImpact();
       push(_expectedMove, _board);
       final finished = _moveIndex == widget.course.moves.length - 1;
       if (finished) {
@@ -244,6 +259,7 @@ class _OpeningSessionPageState extends State<OpeningSessionPage> {
         _complete = finished;
       });
     } else {
+      HapticFeedback.lightImpact();
       setState(() {
         _selectedTile = null;
         _wrong = true;
@@ -282,66 +298,159 @@ class _OpeningSessionPageState extends State<OpeningSessionPage> {
   Widget build(BuildContext context) {
     final strings = S.of(context);
     final player = _moveIndex.isEven ? Player.player1 : Player.player2;
+    final lastMove = _moveIndex == 0
+        ? null
+        : moveFromUci(widget.course.moves[_moveIndex - 1]);
     return PracticeSessionScope(
-        child: AppPage(
-      title: openingName(strings, widget.course.id),
-      child: AppContent(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          child: Column(
-            children: [
-              Text(
-                openingDescription(strings, widget.course.id),
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 17),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Text(
-                _complete
-                    ? strings.Opening_Complete
-                    : strings.Opening_Move_Prompt(
-                        _moveIndex + 1,
-                        widget.course.moves.length,
-                        player == Player.player1
-                            ? strings.White
-                            : strings.Black,
+      child: AppPage(
+        title: openingName(strings, widget.course.id),
+        child: AppContent(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                GameCard(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _complete
+                            ? strings.Opening_Complete
+                            : strings.Opening_Move_Prompt(
+                                _moveIndex + 1,
+                                widget.course.moves.length,
+                                player == Player.player1
+                                    ? strings.White
+                                    : strings.Black,
+                              ),
+                        style: AppTypography.cardTitle.copyWith(
+                          color: _complete
+                              ? AppColors.success
+                              : AppColors.textPrimary,
+                        ),
                       ),
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              PositionBoard(
-                key: ValueKey('opening-board-$_moveIndex'),
-                board: _board,
-                pieceTheme: widget.pieceTheme,
-                selectedTile: _selectedTile,
-                onTileTap: _onTileTap,
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              if (_completionFailed) ...[
-                Text(strings.Training_Progress_Unavailable,
-                    style: const TextStyle(color: AppColors.textSecondary)),
-                CupertinoButton(
-                  key: const ValueKey('retry-opening-completion'),
-                  onPressed: _savingCompletion ? null : _recordCompletion,
-                  child: Text(strings.Retry),
+                      const SizedBox(height: 4),
+                      Text(
+                        openingDescription(strings, widget.course.id),
+                        style: AppTypography.caption.copyWith(height: 1.35),
+                      ),
+                      const SizedBox(height: 8),
+                      GameProgressBar(
+                        progress: _moveIndex / widget.course.moves.length,
+                        color: _complete ? AppColors.success : AppColors.accent,
+                        height: 4.5,
+                      ),
+                    ],
+                  ),
                 ),
+                const SizedBox(height: 14),
+                PositionBoard(
+                  key: ValueKey('opening-board-$_moveIndex'),
+                  board: _board,
+                  pieceTheme: widget.pieceTheme,
+                  selectedTile: _selectedTile,
+                  highlightedTiles: lastMove == null
+                      ? const {}
+                      : {lastMove.from, lastMove.to},
+                  onTileTap: _onTileTap,
+                ),
+                const SizedBox(height: 14),
+                if (_completionFailed) ...[
+                  GameCard(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      children: [
+                        Text(
+                          strings.Training_Progress_Unavailable,
+                          style: AppTypography.bodyMuted,
+                        ),
+                        CupertinoButton(
+                          key: const ValueKey('retry-opening-completion'),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 4,
+                          ),
+                          onPressed:
+                              _savingCompletion ? null : _recordCompletion,
+                          child: Text(strings.Retry),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                if (_wrong)
+                  Center(
+                    child: StatusPill(
+                      label: strings.Opening_Try_Again,
+                      icon: CupertinoIcons.exclamationmark_triangle_fill,
+                      color: AppColors.warning,
+                      background: AppColors.warningSoft,
+                    ),
+                  ),
+                if (_complete) ...[
+                  const SizedBox(height: 6),
+                  TactilePress(
+                    enabled: !_savingCompletion,
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: CupertinoButton(
+                        key: const ValueKey('restart-opening'),
+                        minimumSize:
+                            const Size(kMinTouchTarget, kMinTouchTarget),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.lg,
+                          vertical: 14,
+                        ),
+                        color: AppColors.accent,
+                        disabledColor: AppColors.accent.withValues(alpha: 0.4),
+                        onPressed: _savingCompletion ? null : _restart,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              CupertinoIcons.arrow_2_circlepath,
+                              color: AppColors.onAccent,
+                              size: 18,
+                            ),
+                            const SizedBox(width: AppSpacing.sm),
+                            Flexible(
+                              child: Text(
+                                strings.Practice_Again,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontFamily: AppTypography.fontFamily,
+                                  color: AppColors.onAccent,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ],
-              if (_wrong)
-                Text(
-                  strings.Opening_Try_Again,
-                  style: const TextStyle(color: CupertinoColors.systemOrange),
-                ),
-              if (_complete)
-                CupertinoButton.filled(
-                  key: const ValueKey('restart-opening'),
-                  onPressed: _savingCompletion ? null : _restart,
-                  child: Text(strings.Practice_Again),
-                ),
-            ],
+            ),
           ),
         ),
       ),
-    ));
+    );
   }
 }
 
