@@ -67,6 +67,7 @@ flutter:
     - assets/
     - assets/app_icons/
     - assets/images/
+    - assets/images/boards/
     - assets/images/pieces/classic/
     - assets/images/pieces/letters/
     - assets/images/pieces/angular/
@@ -74,6 +75,8 @@ flutter:
     - assets/images/pieces/videochess/
     - assets/images/pieces/lewischessmen/
     - assets/images/pieces/mexicocity/
+    - assets/images/pieces/carvedwood/
+    - assets/images/pieces/polishedmarble/
     - assets/audio/piece_moved.mp3
 
 flutter_intl:

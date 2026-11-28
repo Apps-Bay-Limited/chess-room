@@ -39,24 +39,24 @@ class PositionBoard extends StatelessWidget {
     return AspectRatio(
       aspectRatio: 1,
       child: Container(
-        padding: const EdgeInsets.all(4),
+        padding: const EdgeInsets.all(5),
         decoration: BoxDecoration(
-          color: AppColors.boardFrame,
+          color: theme?.frameColor ?? AppColors.boardFrame,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: (theme?.border ?? AppColors.accent).withValues(alpha: 0.35),
+            color: (theme?.border ?? AppColors.accent).withValues(alpha: 0.42),
             width: 1.2,
           ),
           boxShadow: const [
             BoxShadow(
-              color: Color(0x55000000),
-              blurRadius: 18,
+              color: Color(0x60000000),
+              blurRadius: 20,
               offset: Offset(0, 8),
             ),
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(9),
           // Chess files keep their physical order in every locale. Only the
           // explicit flipped setting rotates the board for the other player.
           child: Directionality(
@@ -75,9 +75,13 @@ class PositionBoard extends StatelessWidget {
                 final piece = board.tiles[tile];
                 final isSelected = selectedTile == tile;
                 final isHighlighted = highlightedTiles.contains(tile);
-                final baseColor = (row + col).isEven
+                final isLight = (row + col).isEven;
+                final baseColor = isLight
                     ? theme?.lightTile ?? const Color(0xffe7d4ad)
                     : theme?.darkTile ?? const Color(0xff8b6a42);
+                final textureRel = isLight
+                    ? theme?.lightTileTexture
+                    : theme?.darkTileTexture;
                 final square = '${String.fromCharCode(97 + col)}${8 - row}';
                 final label = strings == null
                     ? square
@@ -87,11 +91,19 @@ class PositionBoard extends StatelessWidget {
                             chessPieceLabel(strings, piece.type, piece.player),
                             square);
 
-                final tileColor = isSelected
-                    ? Color.alphaBlend(const Color(0xB8F0C45A), baseColor)
+                final overlayColor = isSelected
+                    ? const Color(0xA8F0C45A)
                     : isHighlighted
-                        ? Color.alphaBlend(highlightColor, baseColor)
-                        : baseColor;
+                        ? highlightColor
+                        : null;
+                final tileColor = overlayColor == null
+                    ? baseColor
+                    : Color.alphaBlend(overlayColor, baseColor);
+
+                // Vary alignment per square so textured wood/stone tiles do
+                // not look mechanically identical.
+                final alignX = -0.8 + ((col * 37 + row * 73) % 10) * 0.16;
+                final alignY = -0.8 + ((row * 53 + col * 29) % 10) * 0.16;
 
                 return Semantics(
                   label: label,
@@ -113,12 +125,36 @@ class PositionBoard extends StatelessWidget {
                       curve: Curves.easeOutCubic,
                       decoration: BoxDecoration(
                         color: tileColor,
+                        image: textureRel == null
+                            ? null
+                            : DecorationImage(
+                                image: AssetImage('assets/images/$textureRel'),
+                                fit: BoxFit.cover,
+                                alignment: Alignment(alignX, alignY),
+                                colorFilter: overlayColor == null
+                                    ? null
+                                    : ColorFilter.mode(
+                                        overlayColor,
+                                        BlendMode.srcATop,
+                                      ),
+                              ),
                         border: isSelected
                             ? Border.all(
                                 color: AppColors.accentBright,
                                 width: 2,
                               )
-                            : null,
+                            : textureRel != null
+                                ? const Border(
+                                    top: BorderSide(
+                                        color: Color(0x1CFFFFFF), width: 0.5),
+                                    left: BorderSide(
+                                        color: Color(0x1CFFFFFF), width: 0.5),
+                                    right: BorderSide(
+                                        color: Color(0x26000000), width: 0.5),
+                                    bottom: BorderSide(
+                                        color: Color(0x26000000), width: 0.5),
+                                  )
+                                : null,
                       ),
                       child: piece == null
                           ? null

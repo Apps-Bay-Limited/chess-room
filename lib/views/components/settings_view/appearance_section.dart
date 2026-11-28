@@ -40,6 +40,8 @@ class AppearanceSection extends StatelessWidget {
                 leading: _BoardSwatch(
                   lightTile: themes[index].lightTile,
                   darkTile: themes[index].darkTile,
+                  lightTileTexture: themes[index].lightTileTexture,
+                  darkTileTexture: themes[index].darkTileTexture,
                 ),
                 onSelected: () => appModel.setTheme(index),
               ),
@@ -94,8 +96,28 @@ class AppearanceSection extends StatelessWidget {
 class _BoardSwatch extends StatelessWidget {
   final Color lightTile;
   final Color darkTile;
+  final String? lightTileTexture;
+  final String? darkTileTexture;
 
-  const _BoardSwatch({required this.lightTile, required this.darkTile});
+  const _BoardSwatch({
+    required this.lightTile,
+    required this.darkTile,
+    this.lightTileTexture,
+    this.darkTileTexture,
+  });
+
+  Widget _tile(Color color, String? texture) {
+    if (texture == null) return ColoredBox(color: color);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: color,
+        image: DecorationImage(
+          image: AssetImage('assets/images/$texture'),
+          fit: BoxFit.cover,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -115,8 +137,8 @@ class _BoardSwatch extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(child: ColoredBox(color: lightTile)),
-                  Expanded(child: ColoredBox(color: darkTile)),
+                  Expanded(child: _tile(lightTile, lightTileTexture)),
+                  Expanded(child: _tile(darkTile, darkTileTexture)),
                 ],
               ),
             ),
@@ -124,8 +146,8 @@ class _BoardSwatch extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(child: ColoredBox(color: darkTile)),
-                  Expanded(child: ColoredBox(color: lightTile)),
+                  Expanded(child: _tile(darkTile, darkTileTexture)),
+                  Expanded(child: _tile(lightTile, lightTileTexture)),
                 ],
               ),
             ),

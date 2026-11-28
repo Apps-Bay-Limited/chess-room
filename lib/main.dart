@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import 'generated/l10n.dart';
 import 'logic/shared_functions.dart';
 import 'model/app_model.dart';
+import 'model/app_themes.dart';
 import 'util/ads_manager.dart';
 import 'util/app_design.dart';
 
@@ -32,16 +33,19 @@ Future<void> main() async {
 }
 
 void _loadFlameAssets() async {
-  List<String> pieceImages = [];
+  final assets = <String>[];
   for (var theme in PIECE_THEMES) {
     for (var color in ['black', 'white']) {
       for (var piece in ['king', 'queen', 'rook', 'bishop', 'knight', 'pawn']) {
-        pieceImages
-            .add('pieces/${formatPieceTheme(theme)}/${piece}_$color.png');
+        assets.add('pieces/${formatPieceTheme(theme)}/${piece}_$color.png');
       }
     }
   }
-  await Flame.images.loadAll(pieceImages);
+  for (final theme in themeList) {
+    if (theme.lightTileTexture != null) assets.add(theme.lightTileTexture!);
+    if (theme.darkTileTexture != null) assets.add(theme.darkTileTexture!);
+  }
+  await Flame.images.loadAll(assets);
 }
 
 class App extends StatelessWidget {

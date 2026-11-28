@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:async/async.dart';
 import 'package:chess_room/logic/chess_piece_sprite.dart';
@@ -13,6 +14,7 @@ import 'package:chess_room/model/game_review.dart';
 import 'package:chess_room/util/app_design.dart';
 import 'package:chess_room/views/components/main_menu_view/game_options/side_picker.dart';
 import 'package:flame/events.dart';
+import 'package:flame/flame.dart';
 import 'package:flame/game.dart';
 import 'package:flame/input.dart';
 import 'package:flutter/cupertino.dart';
@@ -58,12 +60,18 @@ class ChessGame extends Game with TapDetector {
   double _shakeTime = 0.0;
   final List<_BoardRipple> _ripples = [];
 
+  // Cached board texture images for physical-material Premium themes.
+  String? _loadedTextureTheme;
+  ui.Image? _lightTileImage;
+  ui.Image? _darkTileImage;
+
   ChessGame(this.appModel, this.context,
       {ChessBoard? restoredBoard, bool startAI = true}) {
     if (restoredBoard != null) board = restoredBoard;
     width = (MediaQuery.of(context).size.width - 44).clamp(240.0, 560.0);
     tileSize = width / 8;
     aiOperation = CancelableOperation.fromValue(null);
+    _syncBoardTextures();
     // Undo can restore captured pieces, which also need a sprite after resume.
     final pieces = <ChessPiece>{
       ...board.player1Pieces,
@@ -480,20 +488,105 @@ class ChessGame extends Game with TapDetector {
     appModel.setTipInProgress(false);
   }
 
+  void _syncBoardTextures() {
+    final theme = appModel.theme;
+    if (_loadedTextureTheme == theme.name) return;
+    _loadedTextureTheme = theme.name;
+    _lightTileImage = null;
+    _darkTileImage = null;
+    final lightPath = theme.lightTileTexture;
+    final darkPath = theme.darkTileTexture;
+    if (lightPath == null || darkPath == null) return;
+
+    if (Flame.images.containsKey(lightPath)) {
+      _lightTileImage = Flame.images.fromCache(lightPath);
+    }
+    if (Flame.images.containsKey(darkPath)) {
+      _darkTileImage = Flame.images.fromCache(darkPath);
+    }
+    if (_lightTileImage == null || _darkTileImage == null) {
+      final expectedTheme = theme.name;
+      Future.wait([
+        Flame.images.load(lightPath),
+        Flame.images.load(darkPath),
+      ]).then((images) {
+        if (_loadedTextureTheme == expectedTheme) {
+          _lightTileImage = images[0];
+          _darkTileImage = images[1];
+        }
+      }).catchError((Object _) {});
+    }
+  }
+
   void _drawBoard(Canvas canvas) {
+    _syncBoardTextures();
+    final hasTextures = _lightTileImage != null && _darkTileImage != null;
+    final imagePaint = Paint()..filterQuality = FilterQuality.medium;
+    final bevelHighlight = Paint()
+      ..color = const Color(0x1EFFFFFF)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.8;
+    final bevelShadow = Paint()
+      ..color = const Color(0x28000000)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.8;
+
     for (int tileNo = 0; tileNo < 64; tileNo++) {
-      canvas.drawRect(
-        Rect.fromLTWH(
-          (tileNo % 8) * tileSize,
-          (tileNo / 8).floor() * tileSize,
-          tileSize,
-          tileSize,
-        ),
-        Paint()
-          ..color = (tileNo + (tileNo / 8).floor()) % 2 == 0
-              ? appModel.theme.lightTile
-              : appModel.theme.darkTile,
+      final col = tileNo % 8;
+      final row = tileNo ~/ 8;
+      final isLight = (row + col) % 2 == 0;
+      final dst = Rect.fromLTWH(
+        col * tileSize,
+        row * tileSize,
+        tileSize,
+        tileSize,
       );
+
+      if (hasTextures) {
+        final tex = isLight ? _lightTileImage! : _darkTileImage!;
+        final texW = tex.width.toDouble();
+        final texH = tex.height.toDouble();
+        // Sample a unique deterministic patch of the slab per square so
+        // adjacent tiles exhibit natural wood grain / marble vein variation.
+        final patch = math.min(texW, texH) * 0.44;
+        final maxOffX = math.max(1.0, texW - patch);
+        final maxOffY = math.max(1.0, texH - patch);
+        final sx = ((col * 73 + row * 137) % 100) / 100.0 * maxOffX;
+        final sy = ((row * 89 + col * 53) % 100) / 100.0 * maxOffY;
+        canvas.drawImageRect(
+          tex,
+          Rect.fromLTWH(sx, sy, patch, patch),
+          dst,
+          imagePaint,
+        );
+        // Subtle physical tile inlay micro-bevel.
+        canvas.drawLine(dst.topLeft, dst.topRight, bevelHighlight);
+        canvas.drawLine(dst.topLeft, dst.bottomLeft, bevelHighlight);
+        canvas.drawLine(dst.bottomLeft, dst.bottomRight, bevelShadow);
+        canvas.drawLine(dst.topRight, dst.bottomRight, bevelShadow);
+      } else {
+        canvas.drawRect(
+          dst,
+          Paint()
+            ..color = isLight ? appModel.theme.lightTile : appModel.theme.darkTile,
+        );
+      }
+    }
+
+    if (hasTextures) {
+      // Soft diagonal table sheen across the physical board surface.
+      final fullBoard = Rect.fromLTWH(0, 0, width, width);
+      final sheen = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Color(0x16FFFFFF),
+          Color(0x00FFFFFF),
+          Color(0x18000000),
+        ],
+        stops: [0.0, 0.45, 1.0],
+      );
+      canvas.drawRect(fullBoard, Paint()..shader = sheen.createShader(fullBoard));
     }
   }
 
@@ -516,7 +609,7 @@ class ChessGame extends Game with TapDetector {
       if (pieceSprite == null || loadedSprite == null) continue;
 
       final isSelected = piece == selectedPiece;
-      final baseSize = tileSize - 8;
+      final baseSize = tileSize - 4;
       final scale = pieceSprite.renderScale * (isSelected ? 1.07 : 1.0);
       final drawSize = baseSize * scale;
       final lift = pieceSprite.liftOffset + (isSelected ? -2.5 : 0.0);

@@ -22,7 +22,7 @@ class ChessBoardWidget extends StatelessWidget {
     final logicalSize = appModel.game?.width ??
         (MediaQuery.sizeOf(context).width - 44).clamp(240.0, 560.0);
     final isRetro = appModel.theme.name == 'Video Chess';
-    final frameInset = isRetro ? 0.0 : 12.0;
+    final frameInset = isRetro ? 0.0 : 15.0;
 
     return LayoutBuilder(builder: (context, constraints) {
       final available = constraints.maxWidth.clamp(0.0, 600.0);
@@ -38,25 +38,25 @@ class ChessBoardWidget extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.contain,
             child: Container(
-              padding: isRetro ? EdgeInsets.zero : const EdgeInsets.all(5),
+              padding: isRetro ? EdgeInsets.zero : const EdgeInsets.all(6),
               decoration: !isRetro
                   ? BoxDecoration(
-                      color: AppColors.boardFrame,
+                      color: appModel.theme.frameColor ?? AppColors.boardFrame,
                       border: Border.all(
-                        color: appModel.theme.border.withValues(alpha: 0.42),
+                        color: appModel.theme.border.withValues(alpha: 0.45),
                         width: 1.3,
                       ),
                       borderRadius: BorderRadius.circular(14),
                       boxShadow: const [
                         BoxShadow(
-                          blurRadius: 22,
+                          blurRadius: 24,
                           offset: Offset(0, 10),
-                          color: Color(0x66000000),
+                          color: Color(0x70000000),
                         ),
                         BoxShadow(
                           blurRadius: 4,
                           offset: Offset(0, 2),
-                          color: Color(0x33000000),
+                          color: Color(0x38000000),
                         ),
                       ],
                     )

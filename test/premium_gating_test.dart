@@ -58,6 +58,29 @@ void main() {
       expect(boardNames, containsAll(PremiumLimits.freeBoardThemes));
       expect(PIECE_THEMES.toSet(), containsAll(PremiumLimits.freePieceThemes));
     });
+
+    test('physical-material board themes and piece sets are premium-only', () {
+      const physicalBoards = [
+        'Walnut Wood',
+        'Carrara Marble',
+        'Emerald Stone',
+      ];
+      const physicalPieces = [
+        'Carved Wood',
+        'Polished Marble',
+      ];
+      for (final name in physicalBoards) {
+        final theme = themeList.firstWhere((t) => t.name == name);
+        expect(theme.hasTextures, isTrue);
+        expect(free.isBoardThemeUnlocked(name), isFalse);
+        expect(paid.isBoardThemeUnlocked(name), isTrue);
+      }
+      for (final pieceSet in physicalPieces) {
+        expect(PIECE_THEMES, contains(pieceSet));
+        expect(free.isPieceThemeUnlocked(pieceSet), isFalse);
+        expect(paid.isPieceThemeUnlocked(pieceSet), isTrue);
+      }
+    });
   });
 
   group('SharedPreferencesPremiumUsageStore', () {

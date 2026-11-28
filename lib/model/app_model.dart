@@ -26,7 +26,9 @@ const PIECE_THEMES = [
   'Letters',
   'Video Chess',
   'Lewis Chessmen',
-  'Mexico City'
+  'Mexico City',
+  'Carved Wood',
+  'Polished Marble',
 ];
 
 class AppModel extends ChangeNotifier {

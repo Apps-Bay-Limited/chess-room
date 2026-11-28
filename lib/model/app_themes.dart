@@ -9,6 +9,11 @@ class AppTheme {
   final Color checkHint;
   final Color latestMove;
   final Color border;
+  final String? lightTileTexture;
+  final String? darkTileTexture;
+  final Color? frameColor;
+
+  bool get hasTextures => lightTileTexture != null && darkTileTexture != null;
 
   const AppTheme({
     required this.name,
@@ -19,6 +24,9 @@ class AppTheme {
     this.latestMove = const Color(0xccc47937),
     this.checkHint = const Color(0x88ff0000),
     this.border = const Color(0xffffffff),
+    this.lightTileTexture,
+    this.darkTileTexture,
+    this.frameColor,
   });
 }
 
@@ -353,6 +361,69 @@ List<AppTheme> get themeList {
       moveHint: Color(0xaabdacce),
       latestMove: Color(0xaaf0b35d),
       border: Color(0xff434783),
+    ),
+    AppTheme(
+      name: 'Walnut Wood',
+      background: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Color(0xff1A130D),
+          Color(0xff271B13),
+          Color(0xff1D140E),
+        ],
+      ),
+      lightTile: Color(0xffD9BE94),
+      darkTile: Color(0xff5E3E29),
+      lightTileTexture: 'boards/walnut_light.jpg',
+      darkTileTexture: 'boards/walnut_dark.jpg',
+      frameColor: Color(0xff24170F),
+      moveHint: Color(0xccE2B96F),
+      latestMove: Color(0x99D69B49),
+      checkHint: Color(0xccE0483A),
+      border: Color(0xffD0AD7A),
+    ),
+    AppTheme(
+      name: 'Carrara Marble',
+      background: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Color(0xff15171B),
+          Color(0xff1F2229),
+          Color(0xff14161A),
+        ],
+      ),
+      lightTile: Color(0xffEAE6DF),
+      darkTile: Color(0xff2E3136),
+      lightTileTexture: 'boards/marble_light.jpg',
+      darkTileTexture: 'boards/marble_dark.jpg',
+      frameColor: Color(0xff17191D),
+      moveHint: Color(0xcc65BC86),
+      latestMove: Color(0x88D0AD7A),
+      checkHint: Color(0xccE0483A),
+      border: Color(0xffD8C398),
+    ),
+    AppTheme(
+      name: 'Emerald Stone',
+      background: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Color(0xff101C16),
+          Color(0xff172920),
+          Color(0xff101A15),
+        ],
+      ),
+      lightTile: Color(0xffDFD5C2),
+      darkTile: Color(0xff29543F),
+      lightTileTexture: 'boards/emerald_light.jpg',
+      darkTileTexture: 'boards/emerald_dark.jpg',
+      frameColor: Color(0xff14231B),
+      moveHint: Color(0xccE4BE74),
+      latestMove: Color(0x88D0AD7A),
+      checkHint: Color(0xccE0483A),
+      border: Color(0xffD0AD7A),
     ),
   ];
   themeList.sort((a, b) => a.name.compareTo(b.name));
