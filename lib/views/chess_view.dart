@@ -8,6 +8,7 @@ import 'package:chess_room/util/app_design.dart';
 import 'package:chess_room/views/components/chess_view/chess_board_widget.dart';
 import 'package:chess_room/views/components/chess_view/game_controls.dart';
 import 'package:chess_room/views/components/chess_view/promotion_dialog.dart';
+import 'package:chess_room/views/components/shared/ui_sound.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -100,7 +101,7 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
                 ? strings.Chess_Room
                 : strings.Two_Players,
             leading: CupertinoNavigationBarBackButton(
-              onPressed: () => Navigator.pop(context),
+              onPressed: withUiSound(context, () => Navigator.pop(context)),
             ),
             child: Column(
               children: [
@@ -231,7 +232,11 @@ class _BoardCoordinatesButton extends StatelessWidget {
           key: const ValueKey('board-coordinates-button'),
           padding: EdgeInsets.zero,
           minimumSize: const Size(kMinTouchTarget, kMinTouchTarget),
-          onPressed: onPressed,
+          onPressed: withUiSound(
+            context,
+            onPressed,
+            sound: UiSound.selection,
+          ),
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: isSelected ? AppColors.accentSoft : AppColors.surface,

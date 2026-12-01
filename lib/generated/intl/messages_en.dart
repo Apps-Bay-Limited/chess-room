@@ -527,7 +527,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Sound": MessageLookupByLibrary.simpleMessage("Sound"),
     "Sound_Description": MessageLookupByLibrary.simpleMessage(
-      "Play sounds when pieces move.",
+      "Play sounds for button taps and chess moves.",
     ),
     "Stalemate": MessageLookupByLibrary.simpleMessage("Stalemate"),
     "Start": MessageLookupByLibrary.simpleMessage("Start"),

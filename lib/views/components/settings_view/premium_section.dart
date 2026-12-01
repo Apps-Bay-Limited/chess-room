@@ -3,6 +3,7 @@ import 'package:chess_room/util/app_design.dart';
 import 'package:chess_room/views/components/premium/premium_paywall.dart';
 import 'package:chess_room/views/components/shared/game_surface.dart';
 import 'package:chess_room/views/components/shared/menu_button.dart';
+import 'package:chess_room/views/components/shared/ui_sound.dart';
 import 'package:flutter/cupertino.dart';
 
 import '../../../generated/l10n.dart';
@@ -99,8 +100,10 @@ class PremiumSection extends StatelessWidget {
           CupertinoButton(
             key: const ValueKey('premium-restore-button'),
             padding: const EdgeInsets.symmetric(vertical: 10),
-            onPressed:
-                service.isStoreFlowActive ? null : service.restorePurchases,
+            onPressed: withUiSound(
+              context,
+              service.isStoreFlowActive ? null : service.restorePurchases,
+            ),
             child: Text(
               strings.Restore_Purchases,
               style: const TextStyle(

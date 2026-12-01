@@ -1,6 +1,7 @@
 import 'package:chess_room/generated/l10n.dart';
 import 'package:chess_room/util/app_design.dart';
 import 'package:chess_room/views/components/shared/game_surface.dart';
+import 'package:chess_room/views/components/shared/ui_sound.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
@@ -92,6 +93,7 @@ class _SettingsLink extends StatelessWidget {
       minimumSize: const Size(kMinTouchTarget, kMinTouchTarget),
       onPressed: () {
         HapticFeedback.selectionClick();
+        playUiSound(context);
         onTap();
       },
       child: Row(

@@ -1,6 +1,7 @@
 import 'package:chess_room/logic/chess_piece.dart';
 import 'package:chess_room/model/app_model.dart';
 import 'package:chess_room/views/components/chess_view/promotion_option.dart';
+import 'package:chess_room/views/components/shared/ui_sound.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:chess_room/generated/l10n.dart';
 
@@ -28,6 +29,7 @@ class _PromotionDialogState extends State<PromotionDialog> {
     // guard across every choice so queued taps cannot commit or pop twice.
     if (!mounted || _selectionCommitted) return;
     _selectionCommitted = true;
+    playUiSound(context, sound: UiSound.selection);
     widget.appModel.game?.promote(promotionType);
     widget.appModel.update();
     Navigator.pop(context);

@@ -460,7 +460,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Simple_Calculator": MessageLookupByLibrary.simpleMessage("シンプル電卓"),
     "Sound": MessageLookupByLibrary.simpleMessage("サウンド"),
     "Sound_Description": MessageLookupByLibrary.simpleMessage(
-      "駒を動かすときに音を鳴らします。",
+      "ボタンを押したり駒を動かしたりすると音が鳴ります。",
     ),
     "Stalemate": MessageLookupByLibrary.simpleMessage("ステイルメイト"),
     "Start": MessageLookupByLibrary.simpleMessage("開始"),

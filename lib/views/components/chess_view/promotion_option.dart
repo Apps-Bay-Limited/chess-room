@@ -5,6 +5,7 @@ import 'package:chess_room/logic/shared_functions.dart';
 import 'package:chess_room/model/app_model.dart';
 import 'package:chess_room/util/app_design.dart';
 import 'package:chess_room/views/components/main_menu_view/game_options/side_picker.dart';
+import 'package:chess_room/views/components/shared/ui_sound.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
@@ -52,6 +53,7 @@ class PromotionOption extends StatelessWidget {
         onPressed: onSelected ??
             () {
               HapticFeedback.mediumImpact();
+              playUiSound(context, sound: UiSound.selection);
               appModel.game?.promote(promotionType);
               appModel.update();
               Navigator.pop(context);

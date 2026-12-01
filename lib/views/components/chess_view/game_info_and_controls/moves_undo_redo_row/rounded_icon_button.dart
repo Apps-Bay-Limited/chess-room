@@ -1,5 +1,6 @@
 import 'package:chess_room/util/app_design.dart';
 import 'package:chess_room/views/components/shared/game_surface.dart';
+import 'package:chess_room/views/components/shared/ui_sound.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show Tooltip;
 import 'package:flutter/services.dart';
@@ -36,6 +37,7 @@ class RoundedIconButton extends StatelessWidget {
             onPressed: enabled
                 ? () {
                     HapticFeedback.lightImpact();
+                    playUiSound(context);
                     onPressed!();
                   }
                 : null,

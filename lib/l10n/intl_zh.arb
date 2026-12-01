@@ -207,7 +207,7 @@
   "Tip_Button_Description": "显示按钮，为你推荐更好的走法。",
   "Undo_Description": "允许悔棋和重做走法。",
   "Sound": "音效",
-  "Sound_Description": "移动棋子时播放音效。",
+  "Sound_Description": "点击按钮和移动棋子时播放音效。",
   "Game_Setup_Description": "选择适合自己的难度，走出第一步。",
   "Training_Progress": "练习进度",
   "Training_Progress_Unavailable": "暂时无法读取进度，请重试。",

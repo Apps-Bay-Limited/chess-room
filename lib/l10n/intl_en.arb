@@ -207,7 +207,7 @@
   "Tip_Button_Description": "Show a button that suggests a stronger move.",
   "Undo_Description": "Allow taking back and replaying moves.",
   "Sound": "Sound",
-  "Sound_Description": "Play sounds when pieces move.",
+  "Sound_Description": "Play sounds for button taps and chess moves.",
   "Game_Setup_Description": "Choose a comfortable challenge and make your first move.",
   "Training_Progress": "Your progress",
   "Training_Progress_Unavailable": "Progress is temporarily unavailable. Please try again.",

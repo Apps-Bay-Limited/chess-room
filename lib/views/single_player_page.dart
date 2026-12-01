@@ -2,6 +2,7 @@ import 'package:chess_room/model/app_model.dart';
 import 'package:chess_room/util/app_design.dart';
 import 'package:chess_room/views/components/main_menu_view/confirm_new_game.dart';
 import 'package:chess_room/views/components/main_menu_view/game_options.dart';
+import 'package:chess_room/views/components/shared/ui_sound.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 
@@ -47,7 +48,7 @@ class _SinglePlayerViewState extends State<SinglePlayerView> {
               : strings.Two_Players,
           leading: CupertinoNavigationBarBackButton(
             key: const ValueKey('setup-back-button'),
-            onPressed: () => Navigator.pop(context),
+            onPressed: withUiSound(context, () => Navigator.pop(context)),
           ),
           child: Column(
             children: [

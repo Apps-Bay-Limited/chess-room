@@ -527,7 +527,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Sound": MessageLookupByLibrary.simpleMessage("الصوت"),
     "Sound_Description": MessageLookupByLibrary.simpleMessage(
-      "تشغيل أصوات عند تحريك القطع.",
+      "تشغيل أصوات عند الضغط على الأزرار وتحريك القطع.",
     ),
     "Stalemate": MessageLookupByLibrary.simpleMessage("تعادل بالخنق"),
     "Start": MessageLookupByLibrary.simpleMessage("ابدأ"),

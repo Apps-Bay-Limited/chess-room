@@ -11,6 +11,7 @@ import 'package:chess_room/features/game_history/saved_game.dart';
 import 'package:chess_room/util/premium.dart';
 import 'package:chess_room/util/premium_purchase_service.dart';
 import 'package:chess_room/util/in_app_reviewer_helper.dart';
+import 'package:chess_room/util/ui_sound_player.dart';
 import 'package:chess_room/views/components/main_menu_view/game_options/side_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -36,12 +37,14 @@ class AppModel extends ChangeNotifier {
   final PremiumUsageStore premiumUsageStore;
   final GameHistoryStore gameHistoryStore;
   final InProgressGameStore inProgressGameStore;
+  final UiSoundPlayer? _uiSoundPlayer;
   final DateTime Function() _now;
   late final Future<void> purchaseInitialization;
   late final Future<void> initialization;
   InProgressGame? _pendingGame;
   Future<void> _persistenceQueue = Future<void>.value();
   bool _disposed = false;
+  bool _soundSettingsLoaded = false;
   bool _notificationsSuppressed = false;
   bool _gamePaused = true;
   PremiumUsage _premiumUsage = const PremiumUsage();
@@ -221,6 +224,7 @@ class AppModel extends ChangeNotifier {
     PremiumUsageStore? premiumUsageStore,
     GameHistoryStore? gameHistoryStore,
     InProgressGameStore? inProgressGameStore,
+    UiSoundPlayer? uiSoundPlayer,
     DateTime Function()? now,
   })  : purchaseService = purchaseService ?? PremiumPurchaseService(),
         premiumUsageStore =
@@ -229,6 +233,7 @@ class AppModel extends ChangeNotifier {
             gameHistoryStore ?? SharedPreferencesGameHistoryStore(),
         inProgressGameStore =
             inProgressGameStore ?? SharedPreferencesInProgressGameStore(),
+        _uiSoundPlayer = uiSoundPlayer,
         _now = now ?? DateTime.now {
     this.purchaseService.addListener(notifyListeners);
     initialization = _initialize();
@@ -242,6 +247,8 @@ class AppModel extends ChangeNotifier {
     } catch (_) {
       // Invalid preferences must not prevent loading an otherwise valid game.
     }
+    _soundSettingsLoaded = true;
+    if (!_disposed && soundEnabled) _uiSoundPlayer?.preload();
     try {
       final pending = await inProgressGameStore.load();
       if (!_disposed && revision == _gameRevision) {
@@ -267,6 +274,7 @@ class AppModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    unawaited(_uiSoundPlayer?.dispose());
     timer?.cancel();
     game?.cancelAIMove();
     purchaseService.removeListener(notifyListeners);
@@ -631,10 +639,22 @@ class AppModel extends ChangeNotifier {
   }
 
   void setSoundEnabled(bool enabled) async {
-    final prefs = await SharedPreferences.getInstance();
+    if (_disposed) return;
     soundEnabled = enabled;
-    prefs.setBool('soundEnabled', enabled);
+    if (enabled) {
+      _uiSoundPlayer?.preload();
+    } else {
+      _uiSoundPlayer?.stop();
+    }
     notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('soundEnabled', enabled);
+  }
+
+  void playUiSound([UiSound sound = UiSound.tap]) {
+    if (!_disposed && _soundSettingsLoaded && soundEnabled) {
+      _uiSoundPlayer?.play(sound);
+    }
   }
 
   void setShowHints(bool show) async {

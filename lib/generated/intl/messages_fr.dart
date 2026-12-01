@@ -564,7 +564,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Sound": MessageLookupByLibrary.simpleMessage("Son"),
     "Sound_Description": MessageLookupByLibrary.simpleMessage(
-      "Jouer des sons quand les pièces se déplacent.",
+      "Jouer des sons en appuyant sur les boutons et en déplaçant les pièces.",
     ),
     "Stalemate": MessageLookupByLibrary.simpleMessage("Pat"),
     "Start": MessageLookupByLibrary.simpleMessage("Commencer"),

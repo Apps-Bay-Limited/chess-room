@@ -1,4 +1,5 @@
 import 'package:chess_room/views/components/shared/game_surface.dart';
+import 'package:chess_room/views/components/shared/ui_sound.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
@@ -52,6 +53,7 @@ class AIDifficultyPicker extends StatelessWidget {
                           onPressed: () {
                             if (aiDifficulty != option.key) {
                               HapticFeedback.selectionClick();
+                              playUiSound(context, sound: UiSound.selection);
                             }
                             setFunc(option.key);
                           },

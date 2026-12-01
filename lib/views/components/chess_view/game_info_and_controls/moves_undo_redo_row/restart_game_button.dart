@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:chess_room/generated/l10n.dart';
 import 'package:chess_room/logic/chess_game.dart';
 import 'package:chess_room/model/app_model.dart';
+import 'package:chess_room/views/components/shared/ui_sound.dart';
 import 'package:flutter/cupertino.dart';
 
 import 'rounded_icon_button.dart';
@@ -92,6 +93,7 @@ class _RestartGameButtonState extends State<RestartGameButton>
                 !(ModalRoute.of(dialogContext)?.isCurrent ?? false))
               return;
             answered = true;
+            playUiSound(dialogContext);
             Navigator.of(dialogContext).pop(restart);
           }
 

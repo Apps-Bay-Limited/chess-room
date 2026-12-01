@@ -81,7 +81,7 @@ flutter:
     - assets/images/pieces/mexicocity/
     - assets/images/pieces/carvedwood/
     - assets/images/pieces/polishedmarble/
-    - assets/audio/piece_moved.mp3
+    - assets/audio/
 
 flutter_intl:
   enabled: true

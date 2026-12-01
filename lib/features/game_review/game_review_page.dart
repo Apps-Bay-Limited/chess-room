@@ -6,6 +6,7 @@ import 'package:chess_room/views/components/main_menu_view/game_options/side_pic
 import 'package:chess_room/views/components/shared/app_page.dart';
 import 'package:chess_room/views/components/shared/game_surface.dart';
 import 'package:chess_room/views/components/shared/position_board.dart';
+import 'package:chess_room/views/components/shared/ui_sound.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
@@ -35,9 +36,13 @@ class _GameReviewPageState extends State<GameReviewPage> {
   MoveReviewRecord get _record => _records[_recordIndex];
 
   void _showRecord(int index) {
+    final nextIndex = index.clamp(0, _records.length - 1);
+    if (nextIndex != _recordIndex || !_showBestMove) {
+      playUiSound(context, sound: UiSound.selection);
+    }
     HapticFeedback.selectionClick();
     setState(() {
-      _recordIndex = index.clamp(0, _records.length - 1);
+      _recordIndex = nextIndex;
       _showBestMove = true;
     });
   }
@@ -127,6 +132,9 @@ class _GameReviewPageState extends State<GameReviewPage> {
                                 ? AppColors.accent
                                 : CupertinoColors.transparent,
                             onPressed: () {
+                              if (_showBestMove != showBest) {
+                                playUiSound(context, sound: UiSound.selection);
+                              }
                               HapticFeedback.selectionClick();
                               setState(() => _showBestMove = showBest);
                             },

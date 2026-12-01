@@ -11,6 +11,7 @@ import 'package:chess_room/views/single_player_page.dart';
 import 'package:chess_room/views/chess_view.dart';
 import 'package:chess_room/views/components/main_menu_view/confirm_new_game.dart';
 import 'package:chess_room/views/components/main_menu_view/home_play_actions.dart';
+import 'package:chess_room/views/components/shared/ui_sound.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -127,7 +128,10 @@ class _MainMenuViewState extends State<MainMenuView>
               content: Text(S.of(context).Resume_Game_Unavailable),
               actions: [
                 CupertinoDialogAction(
-                  onPressed: () => Navigator.pop(dialogContext),
+                  onPressed: withUiSound(
+                    dialogContext,
+                    () => Navigator.pop(dialogContext),
+                  ),
                   child: Text(S.of(context).Done),
                 ),
               ],
@@ -349,7 +353,7 @@ class _HomeHeader extends StatelessWidget {
               padding: EdgeInsets.zero,
               minimumSize: const Size(kMinTouchTarget, kMinTouchTarget),
               focusColor: AppColors.accent,
-              onPressed: onSettings,
+              onPressed: withUiSound(context, onSettings),
               child: const IconMedallion(
                 icon: CupertinoIcons.gear_alt,
                 size: 40,

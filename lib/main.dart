@@ -12,6 +12,7 @@ import 'model/app_model.dart';
 import 'model/app_themes.dart';
 import 'util/ads_manager.dart';
 import 'util/app_design.dart';
+import 'util/ui_sound_player.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,7 +26,7 @@ Future<void> main() async {
 
   runApp(
     ChangeNotifierProvider(
-      create: (context) => AppModel(),
+      create: (context) => AppModel(uiSoundPlayer: UiSoundPlayer()),
       child: App(),
     ),
   );

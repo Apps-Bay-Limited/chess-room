@@ -206,7 +206,7 @@
   "Tip_Button_Description": "Afficher un bouton qui suggère un meilleur coup.",
   "Undo_Description": "Autoriser l’annulation et le rétablissement des coups.",
   "Sound": "Son",
-  "Sound_Description": "Jouer des sons quand les pièces se déplacent.",
+  "Sound_Description": "Jouer des sons en appuyant sur les boutons et en déplaçant les pièces.",
   "Game_Setup_Description": "Choisissez un défi à votre niveau et jouez votre premier coup.",
   "Training_Progress": "Votre progression",
   "Training_Progress_Unavailable": "La progression est momentanément indisponible. Veuillez réessayer.",

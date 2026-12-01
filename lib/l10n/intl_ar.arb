@@ -206,7 +206,7 @@
   "Tip_Button_Description": "إظهار زر يقترح نقلة أقوى.",
   "Undo_Description": "السماح بالتراجع عن النقلات وإعادتها.",
   "Sound": "الصوت",
-  "Sound_Description": "تشغيل أصوات عند تحريك القطع.",
+  "Sound_Description": "تشغيل أصوات عند الضغط على الأزرار وتحريك القطع.",
   "Game_Setup_Description": "اختر تحديًا مناسبًا لمستواك والعب نقلتك الأولى.",
   "Training_Progress": "تقدّمك",
   "Training_Progress_Unavailable": "التقدّم غير متاح مؤقتًا. يُرجى المحاولة مجددًا.",

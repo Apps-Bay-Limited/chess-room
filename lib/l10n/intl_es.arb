@@ -206,7 +206,7 @@
   "Tip_Button_Description": "Mostrar un botón que sugiere una jugada mejor.",
   "Undo_Description": "Permitir deshacer y rehacer jugadas.",
   "Sound": "Sonido",
-  "Sound_Description": "Reproducir sonidos al mover las piezas.",
+  "Sound_Description": "Reproducir sonidos al pulsar botones y mover las piezas.",
   "Game_Setup_Description": "Elige un desafío a tu nivel y realiza tu primera jugada.",
   "Training_Progress": "Tu progreso",
   "Training_Progress_Unavailable": "El progreso no está disponible temporalmente. Inténtalo de nuevo.",

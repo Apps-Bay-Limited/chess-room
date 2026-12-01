@@ -8,6 +8,7 @@ import 'package:chess_room/util/premium.dart';
 import 'package:chess_room/views/components/premium/premium_paywall.dart';
 import 'package:chess_room/views/components/shared/game_surface.dart';
 import 'package:chess_room/views/components/shared/position_board.dart';
+import 'package:chess_room/views/components/shared/ui_sound.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
@@ -263,8 +264,12 @@ class _ThemeChip extends StatelessWidget {
           onPressed: () {
             HapticFeedback.selectionClick();
             if (option.unlocked) {
+              if (!option.selected) {
+                playUiSound(context, sound: UiSound.selection);
+              }
               option.onSelected();
             } else {
+              playUiSound(context);
               showPremiumPaywall(context, feature: feature);
             }
           },

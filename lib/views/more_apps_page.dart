@@ -7,6 +7,7 @@ import '../util/app_design.dart';
 import '../util/store_links.dart';
 import 'components/shared/app_page.dart';
 import 'components/shared/game_surface.dart';
+import 'components/shared/ui_sound.dart';
 
 class MoreAppsPage extends StatelessWidget {
   const MoreAppsPage({super.key});
@@ -167,7 +168,7 @@ class MoreAppsPage extends StatelessWidget {
       title: S.of(context).More_Apps,
       leading: CupertinoNavigationBarBackButton(
         key: const ValueKey('more-apps-back-button'),
-        onPressed: () => Navigator.pop(context),
+        onPressed: withUiSound(context, () => Navigator.pop(context)),
       ),
       child: AppContent(
         child: ListView.separated(
@@ -217,7 +218,7 @@ class MoreAppsRow extends StatelessWidget {
       child: CupertinoButton(
         padding: EdgeInsets.zero,
         minimumSize: const Size(kMinTouchTarget, kMinTouchTarget),
-        onPressed: onTap,
+        onPressed: withUiSound(context, onTap),
         child: GameCard(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(

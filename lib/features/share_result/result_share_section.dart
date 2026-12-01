@@ -5,6 +5,7 @@ import 'package:chess_room/generated/l10n.dart';
 import 'package:chess_room/logic/chess_board.dart';
 import 'package:chess_room/model/app_model.dart';
 import 'package:chess_room/views/components/shared/position_board.dart';
+import 'package:chess_room/views/components/shared/ui_sound.dart';
 import 'package:chess_room/views/components/main_menu_view/game_options/side_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/rendering.dart';
@@ -95,7 +96,7 @@ class _ResultShareSectionState extends State<ResultShareSection> {
         const SizedBox(height: 14),
         CupertinoButton.filled(
           key: const ValueKey('share-result-button'),
-          onPressed: _sharing ? null : _shareResult,
+          onPressed: withUiSound(context, _sharing ? null : _shareResult),
           child: _sharing
               ? Row(
                   mainAxisSize: MainAxisSize.min,

@@ -1,5 +1,6 @@
 import 'package:chess_room/generated/l10n.dart';
 import 'package:chess_room/model/app_model.dart';
+import 'package:chess_room/views/components/shared/ui_sound.dart';
 import 'package:flutter/cupertino.dart';
 
 /// Starting another match replaces the single unfinished-game save.
@@ -17,6 +18,7 @@ Future<bool> confirmNewGame(BuildContext context, AppModel appModel) async {
                 !dialogContext.mounted ||
                 !(ModalRoute.of(dialogContext)?.isCurrent ?? false)) return;
             answered = true;
+            playUiSound(dialogContext);
             Navigator.pop(dialogContext, start);
           }
 

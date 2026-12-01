@@ -14,6 +14,7 @@ import 'package:chess_room/views/components/shared/app_page.dart';
 import 'package:chess_room/views/components/shared/game_surface.dart';
 import 'package:chess_room/views/components/shared/menu_button.dart';
 import 'package:chess_room/views/components/shared/position_board.dart';
+import 'package:chess_room/views/components/shared/ui_sound.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
@@ -204,7 +205,7 @@ class _DailyPuzzlePageState extends State<DailyPuzzlePage>
         leading: CupertinoNavigationBarBackButton(
           key: const ValueKey('daily-puzzle-back-button'),
           color: AppColors.accent,
-          onPressed: () => Navigator.maybePop(context),
+          onPressed: withUiSound(context, () => Navigator.maybePop(context)),
         ),
         child: AppContent(
           child: SingleChildScrollView(
@@ -288,6 +289,7 @@ class _DailyPuzzlePageState extends State<DailyPuzzlePage>
                           onPressed: _savingProgress || _loading
                               ? null
                               : () {
+                                  playUiSound(context);
                                   if (_session.isComplete) {
                                     _saveCompletion(_session, _today);
                                   } else {
@@ -350,6 +352,7 @@ class _DailyPuzzlePageState extends State<DailyPuzzlePage>
                         onPressed: _loading
                             ? null
                             : () {
+                                playUiSound(context, sound: UiSound.selection);
                                 HapticFeedback.selectionClick();
                                 setState(() => _showHint = !_showHint);
                               },

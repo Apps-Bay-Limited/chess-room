@@ -8,6 +8,7 @@ import 'package:chess_room/views/components/premium/premium_locked_panel.dart';
 import 'package:chess_room/views/components/premium/premium_scope.dart';
 import 'package:chess_room/views/components/shared/app_page.dart';
 import 'package:chess_room/views/components/shared/game_surface.dart';
+import 'package:chess_room/views/components/shared/ui_sound.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -102,6 +103,7 @@ class _GameHistoryPageState extends State<GameHistoryPage> {
                   !context.mounted ||
                   !(ModalRoute.of(context)?.isCurrent ?? false)) return;
               answered = true;
+              playUiSound(context);
               Navigator.pop(context);
             },
             child: Text(S.of(context).Done),
@@ -130,6 +132,7 @@ class _GameHistoryPageState extends State<GameHistoryPage> {
                     !dialogContext.mounted ||
                     !(ModalRoute.of(dialogContext)?.isCurrent ?? false)) return;
                 answered = true;
+                playUiSound(dialogContext);
                 Navigator.pop(dialogContext, false);
               },
               child: Text(strings.Cancel),
@@ -142,6 +145,7 @@ class _GameHistoryPageState extends State<GameHistoryPage> {
                     !dialogContext.mounted ||
                     !(ModalRoute.of(dialogContext)?.isCurrent ?? false)) return;
                 answered = true;
+                playUiSound(dialogContext);
                 Navigator.pop(dialogContext, true);
               },
               child: Text(strings.Delete),
@@ -182,7 +186,10 @@ class _GameHistoryPageState extends State<GameHistoryPage> {
         child: CupertinoButton(
           key: const ValueKey('import-pgn-button'),
           padding: EdgeInsets.zero,
-          onPressed: _importPending || _deletePending ? null : _importPgn,
+          onPressed: withUiSound(
+            context,
+            _importPending || _deletePending ? null : _importPgn,
+          ),
           child: const Icon(CupertinoIcons.doc_on_doc),
         ),
       ),
@@ -214,7 +221,7 @@ class _GameHistoryPageState extends State<GameHistoryPage> {
                             if (_loadFailed) ...[
                               const SizedBox(height: 8),
                               CupertinoButton(
-                                onPressed: _loadGames,
+                                onPressed: withUiSound(context, _loadGames),
                                 child: Text(strings.Retry),
                               ),
                             ],
@@ -240,7 +247,7 @@ class _GameHistoryPageState extends State<GameHistoryPage> {
                             children: [
                               Text(strings.Local_Data_Unavailable),
                               CupertinoButton(
-                                onPressed: _loadGames,
+                                onPressed: withUiSound(context, _loadGames),
                                 child: Text(strings.Retry),
                               ),
                             ],
@@ -311,6 +318,7 @@ class _PgnImportDialogState extends State<_PgnImportDialog> {
         _answered ||
         !(ModalRoute.of(context)?.isCurrent ?? false)) return;
     _answered = true;
+    playUiSound(context);
     Navigator.pop(context, pgn);
   }
 
@@ -412,7 +420,7 @@ class _GameHistoryCard extends StatelessWidget {
                   key: ValueKey('delete-saved-game-${game.id}'),
                   padding: const EdgeInsets.all(8),
                   minimumSize: const Size(kMinTouchTarget, kMinTouchTarget),
-                  onPressed: onDelete,
+                  onPressed: withUiSound(context, onDelete),
                   child: const Icon(
                     CupertinoIcons.delete,
                     color: AppColors.error,
@@ -472,7 +480,7 @@ class _CompactActionChip extends StatelessWidget {
       child: CupertinoButton(
         padding: EdgeInsets.zero,
         minimumSize: const Size(kMinTouchTarget, 40),
-        onPressed: onPressed,
+        onPressed: withUiSound(context, onPressed),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(

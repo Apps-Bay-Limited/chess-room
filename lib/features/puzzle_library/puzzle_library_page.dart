@@ -16,6 +16,7 @@ import 'package:chess_room/views/components/shared/app_page.dart';
 import 'package:chess_room/views/components/shared/game_surface.dart';
 import 'package:chess_room/views/components/shared/menu_button.dart';
 import 'package:chess_room/views/components/shared/position_board.dart';
+import 'package:chess_room/views/components/shared/ui_sound.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
@@ -96,7 +97,7 @@ class _PuzzleLibraryPageState extends State<PuzzleLibraryPage> {
                   style: AppTypography.caption,
                 ),
                 CupertinoButton(
-                  onPressed: _loadProgress,
+                  onPressed: withUiSound(context, _loadProgress),
                   child: Text(strings.Retry),
                 ),
               ],
@@ -160,6 +161,7 @@ class _ThemeCard extends StatelessWidget {
         padding: EdgeInsets.zero,
         minimumSize: const Size(kMinTouchTarget, kMinTouchTarget),
         onPressed: () {
+          playUiSound(context);
           HapticFeedback.selectionClick();
           onTap();
         },
@@ -443,7 +445,10 @@ class _PuzzleSessionPageState extends State<PuzzleSessionPage> {
                     key: const ValueKey('retry-library-progress'),
                     padding:
                         const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                    onPressed: _savingProgress ? null : _retryProgress,
+                    onPressed: withUiSound(
+                      context,
+                      _savingProgress ? null : _retryProgress,
+                    ),
                     child: Text(strings.Retry),
                   ),
                 ],
@@ -524,6 +529,7 @@ class _PuzzleSessionPageState extends State<PuzzleSessionPage> {
                   padding: EdgeInsets.zero,
                   minimumSize: const Size(kMinTouchTarget, kMinTouchTarget),
                   onPressed: () {
+                    playUiSound(context, sound: UiSound.selection);
                     HapticFeedback.selectionClick();
                     setState(() => _showHint = !_showHint);
                   },

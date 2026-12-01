@@ -1,3 +1,4 @@
+import 'package:chess_room/views/components/shared/ui_sound.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
@@ -22,7 +23,7 @@ class Toggle extends StatelessWidget {
     return MergeSemantics(
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => _changeValue(!toggle),
+        onTap: () => _changeValue(context, !toggle),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           child: Row(
@@ -45,7 +46,7 @@ class Toggle extends StatelessWidget {
               const SizedBox(width: AppSpacing.md),
               CupertinoSwitch(
                 value: toggle,
-                onChanged: _changeValue,
+                onChanged: (value) => _changeValue(context, value),
                 activeTrackColor: AppColors.accent,
               ),
             ],
@@ -55,8 +56,9 @@ class Toggle extends StatelessWidget {
     );
   }
 
-  void _changeValue(bool value) {
+  void _changeValue(BuildContext context, bool value) {
     HapticFeedback.selectionClick();
     setFunc(value);
+    if (toggle != value) playUiSound(context, sound: UiSound.selection);
   }
 }

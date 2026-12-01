@@ -1,6 +1,7 @@
 import 'package:chess_room/generated/l10n.dart';
 import 'package:chess_room/util/app_design.dart';
 import 'package:chess_room/views/components/shared/game_surface.dart';
+import 'package:chess_room/views/components/shared/ui_sound.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
@@ -52,7 +53,7 @@ class TimeLimitPicker extends StatelessWidget {
             padding: EdgeInsets.zero,
             focusColor: AppColors.accentBright,
             minimumSize: const Size(kMinTouchTarget, kMinTouchTarget),
-            onPressed: () => _showPicker(context),
+            onPressed: withUiSound(context, () => _showPicker(context)),
             child: GameCard(
               padding: const EdgeInsets.all(AppSpacing.md),
               child: Row(
@@ -143,7 +144,10 @@ class TimeLimitPicker extends StatelessWidget {
                         children: [
                           Flexible(
                             child: CupertinoButton(
-                              onPressed: () => Navigator.pop(popupContext),
+                              onPressed: withUiSound(
+                                popupContext,
+                                () => Navigator.pop(popupContext),
+                              ),
                               child: Text(
                                 strings.Cancel,
                                 style: const TextStyle(
@@ -155,10 +159,10 @@ class TimeLimitPicker extends StatelessWidget {
                           Flexible(
                             child: CupertinoButton(
                               key: const ValueKey('time-limit-done-button'),
-                              onPressed: () {
+                              onPressed: withUiSound(popupContext, () {
                                 setFunc(pendingTime);
                                 Navigator.pop(popupContext);
-                              },
+                              }),
                               child: Text(
                                 strings.Done,
                                 style: const TextStyle(
@@ -188,7 +192,11 @@ class TimeLimitPicker extends StatelessWidget {
                     useMagnifier: true,
                     magnification: 1.08,
                     onSelectedItemChanged: (index) {
-                      pendingTime = timeLimitOptions[index];
+                      final minutes = timeLimitOptions[index];
+                      if (minutes != pendingTime) {
+                        pendingTime = minutes;
+                        playUiSound(popupContext, sound: UiSound.selection);
+                      }
                       HapticFeedback.selectionClick();
                     },
                     children: [

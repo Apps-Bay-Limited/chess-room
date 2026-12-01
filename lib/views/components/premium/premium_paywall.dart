@@ -6,6 +6,7 @@ import 'package:chess_room/util/premium.dart';
 import 'package:chess_room/util/premium_purchase_service.dart';
 import 'package:chess_room/views/components/shared/game_surface.dart';
 import 'package:chess_room/views/components/shared/menu_button.dart';
+import 'package:chess_room/views/components/shared/ui_sound.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 
@@ -133,9 +134,12 @@ class PremiumPaywall extends StatelessWidget {
                   CupertinoButton(
                     key: const ValueKey('premium-paywall-restore'),
                     padding: const EdgeInsets.symmetric(vertical: 10),
-                    onPressed: service.isStoreFlowActive
-                        ? null
-                        : service.restorePurchases,
+                    onPressed: withUiSound(
+                      context,
+                      service.isStoreFlowActive
+                          ? null
+                          : service.restorePurchases,
+                    ),
                     child: Text(
                       strings.Restore_Purchases,
                       style: const TextStyle(
@@ -165,7 +169,10 @@ class PremiumPaywall extends StatelessWidget {
                   CupertinoButton(
                     key: const ValueKey('premium-paywall-dismiss'),
                     padding: const EdgeInsets.symmetric(vertical: 8),
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: withUiSound(
+                      context,
+                      () => Navigator.pop(context),
+                    ),
                     child: Text(
                       appModel.isPremium ? strings.Done : strings.Not_Now,
                       style: const TextStyle(

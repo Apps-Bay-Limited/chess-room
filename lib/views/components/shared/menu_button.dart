@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../util/app_design.dart';
 import 'game_surface.dart';
+import 'ui_sound.dart';
 
 /// The single primary-action button style used across menu/setup screens
 /// (main menu, single player setup, settings). Keeping one definition
@@ -59,10 +60,10 @@ class MenuButton extends StatelessWidget {
             width: double.infinity,
             child: CupertinoButton(
               onPressed: enabled
-                  ? () {
+                  ? withUiSound(context, () {
                       HapticFeedback.lightImpact();
                       onTap!();
-                    }
+                    })
                   : null,
               minimumSize: const Size(kMinTouchTarget, kMinTouchTarget),
               borderRadius: BorderRadius.circular(AppRadius.md),

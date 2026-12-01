@@ -3,6 +3,7 @@ import 'package:chess_room/features/how_to_play/how_to_play_page.dart';
 import 'package:chess_room/model/app_model.dart';
 import 'package:chess_room/util/ads_manager.dart';
 import 'package:chess_room/util/app_design.dart';
+import 'package:chess_room/views/components/shared/ui_sound.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 
@@ -32,7 +33,7 @@ class SettingsView extends StatelessWidget {
         title: strings.Settings,
         leading: CupertinoNavigationBarBackButton(
           key: const ValueKey('settings-back-button'),
-          onPressed: () => Navigator.pop(context),
+          onPressed: withUiSound(context, () => Navigator.pop(context)),
         ),
         child: Column(
           children: [

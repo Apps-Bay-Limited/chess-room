@@ -15,6 +15,7 @@ import 'package:chess_room/views/components/premium/premium_scope.dart';
 import 'package:chess_room/views/components/shared/app_page.dart';
 import 'package:chess_room/views/components/shared/game_surface.dart';
 import 'package:chess_room/views/components/shared/position_board.dart';
+import 'package:chess_room/views/components/shared/ui_sound.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
@@ -90,7 +91,7 @@ class _OpeningTrainerPageState extends State<OpeningTrainerPage> {
                           style: AppTypography.caption,
                         ),
                         CupertinoButton(
-                          onPressed: _loadProgress,
+                          onPressed: withUiSound(context, _loadProgress),
                           child: Text(strings.Retry),
                         ),
                       ],
@@ -108,6 +109,7 @@ class _OpeningTrainerPageState extends State<OpeningTrainerPage> {
                   padding: EdgeInsets.zero,
                   minimumSize: const Size(kMinTouchTarget, kMinTouchTarget),
                   onPressed: () async {
+                    playUiSound(context);
                     HapticFeedback.selectionClick();
                     if (!unlocked) {
                       await showPremiumPaywall(
@@ -381,8 +383,10 @@ class _OpeningSessionPageState extends State<OpeningSessionPage> {
                             horizontal: 6,
                             vertical: 4,
                           ),
-                          onPressed:
-                              _savingCompletion ? null : _recordCompletion,
+                          onPressed: withUiSound(
+                            context,
+                            _savingCompletion ? null : _recordCompletion,
+                          ),
                           child: Text(strings.Retry),
                         ),
                       ],
@@ -416,7 +420,10 @@ class _OpeningSessionPageState extends State<OpeningSessionPage> {
                         ),
                         color: AppColors.accent,
                         disabledColor: AppColors.accent.withValues(alpha: 0.4),
-                        onPressed: _savingCompletion ? null : _restart,
+                        onPressed: withUiSound(
+                          context,
+                          _savingCompletion ? null : _restart,
+                        ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           mainAxisSize: MainAxisSize.min,

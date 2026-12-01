@@ -426,7 +426,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "Shows": MessageLookupByLibrary.simpleMessage("Shows"),
     "Simple_Calculator": MessageLookupByLibrary.simpleMessage("極簡計算器"),
     "Sound": MessageLookupByLibrary.simpleMessage("音效"),
-    "Sound_Description": MessageLookupByLibrary.simpleMessage("移動棋子時播放音效。"),
+    "Sound_Description": MessageLookupByLibrary.simpleMessage(
+      "點按按鈕及移動棋子時播放音效。",
+    ),
     "Stalemate": MessageLookupByLibrary.simpleMessage("和棋"),
     "Start": MessageLookupByLibrary.simpleMessage("開始"),
     "Sudoku_Lover": MessageLookupByLibrary.simpleMessage("數獨迷"),

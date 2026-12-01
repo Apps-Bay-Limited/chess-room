@@ -7,6 +7,7 @@ import 'package:chess_room/views/components/main_menu_view/game_options/side_pic
 import 'package:chess_room/views/components/shared/app_page.dart';
 import 'package:chess_room/views/components/shared/game_surface.dart';
 import 'package:chess_room/views/components/shared/position_board.dart';
+import 'package:chess_room/views/components/shared/ui_sound.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
@@ -70,6 +71,7 @@ class _GameReplayPageState extends State<GameReplayPage> {
           key: const ValueKey('replay-flip-board'),
           padding: EdgeInsets.zero,
           onPressed: () {
+            playUiSound(context, sound: UiSound.selection);
             HapticFeedback.selectionClick();
             setState(() => _flipped = !_flipped);
           },
@@ -131,9 +133,13 @@ class _GameReplayPageState extends State<GameReplayPage> {
                             child: CupertinoButton(
                               key: const ValueKey('replay-previous'),
                               minimumSize: const Size(56, kMinTouchTarget),
-                              onPressed: _moveIndex > 0
-                                  ? () => _goToMove(_moveIndex - 1)
-                                  : null,
+                              onPressed: withUiSound(
+                                context,
+                                _moveIndex > 0
+                                    ? () => _goToMove(_moveIndex - 1)
+                                    : null,
+                                sound: UiSound.selection,
+                              ),
                               child: const Icon(
                                 CupertinoIcons.backward_end_fill,
                                 size: 22,
@@ -150,9 +156,13 @@ class _GameReplayPageState extends State<GameReplayPage> {
                             child: CupertinoButton(
                               key: const ValueKey('replay-next'),
                               minimumSize: const Size(56, kMinTouchTarget),
-                              onPressed: _moveIndex < widget.game.moves.length
-                                  ? () => _goToMove(_moveIndex + 1)
-                                  : null,
+                              onPressed: withUiSound(
+                                context,
+                                _moveIndex < widget.game.moves.length
+                                    ? () => _goToMove(_moveIndex + 1)
+                                    : null,
+                                sound: UiSound.selection,
+                              ),
                               child: const Icon(
                                 CupertinoIcons.forward_end_fill,
                                 size: 22,

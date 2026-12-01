@@ -1,5 +1,6 @@
 import 'package:chess_room/util/app_design.dart';
 import 'package:chess_room/views/components/shared/game_surface.dart';
+import 'package:chess_room/views/components/shared/ui_sound.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
@@ -60,6 +61,7 @@ class SidePicker extends StatelessWidget {
                           onPressed: () {
                             if (selectedSide != player) {
                               HapticFeedback.selectionClick();
+                              playUiSound(context, sound: UiSound.selection);
                             }
                             setFunc(player);
                           },

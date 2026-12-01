@@ -206,7 +206,7 @@
   "Tip_Button_Description": "より良い指し手を提案するボタンを表示します。",
   "Undo_Description": "指し手の取り消しとやり直しを許可します。",
   "Sound": "サウンド",
-  "Sound_Description": "駒を動かすときに音を鳴らします。",
+  "Sound_Description": "ボタンを押したり駒を動かしたりすると音が鳴ります。",
   "Game_Setup_Description": "自分に合った強さを選び、最初の一手を指しましょう。",
   "Training_Progress": "練習の進捗",
   "Training_Progress_Unavailable": "進捗を一時的に読み込めません。もう一度お試しください。",

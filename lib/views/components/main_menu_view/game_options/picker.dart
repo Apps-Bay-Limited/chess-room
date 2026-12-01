@@ -1,3 +1,4 @@
+import 'package:chess_room/views/components/shared/ui_sound.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
@@ -43,6 +44,7 @@ class Picker<T extends Object> extends StatelessWidget {
                   onPressed: () {
                     if (option.key != selection) {
                       HapticFeedback.selectionClick();
+                      playUiSound(context, sound: UiSound.selection);
                     }
                     setFunc(option.key);
                   },

@@ -97,7 +97,14 @@ class AppPage extends StatelessWidget {
                       leading: leading,
                       trailing: trailing,
                     ),
-              child: SafeArea(child: child),
+              child: PopScope<Object?>(
+                onPopInvokedWithResult: title != null && leading == null
+                    ? (didPop, _) {
+                        if (didPop) model?.playUiSound();
+                      }
+                    : null,
+                child: SafeArea(child: child),
+              ),
             ),
           ],
         ),

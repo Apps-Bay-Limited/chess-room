@@ -1749,10 +1749,10 @@ class S {
     return Intl.message('Sound', name: 'Sound', desc: '', args: []);
   }
 
-  /// `Play sounds when pieces move.`
+  /// `Play sounds for button taps and chess moves.`
   String get Sound_Description {
     return Intl.message(
-      'Play sounds when pieces move.',
+      'Play sounds for button taps and chess moves.',
       name: 'Sound_Description',
       desc: '',
       args: [],

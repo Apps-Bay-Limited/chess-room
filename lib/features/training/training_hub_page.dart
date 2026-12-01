@@ -7,6 +7,7 @@ import 'package:chess_room/util/app_design.dart';
 import 'package:chess_room/util/practice_session_scope.dart';
 import 'package:chess_room/views/components/shared/app_page.dart';
 import 'package:chess_room/views/components/shared/game_surface.dart';
+import 'package:chess_room/views/components/shared/ui_sound.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
@@ -208,7 +209,7 @@ class _TrainingHubPageState extends State<TrainingHubPage> {
                           kMinTouchTarget,
                         ),
                         focusColor: AppColors.accent,
-                        onPressed: _loadProgress,
+                        onPressed: withUiSound(context, _loadProgress),
                         child: Text(strings.Retry),
                       ),
                     ],
@@ -259,6 +260,7 @@ class _TrainingCard extends StatelessWidget {
       focusColor: AppColors.accent,
       pressedOpacity: 0.7,
       onPressed: () {
+        playUiSound(context);
         HapticFeedback.selectionClick();
         onTap();
       },
