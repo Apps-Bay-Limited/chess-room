@@ -1,5 +1,5 @@
 # macOS icons are generated from their own config file. Running the generator
-# with the shared `flutter_icons` block in pubspec.yaml rewrites the iOS asset
+# with the shared `flutter_launcher_icons` block in pubspec.yaml rewrites the iOS asset
 # catalogue and writes an invalid ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_
 # SYMBOL_EXTENSIONS value into ios/Runner.xcodeproj, so the Mac icons are kept
 # on a target-scoped config instead:
@@ -8,4 +8,4 @@
 flutter_launcher_icons:
   macos:
     generate: true
-    image_path: "assets/app_icon.png"
+    image_path: "assets/icons/app_icon_macos.png"

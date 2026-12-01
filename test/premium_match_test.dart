@@ -90,6 +90,7 @@ void main() {
       expect(tester.takeException(), isNull);
       final game = model.game!;
       final before = chessPositionToFen(game.board, model.turn);
+      final boardBounds = tester.getRect(find.byType(GameWidget<ChessGame>));
       await tester.tap(find.byKey(const ValueKey('board-coordinates-button')));
       await tester.pump();
       expect(
@@ -97,6 +98,7 @@ void main() {
               .widget<BoardCoordinates>(find.byType(BoardCoordinates))
               .visible,
           isTrue);
+      expect(tester.getRect(find.byType(GameWidget<ChessGame>)), boardBounds);
       expect(chessPositionToFen(game.board, model.turn), before);
       await tester.ensureVisible(find.byType(ChessBoardWidget));
       await tester.pump();

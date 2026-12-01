@@ -89,7 +89,8 @@ class _RestartGameButtonState extends State<RestartGameButton>
           void answer(bool restart) {
             if (answered ||
                 !dialogContext.mounted ||
-                !(ModalRoute.of(dialogContext)?.isCurrent ?? false)) return;
+                !(ModalRoute.of(dialogContext)?.isCurrent ?? false))
+              return;
             answered = true;
             Navigator.of(dialogContext).pop(restart);
           }
@@ -141,15 +142,13 @@ class _RestartGameButtonState extends State<RestartGameButton>
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
+    return RoundedIconButton(
+      key: const ValueKey('restart-game-button'),
+      icon: CupertinoIcons.arrow_2_circlepath,
       label: S.of(context).Replace_Unfinished_Game,
-      child: RoundedIconButton(
-        key: const ValueKey('restart-game-button'),
-        icon: CupertinoIcons.arrow_2_circlepath,
-        onPressed: _confirming || widget.appModel.game == null
-            ? null
-            : _confirmRestart,
-      ),
+      onPressed: _confirming || widget.appModel.game == null
+          ? null
+          : _confirmRestart,
     );
   }
 }

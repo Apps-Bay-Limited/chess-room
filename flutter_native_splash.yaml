@@ -1,3 +1,6 @@
 flutter_native_splash:
-  color: "#D39F6C"
+  color: "#181714"
   image: assets/app_icon_bg.png
+  android_12:
+    color: "#181714"
+    image: assets/icons/splash_android12.png

@@ -1,17 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Theme applied to the Android Window while the process is starting when the OS's Dark Mode setting is off -->
-    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
-        <item name="android:windowFullscreen">false</item>
-        <item name="android:windowSplashScreenBackground">#D39F6C</item>
-    </style>
-    <!-- Theme applied to the Android Window as soon as the process has started.
-         This theme determines the color of the Android Window while your
-         Flutter UI initializes, as well as behind your Flutter UI while its
-         running.
-         
-         This Theme is only used starting with V2 of Flutter's Android embedding. -->
-    <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
-        <item name="android:windowBackground">?android:colorBackground</item>
+    <!-- Android 12 and later draw the centered mark in the platform splash screen. -->
+    <style name="LaunchTheme" parent="@style/ChessRoomLaunchTheme">
+        <item name="android:windowBackground">@color/chess_room_launch_background</item>
+        <item name="android:windowSplashScreenBackground">@color/chess_room_launch_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/android12splash</item>
     </style>
 </resources>

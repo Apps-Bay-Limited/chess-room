@@ -1644,6 +1644,16 @@ class S {
     );
   }
 
+  /// `Practice`
+  String get Home_Practice_Section {
+    return Intl.message(
+      'Practice',
+      name: 'Home_Practice_Section',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `More ways to play`
   String get Home_Play_Options {
     return Intl.message(

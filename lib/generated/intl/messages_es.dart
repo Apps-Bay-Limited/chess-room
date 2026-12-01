@@ -254,6 +254,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Home_Play_Options": MessageLookupByLibrary.simpleMessage(
       "Más formas de jugar",
     ),
+    "Home_Practice_Section": MessageLookupByLibrary.simpleMessage("Práctica"),
     "Home_Subtitle": MessageLookupByLibrary.simpleMessage(
       "Juega una partida. Mejora tu próxima jugada.",
     ),

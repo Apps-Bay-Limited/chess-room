@@ -201,6 +201,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "與朋友在同一裝置上對弈",
     ),
     "Home_Play_Options": MessageLookupByLibrary.simpleMessage("更多對弈方式"),
+    "Home_Practice_Section": MessageLookupByLibrary.simpleMessage("練習"),
     "Home_Subtitle": MessageLookupByLibrary.simpleMessage("下好每一局，精進每一步。"),
     "Home_Training_Description": MessageLookupByLibrary.simpleMessage(
       "戰術練習與開局指導",

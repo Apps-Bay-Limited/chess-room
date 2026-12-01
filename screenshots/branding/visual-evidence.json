@@ -1,0 +1,502 @@
+{
+  "schemaVersion": "uizze.visual-evidence.v1",
+  "scope": "Chess Room native icon, launch screen, and match toolbar",
+  "platform": "ios",
+  "sources": [
+    {
+      "path": "../../android/app/src/main/AndroidManifest.xml",
+      "sha256": "4dc1efdf927baf23072e18976d7f9c162c88b8878c40a4053740a410a9fddbee"
+    },
+    {
+      "path": "../../android/app/src/main/res/drawable/launch_background.xml",
+      "sha256": "74677662a810c0338906875a9c9f98f7e6db24a0ffb31230424ecfbca32b2ee6"
+    },
+    {
+      "path": "../../android/app/src/main/res/drawable-hdpi/android12splash.png",
+      "sha256": "020a438babc117576b16890b630990ea1ad743acd843ffaec4bb015b7b5bfb76"
+    },
+    {
+      "path": "../../android/app/src/main/res/drawable-hdpi/ic_launcher_foreground.png",
+      "sha256": "5cbe07ca61bfd56ba4d5b32609496c4d95ab5457e4cdd53a421b7f562a5a37b3"
+    },
+    {
+      "path": "../../android/app/src/main/res/drawable-hdpi/splash.png",
+      "sha256": "0d3ed6c357e3fcba9acabd8111a4d9f08dd17b771cb888b17db446109282288a"
+    },
+    {
+      "path": "../../android/app/src/main/res/drawable-mdpi/android12splash.png",
+      "sha256": "b76f3e298be48729ceb41a5f5f6622f2fbde297939e64582bac2522414079c8d"
+    },
+    {
+      "path": "../../android/app/src/main/res/drawable-mdpi/ic_launcher_foreground.png",
+      "sha256": "ac5a70e836725485f1eeef5d16bba69638013901ca4bf4e66924ddb98fadc3bb"
+    },
+    {
+      "path": "../../android/app/src/main/res/drawable-mdpi/splash.png",
+      "sha256": "90b84fe28b6c204581ac8ad3d4e8795da41486212ac21668e127713cb697986c"
+    },
+    {
+      "path": "../../android/app/src/main/res/drawable-v21/launch_background.xml",
+      "sha256": "74677662a810c0338906875a9c9f98f7e6db24a0ffb31230424ecfbca32b2ee6"
+    },
+    {
+      "path": "../../android/app/src/main/res/drawable-xhdpi/android12splash.png",
+      "sha256": "ede0e9c6e3e573db33ccc81f3b888479452b40d403db250fe1c498c83220efb0"
+    },
+    {
+      "path": "../../android/app/src/main/res/drawable-xhdpi/ic_launcher_foreground.png",
+      "sha256": "fa58e506d0117e77d6da5058793ea8d7173dc20dc617eccb035fa48a633dc928"
+    },
+    {
+      "path": "../../android/app/src/main/res/drawable-xhdpi/splash.png",
+      "sha256": "589667660e2034331aa8f3ac5b198191d13bea6552903570b3e65860d6928e64"
+    },
+    {
+      "path": "../../android/app/src/main/res/drawable-xxhdpi/android12splash.png",
+      "sha256": "aa4d03dd9e6c91490d8d9463b246c5c3140b53b7c5eba3f3870950d7c3dd117b"
+    },
+    {
+      "path": "../../android/app/src/main/res/drawable-xxhdpi/ic_launcher_foreground.png",
+      "sha256": "d6f39504b588ec29a4709870901270a5383aa6c027341fc66c564eabdd87cb99"
+    },
+    {
+      "path": "../../android/app/src/main/res/drawable-xxhdpi/splash.png",
+      "sha256": "3346b9bf2c1b9556189c3928bb99f3c9bcb57ab73796d84ab69dccef2cc1b6e9"
+    },
+    {
+      "path": "../../android/app/src/main/res/drawable-xxxhdpi/android12splash.png",
+      "sha256": "81a45f6b9910a84572157961f4939a5c3fd562259dae91f0afa4614dfe024c54"
+    },
+    {
+      "path": "../../android/app/src/main/res/drawable-xxxhdpi/ic_launcher_foreground.png",
+      "sha256": "ff4eb2836c915a3f8fc829cea9eca8e9a2fca3b5800698f7b36c6fe9fe401eb9"
+    },
+    {
+      "path": "../../android/app/src/main/res/drawable-xxxhdpi/splash.png",
+      "sha256": "542f7a8bcba5f009b5c8a2c5f8e9a23d6f5fa976239ee4588e24b01621191eb1"
+    },
+    {
+      "path": "../../android/app/src/main/res/mipmap-anydpi-v26/launcher_icon.xml",
+      "sha256": "b9026132ffbd46e7b78371e8fb7b36f8799e4f00a4c17dcd9b5ea1303a4a292c"
+    },
+    {
+      "path": "../../android/app/src/main/res/mipmap-hdpi/launcher_icon.png",
+      "sha256": "45503a588b1483ba57798a4e94c7794420d4e69e87cbcf47ee92e54598af82f6"
+    },
+    {
+      "path": "../../android/app/src/main/res/mipmap-mdpi/launcher_icon.png",
+      "sha256": "222880e1111558b557a5d5e1e20bb5b663a6fea607709c450e246b8a5d458a88"
+    },
+    {
+      "path": "../../android/app/src/main/res/mipmap-xhdpi/launcher_icon.png",
+      "sha256": "9307c2e7a68feb7c9183ed4f5c7963f636a41b5eb42edddf6d80cb2e3046c2d4"
+    },
+    {
+      "path": "../../android/app/src/main/res/mipmap-xxhdpi/launcher_icon.png",
+      "sha256": "866773d69929793915e68aec224c27e8d78827cb1581ce10de3e1cc9d52c3f1f"
+    },
+    {
+      "path": "../../android/app/src/main/res/mipmap-xxxhdpi/launcher_icon.png",
+      "sha256": "668d63d19ad7a5ccce9f1ae52ef71ec30269307ed39d8e7c8d308c331e32db99"
+    },
+    {
+      "path": "../../android/app/src/main/res/values/colors.xml",
+      "sha256": "35cdc43b64fc04ed3da6c227568b5dff2b2988aa3a1b379d41180f5fdca79856"
+    },
+    {
+      "path": "../../android/app/src/main/res/values/styles.xml",
+      "sha256": "6cce92b55f6fa440a9aeb116d2103133ecc32c78b59556c800e54fae61f306f6"
+    },
+    {
+      "path": "../../android/app/src/main/res/values-night/styles.xml",
+      "sha256": "85a081fe602f210b97830dd20e2f4272a1658312fad10157f628dee6d4e500a0"
+    },
+    {
+      "path": "../../android/app/src/main/res/values-v31/styles.xml",
+      "sha256": "f46441edea0501371a575270682e04bac6a1b04528170133dea54fd9448ee811"
+    },
+    {
+      "path": "../../assets/app_icon.png",
+      "sha256": "85b6a9313db566c374b40502ce287d0d1d3dfbaf7ffdf19149908fa503373da1"
+    },
+    {
+      "path": "../../assets/app_icon_bg.png",
+      "sha256": "542f7a8bcba5f009b5c8a2c5f8e9a23d6f5fa976239ee4588e24b01621191eb1"
+    },
+    {
+      "path": "../../assets/icons/app_icon_macos.png",
+      "sha256": "b9bb800c1cb300404171895b1bad052cbea385ca53139b4417518b9fcc437c0b"
+    },
+    {
+      "path": "../../assets/icons/launcher_foreground.png",
+      "sha256": "ff4eb2836c915a3f8fc829cea9eca8e9a2fca3b5800698f7b36c6fe9fe401eb9"
+    },
+    {
+      "path": "../../assets/icons/splash_android12.png",
+      "sha256": "81a45f6b9910a84572157961f4939a5c3fd562259dae91f0afa4614dfe024c54"
+    },
+    {
+      "path": "../../flutter_launcher_icons-macos.yaml",
+      "sha256": "f016669ad19772d1041c9a2d81389fdb07720741bf233486fe7baf3675811f6e"
+    },
+    {
+      "path": "../../flutter_native_splash.yaml",
+      "sha256": "858ccdcde8314ef77bf747cfa32d458dcda39bb88dccbdf4541dfba09ad5ff8c"
+    },
+    {
+      "path": "../../ios/Runner/Assets.xcassets/AppIcon.appiconset/Contents.json",
+      "sha256": "3b1e214f466ffedff74baa5598ad5c4421130eea6bc8d57b8fe23435e8280ae4"
+    },
+    {
+      "path": "../../ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png",
+      "sha256": "85b6a9313db566c374b40502ce287d0d1d3dfbaf7ffdf19149908fa503373da1"
+    },
+    {
+      "path": "../../ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@1x.png",
+      "sha256": "dd3d8a06c2a3a1c3862d796f8a131649b04833c2c499b5e2a44b0d3b8873b1c5"
+    },
+    {
+      "path": "../../ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@2x.png",
+      "sha256": "e2d157082820caa7635968aee96446bdea056fae8cd1eb77932fcc25ef853918"
+    },
+    {
+      "path": "../../ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@3x.png",
+      "sha256": "7dd70eeadfc1aae3ba1563bd53e0511e6298eb2735739e390385e718c86355c2"
+    },
+    {
+      "path": "../../ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@1x.png",
+      "sha256": "22ac0dec9435a8bc33bd702e8e1b173c147f14b7408941070a646d81872405b3"
+    },
+    {
+      "path": "../../ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@2x.png",
+      "sha256": "008780ce72cd3cc9f9fb559b6aa4aa95e38077b606e488e43ab5c686a3efe1f5"
+    },
+    {
+      "path": "../../ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@3x.png",
+      "sha256": "d126caf7ec6275a73ad788d4c7c37a2ac630ea2388df8a60c9861d6d20c6377e"
+    },
+    {
+      "path": "../../ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@1x.png",
+      "sha256": "e2d157082820caa7635968aee96446bdea056fae8cd1eb77932fcc25ef853918"
+    },
+    {
+      "path": "../../ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@2x.png",
+      "sha256": "f73c9fd95ab599520902062e8ec1b7c157b53d52930b37ea2458086853ee8958"
+    },
+    {
+      "path": "../../ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@3x.png",
+      "sha256": "acf956fa1e469b5431cb857bc8595eac178aa1b7001307b94ceb4239ef858702"
+    },
+    {
+      "path": "../../ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@2x.png",
+      "sha256": "acf956fa1e469b5431cb857bc8595eac178aa1b7001307b94ceb4239ef858702"
+    },
+    {
+      "path": "../../ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@3x.png",
+      "sha256": "b4e6935c542fa075058bcd3769166f0ca7279e4de7cd41b7182c3d9a6b21843a"
+    },
+    {
+      "path": "../../ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@1x.png",
+      "sha256": "f7220900a5e168436c6619495e846563e05e808a2dbd1fac86b77b9d507160cf"
+    },
+    {
+      "path": "../../ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@2x.png",
+      "sha256": "3f5356922cf81f74c6f193a36a5ba61e39ee631872ad8cfc93734d5a9e3a8119"
+    },
+    {
+      "path": "../../ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-83.5x83.5@2x.png",
+      "sha256": "940273b2e5d91f62efef00074618a622e578f1cc120cbce8792abe99e42053f2"
+    },
+    {
+      "path": "../../ios/Runner/Assets.xcassets/LaunchBackground.imageset/Contents.json",
+      "sha256": "8acdea4656c6df21249f0a3532e3f2a4de6ad3686caa0a1861c87b0727a09593"
+    },
+    {
+      "path": "../../ios/Runner/Assets.xcassets/LaunchBackground.imageset/background.png",
+      "sha256": "0b807569231990055735d323888ac01e60a5b8e5469fc6b4e9562a41223ef1d7"
+    },
+    {
+      "path": "../../ios/Runner/Assets.xcassets/LaunchImage.imageset/Contents.json",
+      "sha256": "0305caab0a081d319e4f70c23635d7e56189d42bcc05180d3212aa1e9ad29664"
+    },
+    {
+      "path": "../../ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage.png",
+      "sha256": "90b84fe28b6c204581ac8ad3d4e8795da41486212ac21668e127713cb697986c"
+    },
+    {
+      "path": "../../ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@2x.png",
+      "sha256": "589667660e2034331aa8f3ac5b198191d13bea6552903570b3e65860d6928e64"
+    },
+    {
+      "path": "../../ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@3x.png",
+      "sha256": "3346b9bf2c1b9556189c3928bb99f3c9bcb57ab73796d84ab69dccef2cc1b6e9"
+    },
+    {
+      "path": "../../ios/Runner/Base.lproj/LaunchScreen.storyboard",
+      "sha256": "174385a102867af479b546ed108e59d7d56e1513a718e0e24f7fadb7591d767c"
+    },
+    {
+      "path": "../../ios/Runner/Info.plist",
+      "sha256": "64bda3f4f23ad6a94fce53b7127b12494a9c682e782427d1371095d63d7c2940"
+    },
+    {
+      "path": "../../lib/main.dart",
+      "sha256": "7e7dca9033fbcf46b327ff19d831bbc25210dbdb2af1f00b98fec659a78b60b2"
+    },
+    {
+      "path": "../../lib/model/app_themes.dart",
+      "sha256": "611d8d01caa65bb7650846920f52032415d2c66719b06e50dff1f65636c68c6d"
+    },
+    {
+      "path": "../../lib/util/app_design.dart",
+      "sha256": "abeb38eed2f5c5f6af021ce7c6231bf881429e8b02eefd2a7bc98b0f59336ab8"
+    },
+    {
+      "path": "../../lib/views/chess_view.dart",
+      "sha256": "df69b408ad285d5f1a3a18c66893bae13c8dae88ef2effee1f30ce3ca7bcda75"
+    },
+    {
+      "path": "../../lib/views/components/chess_view/chess_board_widget.dart",
+      "sha256": "c4505e681e63d49ff423068abafed0604c367be7956478d90c53cc3f4a21541c"
+    },
+    {
+      "path": "../../lib/views/components/chess_view/game_controls.dart",
+      "sha256": "dcb535b4a01fc8f380eaffff52ea183ae3c455db130dd9ea2ec7b788c293ff64"
+    },
+    {
+      "path": "../../lib/views/components/chess_view/game_info_and_controls/game_status.dart",
+      "sha256": "7baabfa64bb689b3e83aacd7476abed03a45647842079242e476f4f2c2ddb7d1"
+    },
+    {
+      "path": "../../lib/views/components/chess_view/game_info_and_controls/timer_widget.dart",
+      "sha256": "14c3dbc3e7c5bf7b4f1b95603e489e21119abd1e049299538058c7671e1afbe2"
+    },
+    {
+      "path": "../../lib/views/components/chess_view/game_info_and_controls/timers.dart",
+      "sha256": "002e4c2e6f2e3c1cf641f0766c5cd90f9265ec242304c94fac1804467a236ab0"
+    },
+    {
+      "path": "../../lib/views/components/chess_view/game_tip_button.dart",
+      "sha256": "7c1900912386938b9b47a81e8ac55a3e1751124261736b05777696804a9310e5"
+    },
+    {
+      "path": "../../lib/views/components/shared/app_page.dart",
+      "sha256": "262251b0bff31e53ed9daf54bf55e390b0e0e20e4990bda5eedf1772cf15d499"
+    },
+    {
+      "path": "../../lib/views/components/shared/game_surface.dart",
+      "sha256": "bde9fdc905d9101c35ac793bdc62cd4939b96b1e32e86a953fb05c833b884550"
+    },
+    {
+      "path": "../../macos/Runner/Assets.xcassets/AppIcon.appiconset/Contents.json",
+      "sha256": "2f6d47350f39cde7d3fabf1dc8109e0ed6638d0ca353c20d3f70b0ad43e5c102"
+    },
+    {
+      "path": "../../macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_1024.png",
+      "sha256": "b9bb800c1cb300404171895b1bad052cbea385ca53139b4417518b9fcc437c0b"
+    },
+    {
+      "path": "../../macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_128.png",
+      "sha256": "59f7ac4f4b30a51464f13ccab1f19be7dc0f14ea582b3ff5843bd3fafc3ad546"
+    },
+    {
+      "path": "../../macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_16.png",
+      "sha256": "60a6a81d05cb3cc67e0df7e266265ff5b73c65a90d1d5f0cbaed1b0fc2a359cd"
+    },
+    {
+      "path": "../../macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_256.png",
+      "sha256": "5f76ee18f7476147bafada8249e3b34614a94ac9d7e86f0aa87f96e075206caa"
+    },
+    {
+      "path": "../../macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_32.png",
+      "sha256": "1c6373241aab6e037f626a1cc820db4d1b7481642c27df670a54e83bd2195fbe"
+    },
+    {
+      "path": "../../macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_512.png",
+      "sha256": "f491be91782c1e0d49b89b1d249f1069f67f40029d763d18fcb82323ff2ba03e"
+    },
+    {
+      "path": "../../macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_64.png",
+      "sha256": "8728d44cae8480eaddf18c2c1c696c6301a0c84563a35a3f20f7a81ee373a94b"
+    },
+    {
+      "path": "../../pubspec.yaml",
+      "sha256": "a5c998ea04ffc021e55043ff20a88602486c6a86bdf035e855555416141dee80"
+    }
+  ],
+  "comparison": "existing-system",
+  "comparisonNotes": "The artwork carries the AppsBay surface colors, ivory and gold into each platform. The match toolbar moves above the clocks and board.",
+  "requiredChecks": [
+    {
+      "id": "iphone-launcher",
+      "kind": "visual"
+    },
+    {
+      "id": "iphone-launch",
+      "kind": "interaction"
+    },
+    {
+      "id": "iphone-match-controls",
+      "kind": "interaction"
+    }
+  ],
+  "checks": [
+    {
+      "id": "iphone-launcher",
+      "status": "pass",
+      "state": "SpringBoard app icon",
+      "environment": {
+        "kind": "simulator",
+        "name": "iPhone 16 Pro, iOS 18.5",
+        "width": 1206,
+        "height": 2622,
+        "orientation": "portrait",
+        "scale": 3,
+        "notes": "Native simulator"
+      },
+      "observed": "The platform rounded the icon, and the ivory knight and gold frame remained distinguishable at launcher size.",
+      "artifacts": [
+        {
+          "path": "iphone-launcher.png",
+          "sha256": "32f1989c865f48aa17d95b98bea6522cea780df391656d20b5d93cf01d62e283",
+          "kind": "image"
+        }
+      ]
+    },
+    {
+      "id": "iphone-launch",
+      "status": "pass",
+      "state": "First native launch on a fresh isolated bundle identifier",
+      "environment": {
+        "kind": "simulator",
+        "name": "iPhone 16 Pro, iOS 18.5",
+        "width": 1206,
+        "height": 2622,
+        "orientation": "portrait",
+        "scale": 3,
+        "notes": "Native simulator"
+      },
+      "observed": "The launch screen displayed a centered knight on #181714 and white status-bar glyphs. The normal app subsequently reached Home.",
+      "artifacts": [
+        {
+          "path": "iphone-launch.png",
+          "sha256": "d12ec75e9319792172172d3a379fc3738f6b192a21a5512f698d250b2e628c3a",
+          "kind": "image"
+        }
+      ],
+      "steps": [
+        "Launch the simulator app paused before Flutter's first frame.",
+        "Inspect the native launch screen.",
+        "Launch normally and verify the Flutter Home screen."
+      ]
+    },
+    {
+      "id": "iphone-match-controls",
+      "status": "pass",
+      "state": "Two Players match after e2–e4",
+      "environment": {
+        "kind": "simulator",
+        "name": "iPhone 16 Pro, iOS 18.5",
+        "width": 1206,
+        "height": 2622,
+        "orientation": "portrait",
+        "scale": 3,
+        "notes": "Native simulator"
+      },
+      "observed": "The toolbar sits below the title and above the clocks, turn, and board. Black is to move.",
+      "artifacts": [
+        {
+          "path": "iphone-match-toolbar.png",
+          "sha256": "600c0856b5aec3d7534bd12b7d59d879862b8264dd51dc2b99a2865bc09c52f1",
+          "kind": "image"
+        }
+      ],
+      "steps": [
+        "Open Two Players and start a timed match.",
+        "Tap e2 and e4.",
+        "Verify the pawn moved and check the toolbar's position above the board."
+      ]
+    }
+  ],
+  "supplementalVerification": [
+    {
+      "status": "pass",
+      "state": "Adaptive icon in Android Settings",
+      "environment": {
+        "kind": "simulator",
+        "name": "Android API 35 emulator",
+        "width": 1080,
+        "height": 2400,
+        "orientation": "portrait",
+        "scale": null,
+        "notes": "Isolated preview package built from the production resources"
+      },
+      "observed": "The knight fit inside the circular icon mask without being clipped.",
+      "artifacts": [
+        {
+          "path": "android-icon.png",
+          "sha256": "2d608438b641e76d7836e8d47241a53059bef4a73d5c4320d8d062b2a3f6c4df",
+          "kind": "image"
+        }
+      ]
+    },
+    {
+      "status": "pass",
+      "state": "Android native splash, light system appearance",
+      "environment": {
+        "kind": "simulator",
+        "name": "Android API 35 emulator",
+        "width": 1080,
+        "height": 2400,
+        "orientation": "portrait",
+        "scale": null,
+        "notes": "Isolated preview package built from the production resources"
+      },
+      "observed": "A centered knight medallion rendered on #181714 with light status and navigation glyphs.",
+      "artifacts": [
+        {
+          "path": "android-launch.png",
+          "sha256": "3bc958a8ded6978e94e1ee06c8d9650ae49c958af898e016b88e94f783317722",
+          "kind": "image"
+        }
+      ]
+    },
+    {
+      "status": "pass",
+      "state": "Android native splash, dark system appearance",
+      "environment": {
+        "kind": "simulator",
+        "name": "Android API 35 emulator",
+        "width": 1080,
+        "height": 2400,
+        "orientation": "portrait",
+        "scale": null,
+        "notes": "Isolated preview package built from the production resources"
+      },
+      "observed": "The splash artwork and fill matched the light-appearance capture.",
+      "artifacts": [
+        {
+          "path": "android-launch-dark.png",
+          "sha256": "8857f66d07c0cf138f4d901bfdae375bc5e2fad4fa351ad00ca897827833eb6f",
+          "kind": "image"
+        }
+      ]
+    },
+    {
+      "status": "pass",
+      "state": "Apple asset compilation",
+      "observed": "iOS and macOS asset catalogs and the iOS launch storyboard compiled."
+    },
+    {
+      "status": "pass",
+      "state": "Android resource linking",
+      "observed": "aapt2 linked production resources against Android API 36 with minSdk 24."
+    },
+    {
+      "status": "pass",
+      "state": "Flutter test suite",
+      "observed": "365 tests passed, including gameplay controls, save and restart behavior, and large text in all seven supported locales."
+    }
+  ],
+  "unresolved": []
+}

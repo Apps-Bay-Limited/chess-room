@@ -1,7 +1,6 @@
 import 'package:chess_room/generated/l10n.dart';
 import 'package:chess_room/util/app_design.dart';
 import 'package:chess_room/views/components/shared/game_surface.dart';
-import 'package:chess_room/views/components/shared/text_variable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
@@ -20,86 +19,78 @@ class TimeLimitPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = S.of(context);
-    return LayoutBuilder(builder: (context, constraints) {
-      final stacked = constraints.maxWidth < 420 &&
-          MediaQuery.textScalerOf(context).scale(16) > 20;
-      final valueButton = CupertinoButton(
-        key: const ValueKey('time-limit-picker-button'),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        minimumSize: const Size(kMinTouchTarget, kMinTouchTarget),
-        onPressed: () => _showPicker(context),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(
-            color: AppColors.accentSoft,
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-            border: Border.all(
-              color: AppColors.accentBorder.withValues(alpha: 0.45),
-              width: 0.85,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final stacked =
+            constraints.maxWidth < 420 &&
+            MediaQuery.textScalerOf(context).scale(16) > 20;
+        final value = Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                timeLimitLabel(strings, selectedTime),
+                style: AppTypography.cardTitle.copyWith(
+                  color: AppColors.accentBright,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            const Icon(
+              CupertinoIcons.chevron_up_chevron_down,
+              color: AppColors.accent,
+              size: 14,
+            ),
+          ],
+        );
+        final label = Text(strings.Time_Limit, style: AppTypography.cardTitle);
+
+        return TactilePress(
+          child: CupertinoButton(
+            key: const ValueKey('time-limit-picker-button'),
+            padding: EdgeInsets.zero,
+            focusColor: AppColors.accentBright,
+            minimumSize: const Size(kMinTouchTarget, kMinTouchTarget),
+            onPressed: () => _showPicker(context),
+            child: GameCard(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Row(
+                children: [
+                  const IconMedallion(
+                    icon: CupertinoIcons.timer,
+                    size: 34,
+                    iconSize: 17,
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  if (stacked)
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          label,
+                          const SizedBox(height: AppSpacing.xs),
+                          value,
+                        ],
+                      ),
+                    )
+                  else ...[
+                    Expanded(child: label),
+                    const SizedBox(width: AppSpacing.sm),
+                    Flexible(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: value,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                child: Text(
-                  timeLimitLabel(strings, selectedTime),
-                  style: const TextStyle(
-                    fontFamily: AppTypography.fontFamily,
-                    color: AppColors.accentBright,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 6),
-              const Icon(
-                CupertinoIcons.chevron_up_chevron_down,
-                color: AppColors.accent,
-                size: 14,
-              ),
-            ],
-          ),
-        ),
-      );
-      return GameCard(
-        padding: const EdgeInsets.only(left: 14, right: 6, top: 4, bottom: 4),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 54),
-          child: stacked
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        const IconMedallion(
-                          icon: CupertinoIcons.timer,
-                          size: 32,
-                          iconSize: 16,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(child: TextDefault(strings.Time_Limit)),
-                      ],
-                    ),
-                    valueButton,
-                  ],
-                )
-              : Row(
-                  children: [
-                    const IconMedallion(
-                      icon: CupertinoIcons.timer,
-                      size: 32,
-                      iconSize: 16,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(child: TextDefault(strings.Time_Limit)),
-                    Flexible(child: valueButton),
-                  ],
-                ),
-        ),
-      );
-    });
+        );
+      },
+    );
   }
 
   Future<void> _showPicker(BuildContext context) async {

@@ -37,9 +37,7 @@ void main() {
     final valueCenter = tester.getCenter(find.text('No limit'));
     expect((labelCenter.dy - valueCenter.dy).abs(), lessThan(4));
 
-    await tester.tap(
-      find.byKey(const ValueKey('time-limit-picker-button')),
-    );
+    await tester.tap(find.text('Time Limit'));
     await tester.pumpAndSettle();
 
     expect(find.byType(CupertinoPicker), findsOneWidget);

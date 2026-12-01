@@ -38,10 +38,14 @@ dev_dependencies:
   intl_utils: ^2.8.16
   flutter_lints: ^6.0.0
 
-flutter_icons:
+flutter_launcher_icons:
   android: "launcher_icon"
   ios: true
   image_path: "assets/app_icon.png"
+  adaptive_icon_background: "#2A2722"
+  adaptive_icon_foreground: "assets/icons/launcher_foreground.png"
+  adaptive_icon_foreground_inset: 0
+  adaptive_icon_monochrome: "assets/icons/launcher_foreground.png"
 
 # The following section is specific to Flutter.
 flutter:

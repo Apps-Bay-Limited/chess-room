@@ -54,8 +54,8 @@ class _SinglePlayerViewState extends State<SinglePlayerView> {
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 14,
+                    horizontal: AppSpacing.xl,
+                    vertical: AppSpacing.lg,
                   ),
                   child: AppContent(
                     child: Column(
@@ -67,16 +67,17 @@ class _SinglePlayerViewState extends State<SinglePlayerView> {
                               : strings.Home_Local_Description,
                           style: AppTypography.bodyMuted,
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: AppSpacing.xl),
                         GameOptions(appModel: appModel),
-                        const SizedBox(height: 22),
+                        const SizedBox(height: AppSpacing.xl),
                         MenuButton(
                           key: const ValueKey('start-game-button'),
                           label: strings.Start,
                           icon: CupertinoIcons.play_fill,
                           width: double.infinity,
-                          onTap:
-                              _startingGame ? null : () => _startGame(appModel),
+                          onTap: _startingGame
+                              ? null
+                              : () => _startGame(appModel),
                         ),
                         const SizedBox(height: AppSpacing.md),
                       ],

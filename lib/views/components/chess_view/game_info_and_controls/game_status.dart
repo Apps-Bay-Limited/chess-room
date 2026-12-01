@@ -14,60 +14,52 @@ class GameStatus extends StatelessWidget {
     return Consumer<AppModel>(
       builder: (context, appModel, child) {
         final isAIThinking =
-            !appModel.gameOver && appModel.playerCount == 1 && appModel.isAIsTurn;
-        final isWin = appModel.gameOver &&
+            !appModel.gameOver &&
+            appModel.playerCount == 1 &&
+            appModel.isAIsTurn;
+        final isWin =
+            appModel.gameOver &&
             !appModel.stalemate &&
             (appModel.playerCount == 2 || appModel.isAIsTurn);
-        final isLoss = appModel.gameOver &&
+        final isLoss =
+            appModel.gameOver &&
             !appModel.stalemate &&
             appModel.playerCount == 1 &&
             !appModel.isAIsTurn;
-        final dotColor = isWin
+        final statusColor = isWin
             ? AppColors.success
             : isLoss
-                ? AppColors.error
-                : appModel.turn == Player.player1
-                    ? AppColors.textPrimary
-                    : AppColors.accent;
-        final pillColor = isWin
-            ? AppColors.successSoft
-            : isLoss
-                ? AppColors.errorSoft
-                : AppColors.surfaceElevated;
-        final borderColor = isWin
-            ? AppColors.success.withValues(alpha: 0.55)
-            : isLoss
-                ? AppColors.error.withValues(alpha: 0.55)
-                : AppColors.dividerSoft;
+            ? AppColors.error
+            : AppColors.textPrimary;
+        final dotColor = isWin || isLoss
+            ? statusColor
+            : appModel.turn == Player.player1
+            ? AppColors.textPrimary
+            : AppColors.surfaceDeep;
 
-        return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-          decoration: BoxDecoration(
-            color: pillColor,
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            border: Border.all(color: borderColor, width: 0.9),
-          ),
+        return Semantics(
+          liveRegion: true,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (isAIThinking)
                 const Padding(
-                  padding: EdgeInsetsDirectional.only(end: 8),
+                  padding: EdgeInsetsDirectional.only(end: AppSpacing.sm),
                   child: CupertinoActivityIndicator(
-                    radius: 8,
+                    radius: 7,
                     color: AppColors.accent,
                   ),
                 )
               else
                 Container(
-                  width: 9,
-                  height: 9,
-                  margin: const EdgeInsetsDirectional.only(end: 8),
+                  width: 10,
+                  height: 10,
+                  margin: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
                   decoration: BoxDecoration(
                     color: dotColor,
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: AppColors.divider,
+                      color: AppColors.textSecondary,
                       width: 0.8,
                     ),
                   ),
@@ -75,16 +67,9 @@ class GameStatus extends StatelessWidget {
               Flexible(
                 child: Text(
                   _getStatus(appModel, context),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontFamily: AppTypography.fontFamily,
-                    fontSize: 13.5,
+                  style: AppTypography.bodyMuted.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: isWin
-                        ? AppColors.success
-                        : isLoss
-                            ? AppColors.error
-                            : AppColors.textPrimary,
+                    color: statusColor,
                   ),
                 ),
               ),

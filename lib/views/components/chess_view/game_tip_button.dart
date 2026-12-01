@@ -18,70 +18,44 @@ class GameTipButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = onTap != null;
+    final color = enabled ? AppColors.accentBright : AppColors.disabled;
     return TactilePress(
       enabled: enabled,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xff342E23), AppColors.surface],
-          ),
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          border: Border.all(
-            color: enabled ? AppColors.accentBorder : AppColors.dividerSoft,
-            width: 1,
-          ),
-          boxShadow: enabled
-              ? const [
-                  BoxShadow(
-                    color: Color(0x33000000),
-                    blurRadius: 10,
-                    offset: Offset(0, 3),
-                  ),
-                ]
-              : null,
+      child: CupertinoButton(
+        onPressed: enabled
+            ? () {
+                HapticFeedback.lightImpact();
+                onTap!();
+              }
+            : null,
+        minimumSize: const Size(kMinTouchTarget, kMinTouchTarget),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.sm,
         ),
-        child: CupertinoButton(
-          onPressed: enabled
-              ? () {
-                  HapticFeedback.lightImpact();
-                  onTap!();
-                }
-              : null,
-          minimumSize: const Size(kMinTouchTarget, kMinTouchTarget),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          color: CupertinoColors.transparent,
-          disabledColor: CupertinoColors.transparent,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (isLoading)
-                const CupertinoActivityIndicator(
-                  radius: 9,
-                  color: AppColors.accent,
-                )
-              else
-                const Icon(
-                  CupertinoIcons.lightbulb_fill,
-                  size: 17,
-                  color: AppColors.accentBright,
-                ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontFamily: AppTypography.fontFamily,
-                    color: enabled ? AppColors.textPrimary : AppColors.disabled,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (isLoading)
+              const CupertinoActivityIndicator(
+                radius: 8,
+                color: AppColors.accent,
+              )
+            else
+              Icon(CupertinoIcons.lightbulb_fill, size: 16, color: color),
+            const SizedBox(width: AppSpacing.sm),
+            Flexible(
+              child: Text(
+                label,
+                style: AppTypography.caption.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

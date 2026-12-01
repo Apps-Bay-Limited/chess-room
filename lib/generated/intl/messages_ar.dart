@@ -235,6 +235,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "العبا معًا على جهاز واحد",
     ),
     "Home_Play_Options": MessageLookupByLibrary.simpleMessage("طرق أخرى للعب"),
+    "Home_Practice_Section": MessageLookupByLibrary.simpleMessage("تمارين"),
     "Home_Subtitle": MessageLookupByLibrary.simpleMessage(
       "العب مباراة. وطوّر نقلتك القادمة.",
     ),

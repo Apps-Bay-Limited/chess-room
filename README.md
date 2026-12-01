@@ -97,7 +97,7 @@ Platform differences the Dart code accounts for:
   Mac.
 
 Mac icons are generated from their own config, because running the generator
-against the shared `flutter_icons` block in `pubspec.yaml` rewrites the iOS
+against the shared `flutter_launcher_icons` block in `pubspec.yaml` rewrites the iOS
 asset catalogue and corrupts `ios/Runner.xcodeproj`:
 
 ```bash

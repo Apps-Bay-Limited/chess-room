@@ -6,8 +6,7 @@ import 'package:chess_room/logic/chess_game.dart';
 import 'package:chess_room/model/app_model.dart';
 import 'package:chess_room/util/app_design.dart';
 import 'package:chess_room/views/components/chess_view/chess_board_widget.dart';
-import 'package:chess_room/views/components/chess_view/game_info_and_controls.dart';
-import 'package:chess_room/views/components/chess_view/game_tip_button.dart';
+import 'package:chess_room/views/components/chess_view/game_controls.dart';
 import 'package:chess_room/views/components/chess_view/promotion_dialog.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
@@ -15,6 +14,7 @@ import 'package:provider/provider.dart';
 
 import '../generated/l10n.dart';
 import 'components/chess_view/game_info_and_controls/game_status.dart';
+import 'components/chess_view/game_info_and_controls/timers.dart';
 import 'components/shared/app_page.dart';
 import 'components/shared/banner_ad_slot.dart';
 import 'components/shared/game_surface.dart';
@@ -96,139 +96,20 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
             if (didPop) _leaveGame();
           },
           child: AppPage(
+            title: appModel.playingWithAI
+                ? strings.Chess_Room
+                : strings.Two_Players,
+            leading: CupertinoNavigationBarBackButton(
+              onPressed: () => Navigator.pop(context),
+            ),
             child: Column(
               children: [
                 Expanded(
-                  child: SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(
-                      _showCoordinates ? 26 : 18,
-                      8,
-                      18,
-                      14,
-                    ),
-                    child: AppContent(
-                      maxWidth: 600,
-                      child: Column(
-                        children: [
-                          GameInfoAndControls(appModel: appModel),
-                          const SizedBox(height: 8),
-                          // Compact HUD strip: turn status + coordinates toggle.
-                          LayoutBuilder(
-                            builder: (context, constraints) {
-                              final status = GameStatus();
-                              final coordsBtn = Semantics(
-                                toggled: _showCoordinates,
-                                label: strings.Board_Coordinates,
-                                child: TactilePress(
-                                  child: CupertinoButton(
-                                    key: const ValueKey(
-                                        'board-coordinates-button'),
-                                    padding: EdgeInsets.zero,
-                                    minimumSize: const Size(
-                                        kMinTouchTarget, kMinTouchTarget),
-                                    onPressed: () {
-                                      HapticFeedback.selectionClick();
-                                      setState(() => _showCoordinates =
-                                          !_showCoordinates);
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 7,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: _showCoordinates
-                                            ? AppColors.accentSoft
-                                            : AppColors.surfaceElevated,
-                                        borderRadius: BorderRadius.circular(
-                                            AppRadius.pill),
-                                        border: Border.all(
-                                          color: _showCoordinates
-                                              ? AppColors.accent
-                                              : AppColors.dividerSoft,
-                                          width: 0.9,
-                                        ),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(
-                                            CupertinoIcons.number,
-                                            size: 14,
-                                            color: _showCoordinates
-                                                ? AppColors.accentBright
-                                                : AppColors.textSecondary,
-                                          ),
-                                          const SizedBox(width: 5),
-                                          Flexible(
-                                            child: Text(
-                                              strings.Board_Coordinates,
-                                              style: TextStyle(
-                                                fontFamily:
-                                                    AppTypography.fontFamily,
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w600,
-                                                color: _showCoordinates
-                                                    ? AppColors.accentBright
-                                                    : AppColors.textSecondary,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              );
-                              return SizedBox(
-                                width: double.infinity,
-                                child: Wrap(
-                                  alignment: WrapAlignment.spaceBetween,
-                                  crossAxisAlignment: WrapCrossAlignment.center,
-                                  spacing: 8,
-                                  runSpacing: 4,
-                                  children: [status, coordsBtn],
-                                ),
-                              );
-                            },
-                          ),
-                          const SizedBox(height: 6),
-                          ChessBoardWidget(
-                            appModel,
-                            showCoordinates: _showCoordinates,
-                          ),
-                          if (!appModel.gameOver && appModel.showTipButton) ...[
-                            const SizedBox(height: 14),
-                            GameTipButton(
-                              key: const ValueKey('game-tip-button'),
-                              label: strings.Tip,
-                              isLoading: appModel.tipInProgress,
-                              onTap:
-                                  appModel.isAIsTurn || appModel.tipInProgress
-                                      ? null
-                                      : appModel.game?.showTip,
-                            ),
-                          ],
-                          if (appModel.gameOver) ...[
-                            const SizedBox(height: 18),
-                            if (appModel.moveReviewRecords.isNotEmpty) ...[
-                              MenuButton(
-                                key: const ValueKey('review-game-button'),
-                                label: strings.Review_Game,
-                                icon: CupertinoIcons.chart_bar_alt_fill,
-                                width: double.infinity,
-                                onTap: () => unawaited(openGameReview(
-                                  context,
-                                  records: appModel.moveReviewRecords,
-                                  pieceTheme: appModel.pieceTheme,
-                                )),
-                              ),
-                              const SizedBox(height: 16),
-                            ],
-                            ResultShareSection(appModel: appModel),
-                          ],
-                        ],
-                      ),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => _buildMatchContent(
+                      context,
+                      appModel,
+                      constraints.maxHeight,
                     ),
                   ),
                 ),
@@ -241,12 +122,146 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
     );
   }
 
+  Widget _buildMatchContent(
+    BuildContext context,
+    AppModel appModel,
+    double availableHeight,
+  ) {
+    final strings = S.of(context);
+    final timed = appModel.timeLimit != 0;
+    final coordinateGutter = MediaQuery.textScalerOf(context).scale(24);
+    // Keep the board and controls in view together at ordinary heights. The
+    // scroll view accommodates compact windows, large text and match results.
+    final controlsHeight =
+        2 * kMinTouchTarget +
+        2 * AppSpacing.md +
+        AppSpacing.lg +
+        coordinateGutter +
+        (timed ? 74 : 0);
+    final boardWidth = (availableHeight - controlsHeight).clamp(240.0, 575.0);
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        AppSpacing.md,
+        AppSpacing.xl,
+        AppSpacing.lg,
+      ),
+      child: AppContent(
+        maxWidth: boardWidth,
+        child: Column(
+          children: [
+            GameControls(appModel: appModel),
+            const SizedBox(height: AppSpacing.md),
+            if (timed) ...[
+              Timers(appModel),
+              const SizedBox(height: AppSpacing.xs),
+            ],
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: AppSpacing.sm,
+                children: [
+                  const GameStatus(),
+                  _BoardCoordinatesButton(
+                    isSelected: _showCoordinates,
+                    onPressed: () {
+                      HapticFeedback.selectionClick();
+                      setState(() => _showCoordinates = !_showCoordinates);
+                    },
+                  ),
+                ],
+              ),
+            ),
+            ChessBoardWidget(appModel, showCoordinates: _showCoordinates),
+            if (appModel.gameOver) ...[
+              const SizedBox(height: AppSpacing.xl),
+              if (appModel.moveReviewRecords.isNotEmpty) ...[
+                MenuButton(
+                  key: const ValueKey('review-game-button'),
+                  label: strings.Review_Game,
+                  icon: CupertinoIcons.chart_bar_alt_fill,
+                  width: double.infinity,
+                  onTap: () => unawaited(
+                    openGameReview(
+                      context,
+                      records: appModel.moveReviewRecords,
+                      pieceTheme: appModel.pieceTheme,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
+              ResultShareSection(appModel: appModel),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
   void _showPromotionDialog(AppModel appModel) {
     showCupertinoDialog(
       context: context,
       builder: (BuildContext context) {
         return PromotionDialog(appModel);
       },
+    );
+  }
+}
+
+class _BoardCoordinatesButton extends StatelessWidget {
+  final bool isSelected;
+  final VoidCallback onPressed;
+
+  const _BoardCoordinatesButton({
+    required this.isSelected,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isSelected ? AppColors.accentBright : AppColors.textSecondary;
+    return Semantics(
+      toggled: isSelected,
+      child: TactilePress(
+        child: CupertinoButton(
+          key: const ValueKey('board-coordinates-button'),
+          padding: EdgeInsets.zero,
+          minimumSize: const Size(kMinTouchTarget, kMinTouchTarget),
+          onPressed: onPressed,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: isSelected ? AppColors.accentSoft : AppColors.surface,
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+              border: Border.all(
+                color: isSelected ? AppColors.accent : AppColors.dividerSoft,
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(CupertinoIcons.number, size: 14, color: color),
+                  const SizedBox(width: AppSpacing.xs),
+                  Flexible(
+                    child: Text(
+                      S.of(context).Board_Coordinates,
+                      style: AppTypography.caption.copyWith(
+                        color: color,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

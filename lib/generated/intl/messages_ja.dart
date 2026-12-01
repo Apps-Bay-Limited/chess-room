@@ -210,6 +210,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "1台の端末で2人対局",
     ),
     "Home_Play_Options": MessageLookupByLibrary.simpleMessage("その他の対局方法"),
+    "Home_Practice_Section": MessageLookupByLibrary.simpleMessage("練習"),
     "Home_Subtitle": MessageLookupByLibrary.simpleMessage("一局ごとに、次の一手を磨こう。"),
     "Home_Training_Description": MessageLookupByLibrary.simpleMessage(
       "パズルとオープニング練習",

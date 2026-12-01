@@ -1,0 +1,540 @@
+{
+  "schemaVersion": "uizze.visual-evidence.v1",
+  "scope": "Chess Room Home, game setup, local match and Training",
+  "platform": "ios",
+  "sources": [
+    {
+      "path": "../../assets/images/chess-piece.png",
+      "sha256": "be7e5c8d8b58d23b23e5b6d1146dc3159c22308fb5397412873d7db70eeca392"
+    },
+    {
+      "path": "../../assets/images/pieces/classic/bishop_black.png",
+      "sha256": "0d9a4e745f1b489691bc9ffc4ca0a5368b4975d7196d8536def78b69f82a890f"
+    },
+    {
+      "path": "../../assets/images/pieces/classic/bishop_white.png",
+      "sha256": "504f53bef270d832c1ae9a98461192eb9fa5471880b375f311b786b00e5991b7"
+    },
+    {
+      "path": "../../assets/images/pieces/classic/king_black.png",
+      "sha256": "bbb0342a4e9aedc7979cc84ecc9594f9406752d1916dda553ee34351ef21b1ad"
+    },
+    {
+      "path": "../../assets/images/pieces/classic/king_white.png",
+      "sha256": "bdc79f42f348a1ab6eaadefd0578cff80adc1984a3a4dd461735538f8ca87c39"
+    },
+    {
+      "path": "../../assets/images/pieces/classic/knight_black.png",
+      "sha256": "d9127dbc08ef5eb720473df3147b30405eb0e5f4ed2cbc7a9f88c0c20cbc6b0c"
+    },
+    {
+      "path": "../../assets/images/pieces/classic/knight_white.png",
+      "sha256": "aa469429a707bf6c79f97862908cccb6af43d4ef01bebf8cdfd9dd05b62dbdbc"
+    },
+    {
+      "path": "../../assets/images/pieces/classic/pawn_black.png",
+      "sha256": "10e27ee35ba97da75c2e94d8959da948adb29da48f18d3b8af31b17a2fb3236d"
+    },
+    {
+      "path": "../../assets/images/pieces/classic/pawn_white.png",
+      "sha256": "5c2f7df601122fb83f9bb939127553e8aa2e1895825fb87d4fa45ca5a5577380"
+    },
+    {
+      "path": "../../assets/images/pieces/classic/queen_black.png",
+      "sha256": "3c8765a907dc9e129b6db4a37306f9898d4cfc179dcce9856793a6a31505909a"
+    },
+    {
+      "path": "../../assets/images/pieces/classic/queen_white.png",
+      "sha256": "543bb3ccaedabdfc237c4b653ee3157669e227acafffe7daaba893d81c6fe304"
+    },
+    {
+      "path": "../../assets/images/pieces/classic/rook_black.png",
+      "sha256": "73e1d6f840f2977b7dba66025c356f39604dfc476af17caa5621691e0ff6c40d"
+    },
+    {
+      "path": "../../assets/images/pieces/classic/rook_white.png",
+      "sha256": "7405d723afbef2c09f3e1e7af7d98d722813eb699129b5e9b3f6c1cf2c71ecf1"
+    },
+    {
+      "path": "../../fonts/Poppins-Bold.ttf",
+      "sha256": "2c07ce0658fcab0f0266babe01e11458c1126d92b5d53cd27f48282aaff0c20f"
+    },
+    {
+      "path": "../../fonts/Poppins-Regular.ttf",
+      "sha256": "4b0ed4599fb4dee023733459056a4fbca0ba6ad4b6046abc9b6b4079142595ab"
+    },
+    {
+      "path": "../../ios/Runner/AppDelegate.swift",
+      "sha256": "ecd3b2755e3ddbfe4f9b3baed95280735a4feaaf36d092b0aac4a7c2036e7962"
+    },
+    {
+      "path": "../../lib/features/training/training_hub_page.dart",
+      "sha256": "acbcd4948b6ad99aed366638fe0d4f5ae1a68c10ce38a917124a30cd29c4536e"
+    },
+    {
+      "path": "../../lib/generated/intl/messages_ar.dart",
+      "sha256": "a9075103669e89d0d099e975452771e4a92cb3c1658c3920e0232699c280f172"
+    },
+    {
+      "path": "../../lib/generated/intl/messages_en.dart",
+      "sha256": "7bb7ed5a7e8d9b9fed4f149e12ff865c4dca9ae191fd2f5f9172ffb0ca09fbb2"
+    },
+    {
+      "path": "../../lib/generated/intl/messages_es.dart",
+      "sha256": "3db23458f9dd46805840c6981f985a65268161b741d4ac29efed1e719366e018"
+    },
+    {
+      "path": "../../lib/generated/intl/messages_fr.dart",
+      "sha256": "8d4ce944d06c7929b61d338ebcc0031834259542917fef579494ebc4e5f375d4"
+    },
+    {
+      "path": "../../lib/generated/intl/messages_ja.dart",
+      "sha256": "19e1cb1989e3512092494d2e2440d74e5ef81922730816e1bbab33848cb00112"
+    },
+    {
+      "path": "../../lib/generated/intl/messages_zh.dart",
+      "sha256": "5544204a5dc9854666d7ad2975592d4a916c1352585f6724ef92c1e729bea6f5"
+    },
+    {
+      "path": "../../lib/generated/intl/messages_zh_HK.dart",
+      "sha256": "b1ff6bd3cc77dfe7f027a4ae6d5b0d65840cbff6f7bd7ea382dcd6486fc18be2"
+    },
+    {
+      "path": "../../lib/generated/l10n.dart",
+      "sha256": "0d79ab3660fe04593b5a1ac84918b1eae3cabdf3660045b9ea2530263610cf92"
+    },
+    {
+      "path": "../../lib/l10n/intl_ar.arb",
+      "sha256": "f27b3c1fb3df0bafb920a3f0183dec1b37617633d56aea2737c5589379077088"
+    },
+    {
+      "path": "../../lib/l10n/intl_en.arb",
+      "sha256": "60e7335572317c99a3d41546959287899d9e5edb06a8dbd6ab16637c803e3abf"
+    },
+    {
+      "path": "../../lib/l10n/intl_es.arb",
+      "sha256": "f6ea208b3c508d2098c017cc5c93a7435cc42f8e0504059c8c5704b09c99900d"
+    },
+    {
+      "path": "../../lib/l10n/intl_fr.arb",
+      "sha256": "d3adee50f710d187a85bdd73c997168a2f82c548c18202ffb06f53a93aa6f200"
+    },
+    {
+      "path": "../../lib/l10n/intl_ja.arb",
+      "sha256": "246002c7a81463cc2459acfb80d47f20952e593c8e458a68bcfcd02df4266490"
+    },
+    {
+      "path": "../../lib/l10n/intl_zh.arb",
+      "sha256": "e2e397e90d31ead4b746e423dfc4a98ebd427c4844b5db0a97c25ef1f55913c2"
+    },
+    {
+      "path": "../../lib/l10n/intl_zh_HK.arb",
+      "sha256": "859885aa9acaf04c0fa5ec9e68f05c68583507f9283a198b9c30166b20d989b5"
+    },
+    {
+      "path": "../../lib/main.dart",
+      "sha256": "7e7dca9033fbcf46b327ff19d831bbc25210dbdb2af1f00b98fec659a78b60b2"
+    },
+    {
+      "path": "../../lib/model/app_themes.dart",
+      "sha256": "611d8d01caa65bb7650846920f52032415d2c66719b06e50dff1f65636c68c6d"
+    },
+    {
+      "path": "../../lib/util/app_design.dart",
+      "sha256": "abeb38eed2f5c5f6af021ce7c6231bf881429e8b02eefd2a7bc98b0f59336ab8"
+    },
+    {
+      "path": "../../lib/views/chess_view.dart",
+      "sha256": "08b2a2e60810a8d738d8e6d5581272e50ca10f5d2d7d4f41a81c1fd0196c7bc0"
+    },
+    {
+      "path": "../../lib/views/components/chess_view/chess_board_widget.dart",
+      "sha256": "c4505e681e63d49ff423068abafed0604c367be7956478d90c53cc3f4a21541c"
+    },
+    {
+      "path": "../../lib/views/components/chess_view/game_controls.dart",
+      "sha256": "dcb535b4a01fc8f380eaffff52ea183ae3c455db130dd9ea2ec7b788c293ff64"
+    },
+    {
+      "path": "../../lib/views/components/chess_view/game_info_and_controls/game_status.dart",
+      "sha256": "7baabfa64bb689b3e83aacd7476abed03a45647842079242e476f4f2c2ddb7d1"
+    },
+    {
+      "path": "../../lib/views/components/chess_view/game_info_and_controls/moves_undo_redo_row/restart_game_button.dart",
+      "sha256": "e6e2d66656c583725c99fc7cb8b394ca09480fff8532b577c70bf90a183d77d0"
+    },
+    {
+      "path": "../../lib/views/components/chess_view/game_info_and_controls/moves_undo_redo_row/rounded_icon_button.dart",
+      "sha256": "7719075cb25f269aa6f72dd07829ed5f7f7b2d9e1c3bc17708d2a3b1e9f16138"
+    },
+    {
+      "path": "../../lib/views/components/chess_view/game_info_and_controls/timer_widget.dart",
+      "sha256": "14c3dbc3e7c5bf7b4f1b95603e489e21119abd1e049299538058c7671e1afbe2"
+    },
+    {
+      "path": "../../lib/views/components/chess_view/game_info_and_controls/timers.dart",
+      "sha256": "002e4c2e6f2e3c1cf641f0766c5cd90f9265ec242304c94fac1804467a236ab0"
+    },
+    {
+      "path": "../../lib/views/components/chess_view/game_tip_button.dart",
+      "sha256": "7c1900912386938b9b47a81e8ac55a3e1751124261736b05777696804a9310e5"
+    },
+    {
+      "path": "../../lib/views/components/main_menu_view/game_options.dart",
+      "sha256": "57d11f6a320a85f4edd9e3b56317ad98ae3620109019a4f571b91b8d7197efe9"
+    },
+    {
+      "path": "../../lib/views/components/main_menu_view/game_options/ai_difficulty_picker.dart",
+      "sha256": "552c3c10392f1e24c507a5984d2aa1b1dca28f72e9871fdd224fdb969c6dad85"
+    },
+    {
+      "path": "../../lib/views/components/main_menu_view/game_options/side_picker.dart",
+      "sha256": "14e316a8ba82ae211c5d81edaa0bb01d1f7fd23ec6db5f88af311b67c9fb53c1"
+    },
+    {
+      "path": "../../lib/views/components/main_menu_view/game_options/time_limit_picker.dart",
+      "sha256": "31a23631e59d9af0954d5c87cca09d357c233ff50d87949bc15cf7211796f8dc"
+    },
+    {
+      "path": "../../lib/views/components/main_menu_view/home_play_actions.dart",
+      "sha256": "505bdffba19940f68b49f6426605963c9e92efecd7576c4ed76014bea61451c1"
+    },
+    {
+      "path": "../../lib/views/components/shared/app_page.dart",
+      "sha256": "262251b0bff31e53ed9daf54bf55e390b0e0e20e4990bda5eedf1772cf15d499"
+    },
+    {
+      "path": "../../lib/views/components/shared/banner_ad_slot.dart",
+      "sha256": "1d3f96258b0d0317e3b64780743b749aa57581572ab781a8613e71ea860e3c83"
+    },
+    {
+      "path": "../../lib/views/components/shared/board_coordinates.dart",
+      "sha256": "67bef3d21f7f3cc1eea57d08844d557bcdfebe79316c2598e132255a28bde5fe"
+    },
+    {
+      "path": "../../lib/views/components/shared/game_surface.dart",
+      "sha256": "bde9fdc905d9101c35ac793bdc62cd4939b96b1e32e86a953fb05c833b884550"
+    },
+    {
+      "path": "../../lib/views/components/shared/menu_button.dart",
+      "sha256": "7a50b7544362c5a66c57f1605e9ad2038d33004ccdce406f0e87a200f05ea7e4"
+    },
+    {
+      "path": "../../lib/views/main_menu_view.dart",
+      "sha256": "66a14fa4a1f811799bee7040d31ba7814e47f0226fce0a0e85d36c3ce4af362d"
+    },
+    {
+      "path": "../../lib/views/single_player_page.dart",
+      "sha256": "1f2f337d88c39d6d383857e8c0474cae0c5dc6573b0a9c7409b41557d2eede9d"
+    },
+    {
+      "path": "../../pubspec.lock",
+      "sha256": "32e3c18fc3c53eb602a98955e9afb7ee501a4cf409dd5acf3026c42349cd46cf"
+    },
+    {
+      "path": "../../pubspec.yaml",
+      "sha256": "1efba87dab904d24cd72ea79b74baf1f7292ef38dfa7e6ea0599139b581aed62"
+    }
+  ],
+  "comparison": "existing-system",
+  "baselineCaptures": [
+    {
+      "path": "../../store/screenshots/iphone/01-quick-play.png",
+      "sha256": "68d5518fc0d1ea4bdc213b991f393444c78fe1b3799b16a4004523d0d4f55ff8",
+      "kind": "image"
+    },
+    {
+      "path": "../../store/screenshots/iphone/02-play-offline.png",
+      "sha256": "4938969fd2f4144ce7d46165a34cd62c9d0a4e032b6b71a237331f8656ac17d3",
+      "kind": "image"
+    }
+  ],
+  "comparisonNotes": "Compared with the checked-in iPhone captures and the existing AppsBay palette, Poppins typography, and Classic board pieces. The older phone captures use a different resolution. Uizze returned related screens but no applicable chess reference.",
+  "requiredChecks": [
+    {
+      "id": "iphone-01-home",
+      "kind": "visual"
+    },
+    {
+      "id": "iphone-02-game-setup",
+      "kind": "interaction"
+    },
+    {
+      "id": "iphone-03-time-control",
+      "kind": "interaction"
+    },
+    {
+      "id": "iphone-04-live-match",
+      "kind": "interaction"
+    },
+    {
+      "id": "iphone-05-resume",
+      "kind": "interaction"
+    },
+    {
+      "id": "iphone-06-training",
+      "kind": "interaction"
+    },
+    {
+      "id": "iphone-07-puzzle-library",
+      "kind": "interaction"
+    },
+    {
+      "id": "iphone-08-settings",
+      "kind": "interaction"
+    }
+  ],
+  "checks": [
+    {
+      "id": "iphone-01-home",
+      "status": "pass",
+      "state": "Ready Home, no saved game",
+      "environment": {
+        "kind": "simulator",
+        "name": "iPhone 16 Pro, iOS 18.5",
+        "width": 1206,
+        "height": 2622,
+        "logicalWidth": 402,
+        "logicalHeight": 874,
+        "scale": 3,
+        "orientation": "portrait",
+        "buildMode": "debug",
+        "locale": "en",
+        "capture": "native app window"
+      },
+      "observed": "A single emphasized Quick Play action sits above grouped match setup and practice links. The brand and settings remain in the header.",
+      "artifacts": [
+        {
+          "path": "01-home.png",
+          "sha256": "7d8f27cf680150144ba9f68e35c2e494e04abb5a868d59570b816a2f16486c0f",
+          "kind": "image"
+        }
+      ]
+    },
+    {
+      "id": "iphone-02-game-setup",
+      "status": "pass",
+      "state": "Set Up AI Game",
+      "environment": {
+        "kind": "simulator",
+        "name": "iPhone 16 Pro, iOS 18.5",
+        "width": 1206,
+        "height": 2622,
+        "logicalWidth": 402,
+        "logicalHeight": 874,
+        "scale": 3,
+        "orientation": "portrait",
+        "buildMode": "debug",
+        "locale": "en",
+        "capture": "native app window"
+      },
+      "observed": "The selected difficulty and side have clear states. The clock value and affordance align with the trailing edge, and Start is visible below.",
+      "artifacts": [
+        {
+          "path": "02-game-setup.png",
+          "sha256": "78fa6784b9e449153d7a529c33ed4162ba1e3dca75bbd2c5b2f225b6fd3167fa",
+          "kind": "image"
+        }
+      ],
+      "steps": [
+        "Open Set Up AI Game from Home."
+      ]
+    },
+    {
+      "id": "iphone-03-time-control",
+      "status": "pass",
+      "state": "Time Limit picker open",
+      "environment": {
+        "kind": "simulator",
+        "name": "iPhone 16 Pro, iOS 18.5",
+        "width": 1206,
+        "height": 2622,
+        "logicalWidth": 402,
+        "logicalHeight": 874,
+        "scale": 3,
+        "orientation": "portrait",
+        "buildMode": "debug",
+        "locale": "en",
+        "capture": "native app window"
+      },
+      "observed": "The native picker presents the available times with Cancel and Done controls.",
+      "artifacts": [
+        {
+          "path": "03-time-control.png",
+          "sha256": "b73769177b161fabe70406ef2479633e92bddba14a5ea7cbde6cb2c4ab0cf725",
+          "kind": "image"
+        }
+      ],
+      "steps": [
+        "Tap the Time Limit row.",
+        "Change from 5 to 10 minutes and confirm with Done.",
+        "Return to Home and verify the 10-minute clock in a local match."
+      ]
+    },
+    {
+      "id": "iphone-04-live-match",
+      "status": "pass",
+      "state": "Timed local game after 1. e4",
+      "environment": {
+        "kind": "simulator",
+        "name": "iPhone 16 Pro, iOS 18.5",
+        "width": 1206,
+        "height": 2622,
+        "logicalWidth": 402,
+        "logicalHeight": 874,
+        "scale": 3,
+        "orientation": "portrait",
+        "buildMode": "debug",
+        "locale": "en",
+        "capture": "native app window"
+      },
+      "observed": "The clock for the side to move is emphasized. Clocks, turn status, the board and the action bar fit together.",
+      "artifacts": [
+        {
+          "path": "04-live-match.png",
+          "sha256": "412631583bd08da10079a77855bc772c7b55bdf03d38b735458169e7bbef9d6d",
+          "kind": "image"
+        }
+      ],
+      "steps": [
+        "Open Two Players.",
+        "Start a timed match.",
+        "Tap e2 and e4 and verify the move is recorded."
+      ]
+    },
+    {
+      "id": "iphone-05-resume",
+      "status": "pass",
+      "state": "Home with a resumable local match",
+      "environment": {
+        "kind": "simulator",
+        "name": "iPhone 16 Pro, iOS 18.5",
+        "width": 1206,
+        "height": 2622,
+        "logicalWidth": 402,
+        "logicalHeight": 874,
+        "scale": 3,
+        "orientation": "portrait",
+        "buildMode": "debug",
+        "locale": "en",
+        "capture": "native app window"
+      },
+      "observed": "Continue Game is the strongest action. Quick Play and the setup choices remain reachable in the same group.",
+      "artifacts": [
+        {
+          "path": "05-resume.png",
+          "sha256": "0369d895dd6f5562dfe3aaf68501b33b41a671cb70542304c31cdd9f21d2c381",
+          "kind": "image"
+        }
+      ],
+      "steps": [
+        "Leave the match after e4, then return from setup to Home.",
+        "Tap Continue Game and verify e4 is restored."
+      ]
+    },
+    {
+      "id": "iphone-06-training",
+      "status": "pass",
+      "state": "Training with initial progress",
+      "environment": {
+        "kind": "simulator",
+        "name": "iPhone 16 Pro, iOS 18.5",
+        "width": 1206,
+        "height": 2622,
+        "logicalWidth": 402,
+        "logicalHeight": 874,
+        "scale": 3,
+        "orientation": "portrait",
+        "buildMode": "debug",
+        "locale": "en",
+        "capture": "native app window"
+      },
+      "observed": "Puzzle Library and Opening Trainer each show their own progress in the same grouped surface.",
+      "artifacts": [
+        {
+          "path": "06-training.png",
+          "sha256": "873cb6198dd5d253363ec94e1466629297afb45c724b33f8f9cc24559ca4ec16",
+          "kind": "image"
+        }
+      ],
+      "steps": [
+        "Open Training from Home.",
+        "Open Puzzle Library and verify the Fork theme is present.",
+        "Return to Training and Home."
+      ]
+    },
+    {
+      "id": "iphone-07-puzzle-library",
+      "status": "pass",
+      "state": "Puzzle Library after leaving Training",
+      "environment": {
+        "kind": "simulator",
+        "name": "iPhone 16 Pro, iOS 18.5",
+        "width": 1206,
+        "height": 2622,
+        "logicalWidth": 402,
+        "logicalHeight": 874,
+        "scale": 3,
+        "orientation": "portrait",
+        "buildMode": "debug",
+        "locale": "en",
+        "capture": "native app window"
+      },
+      "observed": "The existing puzzle theme list is reachable from the grouped Training entry.",
+      "artifacts": [
+        {
+          "path": "07-puzzle-library.png",
+          "sha256": "be0b201da296fe3c5f8080481e7017e0c3dd707c7efea1122b52d59f298c059c",
+          "kind": "image"
+        }
+      ],
+      "steps": [
+        "Tap Puzzle Library in Training.",
+        "Verify the Fork theme is present."
+      ]
+    },
+    {
+      "id": "iphone-08-settings",
+      "status": "pass",
+      "state": "Settings after leaving Home",
+      "environment": {
+        "kind": "simulator",
+        "name": "iPhone 16 Pro, iOS 18.5",
+        "width": 1206,
+        "height": 2622,
+        "logicalWidth": 402,
+        "logicalHeight": 874,
+        "scale": 3,
+        "orientation": "portrait",
+        "buildMode": "debug",
+        "locale": "en",
+        "capture": "native app window"
+      },
+      "observed": "Settings remains reachable via the header, and Back returns to the saved-game Home state.",
+      "artifacts": [
+        {
+          "path": "08-settings.png",
+          "sha256": "9f01b5964de3670bb831f47fc221baa15967eec21b305a501c70500cc35555a4",
+          "kind": "image"
+        }
+      ],
+      "steps": [
+        "Tap Settings on Home.",
+        "Verify the hints control and return with Back."
+      ]
+    }
+  ],
+  "supplementalVerification": [
+    {
+      "environment": "Flutter widget tests",
+      "status": "pass",
+      "notes": "365 tests, including all seven locales at 2× text, compact and tablet board bounds, move input, and restart confirmation. Re-ran 11 setup and navigation tests after the clock alignment correction."
+    },
+    {
+      "environment": "iPad simulator",
+      "status": "blocked",
+      "notes": "The simulator stayed in first-boot migration. Tablet layout was checked with Flutter widget tests."
+    }
+  ],
+  "unresolved": []
+}
