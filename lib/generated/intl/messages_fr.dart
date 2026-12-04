@@ -97,6 +97,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Plus grosse erreur",
     ),
     "Black": MessageLookupByLibrary.simpleMessage("Noirs"),
+    "Black_In_Check": MessageLookupByLibrary.simpleMessage(
+      "Les Noirs sont en échec",
+    ),
     "Black_Wins": MessageLookupByLibrary.simpleMessage("Les Noirs gagnent !"),
     "Blacks_Turn": MessageLookupByLibrary.simpleMessage("Au tour des Noirs"),
     "Blunder": MessageLookupByLibrary.simpleMessage("Gaffe"),
@@ -618,6 +621,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "We_Play_Piano": MessageLookupByLibrary.simpleMessage("We Play Piano"),
     "White": MessageLookupByLibrary.simpleMessage("Blancs"),
+    "White_In_Check": MessageLookupByLibrary.simpleMessage(
+      "Les Blancs sont en échec",
+    ),
     "White_Wins": MessageLookupByLibrary.simpleMessage("Les Blancs gagnent !"),
     "Whites_Turn": MessageLookupByLibrary.simpleMessage("Au tour des Blancs"),
     "World_Weather_Live": MessageLookupByLibrary.simpleMessage(

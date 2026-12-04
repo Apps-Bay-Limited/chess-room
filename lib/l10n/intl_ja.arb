@@ -38,6 +38,8 @@
   "You_Win" : "あなたの勝ちです",
   "Whites_Turn" : "白の番",
   "Blacks_Turn" : "黒の番",
+  "White_In_Check" : "白のキングにチェック",
+  "Black_In_Check" : "黒のキングにチェック",
   "Stalemate" : "ステイルメイト",
   "White_Wins" : "白の勝ち！",
   "Black_Wins" : "黒の勝ち！",

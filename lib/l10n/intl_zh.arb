@@ -38,6 +38,8 @@
   "You_Win" : "你赢了",
   "Whites_Turn" : "轮到白棋",
   "Blacks_Turn" : "轮到黑棋",
+  "White_In_Check" : "白方被将军",
+  "Black_In_Check" : "黑方被将军",
   "Stalemate" : "和棋",
   "White_Wins" : "白棋获胜！",
   "Black_Wins" : "黑棋获胜！",

@@ -5,15 +5,18 @@ import 'package:flutter/foundation.dart';
 
 enum UiSound {
   tap('audio/ui_tap.wav'),
-  selection('audio/ui_select.wav');
+  selection('audio/ui_select.wav'),
+  pieceMove('audio/piece_moved.mp3', volume: 0.45),
+  pieceCapture('audio/piece_capture.wav');
 
-  const UiSound(this.asset);
+  const UiSound(this.asset, {this.volume = 1.0});
 
   final String asset;
+  final double volume;
 }
 
-/// Keeps one prepared player per interface sound. Button callbacks never wait
-/// for audio, and rapid picker changes do not build up a queue of stale ticks.
+/// Keeps one prepared player per sound so taps and chess moves never wait for
+/// audio. Rapid inputs do not build up a queue of stale cues.
 class UiSoundPlayer {
   final _players = <UiSound, Future<AudioPlayer?>>{};
   final _clock = Stopwatch()..start();
@@ -115,6 +118,7 @@ class UiSoundPlayer {
             );
           }
           await player.setReleaseMode(ReleaseMode.stop);
+          if (sound.volume != 1.0) await player.setVolume(sound.volume);
           await player.setSource(AssetSource(sound.asset));
           return player;
         } on Exception {
@@ -132,7 +136,7 @@ class UiSoundPlayer {
       try {
         await operation();
       } on Exception {
-        // Interface feedback is optional when local audio is unavailable.
+        // Play continues when local audio is unavailable.
       }
     });
   }

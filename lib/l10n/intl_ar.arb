@@ -38,6 +38,8 @@
   "You_Win" : "لقد فزت",
   "Whites_Turn" : "دور الأبيض",
   "Blacks_Turn" : "دور الأسود",
+  "White_In_Check" : "الأبيض في كش",
+  "Black_In_Check" : "الأسود في كش",
   "Stalemate" : "تعادل بالخنق",
   "White_Wins" : "فاز الأبيض!",
   "Black_Wins" : "فاز الأسود!",

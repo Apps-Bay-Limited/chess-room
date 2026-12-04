@@ -493,8 +493,8 @@ class AppModel extends ChangeNotifier {
     }
   }
 
-  void endGame() {
-    if (!gameOver) {
+  void endGame({bool playHaptic = true}) {
+    if (!gameOver && playHaptic) {
       HapticFeedback.heavyImpact();
     }
     gameOver = true;
@@ -550,6 +550,7 @@ class AppModel extends ChangeNotifier {
   void undoEndGame() {
     final wasGameOver = gameOver;
     gameOver = false;
+    stalemate = false;
     _currentGameSaved = false;
     if (wasGameOver && _gameSessionActive && !_gamePaused) _startTimer();
     notifyListeners();

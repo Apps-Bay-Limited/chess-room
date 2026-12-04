@@ -8,15 +8,15 @@ import 'package:chess_room/logic/chess_tip.dart';
 import 'package:chess_room/logic/move_calculation/ai_move_calculation.dart';
 import 'package:chess_room/logic/move_calculation/move_calculation.dart';
 import 'package:chess_room/logic/move_calculation/move_classes/move_meta.dart';
+import 'package:chess_room/logic/move_calculation/move_classes/move_stack_object.dart';
 import 'package:chess_room/logic/shared_functions.dart';
 import 'package:chess_room/model/app_model.dart';
 import 'package:chess_room/model/game_review.dart';
 import 'package:chess_room/util/app_design.dart';
+import 'package:chess_room/util/ui_sound_player.dart';
 import 'package:chess_room/views/components/main_menu_view/game_options/side_picker.dart';
-import 'package:flame/events.dart';
 import 'package:flame/flame.dart';
 import 'package:flame/game.dart';
-import 'package:flame/input.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -28,17 +28,54 @@ import 'move_calculation/move_classes/move.dart';
 class _BoardRipple {
   final int tile;
   final Color color;
-  final bool isImpact;
+  final bool emphasized;
   double progress = 0.0;
 
   _BoardRipple({
     required this.tile,
     required this.color,
-    this.isImpact = false,
+    required this.emphasized,
   });
 }
 
-class ChessGame extends Game with TapDetector {
+class _MoveArrival {
+  final ChessPiece piece;
+  final ChessPiece? castlePartner;
+  final ChessPiece? capturedPiece;
+  int? checkedKingTile;
+  bool endsGame;
+  bool promoted = false;
+  double? impactAge;
+
+  _MoveArrival({
+    required this.piece,
+    this.castlePartner,
+    this.capturedPiece,
+    this.checkedKingTile,
+    required this.endsGame,
+  });
+}
+
+class _PieceDrag {
+  final ChessPiece piece;
+  final Offset grabOffset;
+  Offset position;
+
+  _PieceDrag(this.piece, this.position, this.grabOffset);
+}
+
+class _CheckmateFinish {
+  final ChessPiece piece;
+  final ChessPiece? castlePartner;
+  double? holdSeconds;
+
+  _CheckmateFinish(this.piece, this.castlePartner);
+}
+
+class ChessGame extends Game {
+  static const _captureFadeDuration = 0.14;
+  static const _checkmateHoldSeconds = 0.2;
+
   late double width;
   late double tileSize;
   AppModel appModel;
@@ -55,18 +92,40 @@ class ChessGame extends Game with TapDetector {
   Move? tipMove;
   int _aiRequestGeneration = 0;
 
-  // Game feel visual juice (strictly visual, never alters board coordinates).
-  double _shakeTrauma = 0.0;
-  double _shakeTime = 0.0;
+  final _checkmateRevealPending = ValueNotifier(false);
+  _CheckmateFinish? _checkmateFinish;
+
+  ValueListenable<bool> get checkmateRevealPending => _checkmateRevealPending;
+
+  Player? get currentCheckedPlayer {
+    final tile = checkHintTile;
+    return tile == null ? null : board.tiles[tile]?.player;
+  }
+
+  bool _reduceMotion = false;
+  double _selectionProgress = 1.0;
+  _PieceDrag? _drag;
+  final List<_MoveArrival> _arrivals = [];
   final List<_BoardRipple> _ripples = [];
+  final Paint _restingShadow = Paint()
+    ..color = const Color(0x33000000)
+    ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5);
+  final Paint _elevatedShadow = Paint()
+    ..color = const Color(0x48000000)
+    ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5);
 
   // Cached board texture images for physical-material Premium themes.
   String? _loadedTextureTheme;
   ui.Image? _lightTileImage;
   ui.Image? _darkTileImage;
+  ui.Picture? _boardPicture;
 
-  ChessGame(this.appModel, this.context,
-      {ChessBoard? restoredBoard, bool startAI = true}) {
+  ChessGame(
+    this.appModel,
+    this.context, {
+    ChessBoard? restoredBoard,
+    bool startAI = true,
+  }) {
     if (restoredBoard != null) board = restoredBoard;
     width = (MediaQuery.of(context).size.width - 44).clamp(240.0, 560.0);
     tileSize = width / 8;
@@ -86,94 +145,227 @@ class ChessGame extends Game with TapDetector {
       spriteMap[piece] = ChessPieceSprite(piece, appModel.pieceTheme);
     }
     _initSpritePositions();
-    latestMove = board.moveStack.isEmpty ? null : board.moveStack.last.move;
-    if (kingInCheck(appModel.turn, board)) {
-      checkHintTile = kingForPlayer(appModel.turn, board)?.tile;
-    }
+    latestMove = board.moveStack.isEmpty
+        ? null
+        : _displayMove(board.moveStack.last);
+    _updateCheckHint(appModel.turn);
     if (startAI) startAIIfNeeded();
   }
 
-  void _addTrauma(double amount) {
-    _shakeTrauma = (_shakeTrauma + amount).clamp(0.0, 1.0);
+  void setReducedMotion(bool value) {
+    if (value == _reduceMotion) return;
+    _reduceMotion = value;
+    if (value) finishAnimations();
   }
 
-  void _spawnRipple(int tile, Color color, {bool isImpact = false}) {
-    _ripples.add(_BoardRipple(tile: tile, color: color, isImpact: isImpact));
+  void finishAnimations() {
+    _clearMoveFeedback();
+    _finishCheckmateAfterBuild();
+    _selectionProgress = 1;
+    _updatePieces(0, snap: true);
+  }
+
+  void _spawnRipple(int tile, Color color, {bool emphasized = false}) {
+    if (_reduceMotion) return;
+    _ripples.add(
+      _BoardRipple(tile: tile, color: color, emphasized: emphasized),
+    );
     if (_ripples.length > 6) {
       _ripples.removeAt(0);
     }
   }
 
-  @override
-  void onTapDown(TapDownInfo info) {
-    if (!appModel.isGamePaused && !appModel.gameOver && !appModel.isAIsTurn) {
-      _cancelTip();
-      tipMove = null;
-      var tile = _vector2ToTile(info.eventPosition.widget);
-      if (tile < 0 || tile > 63) return;
-      var touchedPiece = board.tiles[tile];
-      if (touchedPiece == selectedPiece) {
-        validMoves = [];
-        selectedPiece = null;
-      } else {
-        if (selectedPiece != null &&
-            touchedPiece != null &&
-            touchedPiece.player == selectedPiece?.player) {
-          if (validMoves.contains(tile)) {
-            _movePiece(tile);
-          } else {
-            validMoves = [];
-            _selectPiece(touchedPiece);
-          }
-        } else if (selectedPiece == null && touchedPiece != null) {
-          _selectPiece(touchedPiece);
-        } else {
-          _movePiece(tile);
-        }
-      }
+  void _clearMoveFeedback() {
+    _arrivals.clear();
+    _ripples.clear();
+    _drag = null;
+  }
+
+  bool get _acceptsBoardInput =>
+      identical(appModel.game, this) &&
+      !appModel.isGamePaused &&
+      !appModel.gameOver &&
+      !appModel.isAIsTurn &&
+      (board.moveStack.isEmpty ||
+          board.moveStack.last.movedPiece.type != ChessPieceType.promotion);
+
+  void tapSquareAt(Offset position) {
+    if (!_acceptsBoardInput || _drag != null) return;
+    final tile = _tileAt(position);
+    if (tile == null) return;
+    _cancelTip();
+    tipMove = null;
+    final touchedPiece = board.tiles[tile];
+    if (touchedPiece == selectedPiece) {
+      validMoves = [];
+      selectedPiece = null;
+    } else if (validMoves.contains(tile)) {
+      _movePiece(tile);
+    } else if (touchedPiece?.player == appModel.turn) {
+      _selectPiece(touchedPiece!);
     }
+  }
+
+  bool canStartDrag(Offset position) {
+    final piece = _dragCandidateAt(position);
+    if (piece == null) return false;
+    return piece == selectedPiece
+        ? validMoves.isNotEmpty
+        : movesForPiece(piece, board).isNotEmpty;
+  }
+
+  ChessPiece? _dragCandidateAt(Offset position) {
+    if (!_acceptsBoardInput || _drag != null) return null;
+    final tile = _tileAt(position);
+    final piece = tile == null ? null : board.tiles[tile];
+    return piece?.player == appModel.turn ? piece : null;
+  }
+
+  void startDrag(Offset position) {
+    final piece = _dragCandidateAt(position);
+    if (piece == null) return;
+    _cancelTip();
+    tipMove = null;
+    if (piece != selectedPiece) _selectPiece(piece);
+    if (piece != selectedPiece || validMoves.isEmpty) return;
+    _drag = _PieceDrag(piece, position, _tileCenter(piece.tile) - position);
+  }
+
+  void updateDrag(Offset position) {
+    _drag?.position = position;
+  }
+
+  void endDrag(Offset position) {
+    final drag = _drag;
+    if (drag == null) return;
+    drag.position = position;
+    final target = _dragDestination(drag);
+    if (target == null || !_acceptsBoardInput || selectedPiece != drag.piece) {
+      cancelDrag();
+      return;
+    }
+    _drag = null;
+    _movePiece(target, dropOrigin: _dragSpriteOrigin(drag));
+  }
+
+  void cancelDrag() {
+    final drag = _drag;
+    if (drag == null) return;
+    _drag = null;
+    if (!_reduceMotion) {
+      spriteMap[drag.piece]?.glideFrom(
+        _dragSpriteOrigin(drag),
+        destination: drag.piece.tile,
+        duration: 0.16,
+      );
+    }
+  }
+
+  int? _dragDestination(_PieceDrag drag) {
+    final tile = _tileAt(drag.position);
+    if (tile == null || tile == drag.piece.tile) return null;
+    if (validMoves.contains(tile)) return tile;
+    final kingTile = drag.piece.tile;
+    if (drag.piece.type != ChessPieceType.king ||
+        tileToRow(tile) != tileToRow(kingTile) ||
+        (tileToCol(tile) - tileToCol(kingTile)).abs() != 2) {
+      return null;
+    }
+    // Dragging the king two squares and tapping its rook both castle.
+    final rookTile = tileToRow(tile) * 8 + (tile < kingTile ? 0 : 7);
+    return validMoves.contains(rookTile) ? rookTile : null;
+  }
+
+  Offset _dragSpriteOrigin(_PieceDrag drag) {
+    final center = drag.position + drag.grabOffset;
+    final lift = _reduceMotion ? 0.0 : tileSize * 0.15;
+    return Offset(
+      center.dx.clamp(0.0, width) - tileSize / 2,
+      center.dy.clamp(0.0, width) - tileSize / 2 - lift,
+    );
   }
 
   @override
   void render(Canvas canvas) {
-    canvas.save();
-    if (_shakeTrauma > 0.001) {
-      final shake = _shakeTrauma * _shakeTrauma;
-      final dx = 4.0 * shake * math.sin(_shakeTime * 1.7);
-      final dy = 3.0 * shake * math.sin(_shakeTime * 2.3);
-      canvas.translate(dx, dy);
-    }
     _drawBoard(canvas);
-    if (appModel.showHints) {
+    if (appModel.showHints || _checkmateFinish != null) {
       _drawLatestMove(canvas);
       _drawCheckHint(canvas);
     }
     _drawSelectedPieceHint(canvas);
-    _drawRipples(canvas);
+    _drawDropTarget(canvas);
     _drawTipMove(canvas);
+    _drawCapturedPieces(canvas);
     _drawPieces(canvas);
+    _drawRipples(canvas);
     if (appModel.showHints) {
       _drawMoveHints(canvas);
     }
-    canvas.restore();
+    _drawDraggedPiece(canvas);
   }
 
   @override
   void update(double t) {
     final dt = t.clamp(0.0, 0.05);
-    if (_shakeTrauma > 0) {
-      _shakeTrauma = math.max(0.0, _shakeTrauma - 2.6 * dt);
-      _shakeTime += dt * 42.0;
+    if (_drag != null && !_acceptsBoardInput) cancelDrag();
+    if (selectedPiece != null && _selectionProgress < 1) {
+      _selectionProgress = (_selectionProgress + dt / 0.09).clamp(0.0, 1.0);
     }
     if (_ripples.isNotEmpty) {
       for (final ripple in _ripples) {
-        ripple.progress += dt / (ripple.isImpact ? 0.36 : 0.28);
+        ripple.progress += dt / (ripple.emphasized ? 0.29 : 0.19);
       }
       _ripples.removeWhere((ripple) => ripple.progress >= 1.0);
     }
-    for (var piece in board.player1Pieces + board.player2Pieces) {
-      spriteMap[piece]?.update(dt, tileSize, appModel, piece);
+    _updatePieces(dt);
+    _updateArrivals(dt);
+    _updateCheckmateFinish(t);
+  }
+
+  @override
+  void onRemove() {
+    _clearMoveFeedback();
+    _finishCheckmateAfterBuild();
+    _invalidateBoardPicture();
+    super.onRemove();
+  }
+
+  void _updatePieces(double dt, {bool snap = false}) {
+    for (final piece in board.player1Pieces.followedBy(board.player2Pieces)) {
+      spriteMap[piece]?.update(
+        dt,
+        tileSize,
+        appModel,
+        piece,
+        reduceMotion: snap || _reduceMotion,
+      );
     }
+  }
+
+  void _updateArrivals(double dt) {
+    if (_arrivals.isEmpty) return;
+    for (final arrival in _arrivals) {
+      final victim = arrival.capturedPiece;
+      if (victim != null) {
+        final sprite = spriteMap[victim];
+        if (sprite?.isMoving ?? false) {
+          sprite!.update(dt, tileSize, appModel, victim, reduceMotion: false);
+        }
+      }
+      final impactAge = arrival.impactAge;
+      if (impactAge != null) {
+        arrival.impactAge = impactAge + dt;
+      } else if (!(spriteMap[arrival.piece]?.isMoving ?? false) &&
+          !(spriteMap[arrival.castlePartner]?.isMoving ?? false)) {
+        _landMove(arrival);
+        arrival.impactAge = arrival.capturedPiece == null
+            ? _captureFadeDuration
+            : 0;
+      }
+    }
+    _arrivals.removeWhere(
+      (arrival) => (arrival.impactAge ?? 0) >= _captureFadeDuration,
+    );
   }
 
   void _initSpritePositions() {
@@ -189,23 +381,27 @@ class ChessGame extends Game with TapDetector {
       validMoves = movesForPiece(piece, board);
       if (validMoves.isEmpty) {
         selectedPiece = null;
+      } else {
+        _selectionProgress = _reduceMotion ? 1 : 0;
       }
-      update(0);
     }
   }
 
-  void _movePiece(int tile) {
+  void _movePiece(int tile, {Offset? dropOrigin}) {
     if (validMoves.contains(tile)) {
       validMoves = [];
-      final move = Move(selectedPiece!.tile, tile);
+      final piece = selectedPiece!;
+      final move = Move(piece.tile, tile);
       final review = _reviewForMove(move);
       var meta = push(move, board, getMeta: true);
-      appModel.pushMoveReview(review);
-      if (meta.took) {
-        HapticFeedback.heavyImpact();
-      } else {
-        HapticFeedback.mediumImpact();
+      if (dropOrigin != null && !_reduceMotion) {
+        spriteMap[piece]?.glideFrom(
+          dropOrigin,
+          destination: piece.tile,
+          duration: 0.085,
+        );
       }
+      appModel.pushMoveReview(review);
       if (meta.promotion) {
         appModel.requestPromotion();
       }
@@ -240,26 +436,27 @@ class ChessGame extends Game with TapDetector {
     aiOperation = CancelableOperation.fromFuture(
       compute(calculateAIMove, args),
     );
-    aiOperation.value.then((move) {
-      if (!_aiRequestIsCurrent(generation)) return;
-      if (move == null) {
-        appModel.endGame();
-      } else {
-        validMoves = [];
-        final review = _reviewForMove(move);
-        var meta = push(move, board, getMeta: true);
-        appModel.pushMoveReview(review);
-        HapticFeedback.lightImpact();
-        _moveCompletion(meta, changeTurn: !meta.promotion);
-        if (meta.promotion) {
-          promote(move.promotionType);
-        }
-      }
-    }).onError((error, stackTrace) {
-      if (!_aiRequestIsCurrent(generation)) return;
-      debugPrint('AI move calculation failed: $error');
-      appModel.endGame();
-    });
+    aiOperation.value
+        .then((move) {
+          if (!_aiRequestIsCurrent(generation)) return;
+          if (move == null) {
+            appModel.endGame();
+          } else {
+            validMoves = [];
+            final review = _reviewForMove(move);
+            var meta = push(move, board, getMeta: true);
+            appModel.pushMoveReview(review);
+            _moveCompletion(meta, changeTurn: !meta.promotion);
+            if (meta.promotion) {
+              promote(move.promotionType);
+            }
+          }
+        })
+        .onError((error, stackTrace) {
+          if (!_aiRequestIsCurrent(generation)) return;
+          debugPrint('AI move calculation failed: $error');
+          appModel.endGame();
+        });
   }
 
   void cancelAIMove() {
@@ -288,8 +485,12 @@ class ChessGame extends Game with TapDetector {
     appModel.popMoveReview();
     appModel.popMoveMeta();
     if (appModel.moveMetaList.length > 1) {
-      _moveCompletion(appModel.moveMetaList[appModel.moveMetaList.length - 2],
-          clearRedo: false, undoing: true, changeTurn: false);
+      _moveCompletion(
+        appModel.moveMetaList[appModel.moveMetaList.length - 2],
+        clearRedo: false,
+        undoing: true,
+        changeTurn: false,
+      );
     } else {
       _undoOpeningMove();
     }
@@ -297,10 +498,13 @@ class ChessGame extends Game with TapDetector {
   }
 
   void _undoOpeningMove() {
+    _clearMoveFeedback();
+    _revealCheckmate();
+    if (_reduceMotion) _updatePieces(0);
     selectedPiece = null;
     validMoves = [];
     latestMove = null;
-    checkHintTile = null;
+    _updateCheckHint(Player.player1);
     appModel.popMoveMeta();
     appModel.undoEndGame();
   }
@@ -314,25 +518,28 @@ class ChessGame extends Game with TapDetector {
   void redoTwoMoves() {
     var moveStackObject = board.redoStack.removeLast();
     appModel.pushMoveReview(_reviewForMove(moveStackObject.move));
-    _moveCompletion(pushMSO(moveStackObject, board),
-        clearRedo: false, updateMetaList: true);
+    _moveCompletion(
+      pushMSO(moveStackObject, board),
+      clearRedo: false,
+      updateMetaList: true,
+    );
     moveStackObject = board.redoStack.removeLast();
     appModel.pushMoveReview(_reviewForMove(moveStackObject.move));
-    _moveCompletion(pushMSO(moveStackObject, board),
-        clearRedo: false, updateMetaList: true);
+    _moveCompletion(
+      pushMSO(moveStackObject, board),
+      clearRedo: false,
+      updateMetaList: true,
+    );
   }
 
   MoveReviewRecord _reviewForMove(Move move) {
     final movedPiece = board.tiles[move.from];
     final reachesPromotionRank = move.to ~/ 8 == 0 || move.to ~/ 8 == 7;
-    final analyzedMove = movedPiece?.type == ChessPieceType.pawn &&
+    final analyzedMove =
+        movedPiece?.type == ChessPieceType.pawn &&
             reachesPromotionRank &&
             move.promotionType == ChessPieceType.promotion
-        ? Move(
-            move.from,
-            move.to,
-            promotionType: ChessPieceType.queen,
-          )
+        ? Move(move.from, move.to, promotionType: ChessPieceType.queen)
         : move;
     return MoveReviewRecord.analyze(
       board: board,
@@ -378,45 +585,49 @@ class ChessGame extends Game with TapDetector {
     }
     validMoves = [];
     tipMove = null;
-    latestMove = meta.move;
-    checkHintTile = null;
-    var oppositeTurn = oppositePlayer(appModel.turn);
-    if (kingInCheck(oppositeTurn, board)) {
-      meta.isCheck = true;
-      var king = kingForPlayer(oppositeTurn, board);
-      if (king != null) {
-        checkHintTile = king.tile;
-      }
+    final entry = board.moveStack.last;
+    latestMove = _displayMove(entry);
+    final nextPlayer = changeTurn
+        ? oppositePlayer(appModel.turn)
+        : appModel.turn;
+    final choosingPromotion =
+        !undoing &&
+        meta.promotion &&
+        meta.promotionType == ChessPieceType.promotion;
+    if (choosingPromotion) {
+      checkHintTile = null;
+    } else {
+      _updateCheckHint(nextPlayer);
     }
-    if (hasNoLegalMoves(oppositeTurn, board)) {
-      if (!meta.isCheck) {
-        appModel.stalemate = true;
-        meta.isStalemate = true;
+    if (undoing) {
+      _revealCheckmate();
+    } else if (!choosingPromotion) {
+      final inCheck = checkHintTile != null;
+      final noLegalMoves = hasNoLegalMoves(nextPlayer, board);
+      meta
+        ..isCheck = inCheck && !noLegalMoves
+        ..isCheckmate = noLegalMoves
+        ..isStalemate = noLegalMoves && !inCheck;
+      if (noLegalMoves) {
+        appModel.stalemate = meta.isStalemate;
+        if (inCheck && !_reduceMotion) {
+          _checkmateFinish = _CheckmateFinish(
+            entry.movedPiece,
+            entry.castled ? entry.takenPiece : null,
+          );
+          _checkmateRevealPending.value = true;
+        }
+        appModel.endGame(playHaptic: _checkmateFinish == null);
       }
-      meta.isCheck = false;
-      meta.isCheckmate = true;
-      appModel.endGame();
     }
 
-    // Proportional game-feel juice on live moves.
-    if (!undoing) {
-      if (meta.isCheckmate) {
-        _addTrauma(0.65);
-        _spawnRipple(meta.move.to, AppColors.accentBright, isImpact: true);
-        if (checkHintTile != null) {
-          _spawnRipple(checkHintTile!, AppColors.error, isImpact: true);
-        }
-      } else if (meta.isCheck) {
-        _addTrauma(0.42);
-        if (checkHintTile != null) {
-          _spawnRipple(checkHintTile!, AppColors.error, isImpact: true);
-        }
-      } else if (meta.took) {
-        _addTrauma(0.28);
-        _spawnRipple(meta.move.to, AppColors.accentBright, isImpact: true);
-      } else {
-        _spawnRipple(meta.move.to, AppColors.accent);
-      }
+    if (_reduceMotion) _updatePieces(0);
+    if (undoing || !clearRedo) {
+      _clearMoveFeedback();
+    } else if (updateMetaList) {
+      _queueArrival(entry, meta);
+    } else {
+      _finishPromotion(entry, meta);
     }
 
     if (undoing) {
@@ -435,22 +646,148 @@ class ChessGame extends Game with TapDetector {
     unawaited(appModel.saveInProgressGame());
   }
 
-  int _vector2ToTile(Vector2 vector2) {
+  void _updateCheckHint(Player player) {
+    checkHintTile = kingInCheck(player, board)
+        ? kingForPlayer(player, board)?.tile
+        : null;
+  }
+
+  void _updateCheckmateFinish(double dt) {
+    final finish = _checkmateFinish;
+    if (finish == null ||
+        appModel.isGamePaused ||
+        !identical(appModel.game, this)) {
+      return;
+    }
+    final remaining = finish.holdSeconds;
+    if (remaining == null) {
+      if ((spriteMap[finish.piece]?.isMoving ?? false) ||
+          (spriteMap[finish.castlePartner]?.isMoving ?? false)) {
+        return;
+      }
+      finish.holdSeconds = _checkmateHoldSeconds;
+      HapticFeedback.heavyImpact();
+    } else if (remaining <= dt) {
+      _revealCheckmate();
+    } else {
+      finish.holdSeconds = remaining - dt;
+    }
+  }
+
+  void _finishCheckmateAfterBuild() {
+    final finish = _checkmateFinish;
+    if (finish == null) return;
+    // Motion preferences can be applied while ChessBoardWidget is building.
+    scheduleMicrotask(() {
+      if (identical(finish, _checkmateFinish)) _revealCheckmate();
+    });
+  }
+
+  void _revealCheckmate() {
+    _checkmateFinish = null;
+    _checkmateRevealPending.value = false;
+  }
+
+  Move _displayMove(MoveStackObject entry) =>
+      entry.castled ? Move(entry.move.from, entry.movedPiece.tile) : entry.move;
+
+  void _queueArrival(MoveStackObject entry, MoveMeta meta) {
+    final capturedPiece = entry.castled
+        ? null
+        : entry.enPassant
+        ? entry.enPassantPiece
+        : entry.takenPiece;
+    final arrival = _MoveArrival(
+      piece: entry.movedPiece,
+      castlePartner: entry.castled ? entry.takenPiece : null,
+      capturedPiece: capturedPiece,
+      checkedKingTile: checkHintTile,
+      endsGame: meta.isCheckmate,
+    );
+    if (_reduceMotion) {
+      _landMove(arrival);
+      return;
+    }
+    // A new move can redirect a sprite or capture it while it is still gliding.
+    _arrivals.removeWhere(
+      (pending) =>
+          pending.piece == arrival.piece ||
+          pending.piece == arrival.castlePartner ||
+          pending.piece == capturedPiece ||
+          pending.castlePartner == arrival.piece ||
+          (capturedPiece != null && pending.castlePartner == capturedPiece),
+    );
+    _arrivals.add(arrival);
+  }
+
+  void _finishPromotion(MoveStackObject entry, MoveMeta meta) {
+    for (final arrival in _arrivals) {
+      if (arrival.piece == entry.movedPiece && arrival.impactAge == null) {
+        arrival
+          ..promoted = true
+          ..endsGame = meta.isCheckmate
+          ..checkedKingTile = checkHintTile;
+        return;
+      }
+    }
+    if (_reduceMotion) return;
+    spriteMap[entry.movedPiece]?.emphasizeLanding();
+    _spawnRipple(
+      entry.movedPiece.tile,
+      AppColors.accentBright,
+      emphasized: true,
+    );
+    _pulseCheckedKing(checkHintTile);
+  }
+
+  void _landMove(_MoveArrival arrival) {
+    final capture = arrival.capturedPiece != null;
+    final emphasized = capture || arrival.promoted || arrival.endsGame;
+    if (!_reduceMotion) {
+      if (emphasized) spriteMap[arrival.piece]?.emphasizeLanding();
+      _spawnRipple(
+        arrival.piece.tile,
+        emphasized ? AppColors.accentBright : appModel.theme.moveHint,
+        emphasized: emphasized,
+      );
+      if (arrival.checkedKingTile == checkHintTile) {
+        _pulseCheckedKing(checkHintTile);
+      }
+    }
+    if (appModel.isGamePaused || !identical(appModel.game, this)) return;
+    appModel.playUiSound(capture ? UiSound.pieceCapture : UiSound.pieceMove);
+    // Match completion already has its own tactile cue.
+    if (arrival.endsGame) return;
+    if (capture) {
+      HapticFeedback.heavyImpact();
+    } else {
+      HapticFeedback.lightImpact();
+    }
+  }
+
+  void _pulseCheckedKing(int? tile) {
+    if (tile != null) {
+      _spawnRipple(tile, appModel.theme.checkHint, emphasized: true);
+    }
+  }
+
+  int? _tileAt(Offset position) {
+    if (!(Offset.zero & Size.square(width)).contains(position)) return null;
+    final row = (position.dy / tileSize).floor();
+    final col = (position.dx / tileSize).floor();
     if (appModel.flip &&
         appModel.playingWithAI &&
         appModel.playerSide == Player.player2) {
-      return (7 - (vector2.y / tileSize).floor()) * 8 +
-          (7 - (vector2.x / tileSize).floor());
-    } else {
-      return (vector2.y / tileSize).floor() * 8 +
-          (vector2.x / tileSize).floor();
+      return (7 - row) * 8 + (7 - col);
     }
+    return row * 8 + col;
   }
 
   Future<void> showTip() async {
     if (appModel.gameOver ||
         appModel.isGamePaused ||
         appModel.isAIsTurn ||
+        _drag != null ||
         appModel.tipInProgress) {
       return;
     }
@@ -492,6 +829,7 @@ class ChessGame extends Game with TapDetector {
     final theme = appModel.theme;
     if (_loadedTextureTheme == theme.name) return;
     _loadedTextureTheme = theme.name;
+    _invalidateBoardPicture();
     _lightTileImage = null;
     _darkTileImage = null;
     final lightPath = theme.lightTileTexture;
@@ -506,20 +844,34 @@ class ChessGame extends Game with TapDetector {
     }
     if (_lightTileImage == null || _darkTileImage == null) {
       final expectedTheme = theme.name;
-      Future.wait([
-        Flame.images.load(lightPath),
-        Flame.images.load(darkPath),
-      ]).then((images) {
-        if (_loadedTextureTheme == expectedTheme) {
-          _lightTileImage = images[0];
-          _darkTileImage = images[1];
-        }
-      }).catchError((Object _) {});
+      Future.wait([Flame.images.load(lightPath), Flame.images.load(darkPath)])
+          .then((images) {
+            if (_loadedTextureTheme == expectedTheme) {
+              _lightTileImage = images[0];
+              _darkTileImage = images[1];
+              _invalidateBoardPicture();
+            }
+          })
+          .catchError((Object _) {});
     }
   }
 
   void _drawBoard(Canvas canvas) {
     _syncBoardTextures();
+    if (_boardPicture == null) {
+      final recorder = ui.PictureRecorder();
+      _paintBoard(Canvas(recorder));
+      _boardPicture = recorder.endRecording();
+    }
+    canvas.drawPicture(_boardPicture!);
+  }
+
+  void _invalidateBoardPicture() {
+    _boardPicture?.dispose();
+    _boardPicture = null;
+  }
+
+  void _paintBoard(Canvas canvas) {
     final hasTextures = _lightTileImage != null && _darkTileImage != null;
     final imagePaint = Paint()..filterQuality = FilterQuality.medium;
     final bevelHighlight = Paint()
@@ -530,6 +882,8 @@ class ChessGame extends Game with TapDetector {
       ..color = const Color(0x28000000)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.8;
+    final lightPaint = Paint()..color = appModel.theme.lightTile;
+    final darkPaint = Paint()..color = appModel.theme.darkTile;
 
     for (int tileNo = 0; tileNo < 64; tileNo++) {
       final col = tileNo % 8;
@@ -565,11 +919,7 @@ class ChessGame extends Game with TapDetector {
         canvas.drawLine(dst.bottomLeft, dst.bottomRight, bevelShadow);
         canvas.drawLine(dst.topRight, dst.bottomRight, bevelShadow);
       } else {
-        canvas.drawRect(
-          dst,
-          Paint()
-            ..color = isLight ? appModel.theme.lightTile : appModel.theme.darkTile,
-        );
+        canvas.drawRect(dst, isLight ? lightPaint : darkPaint);
       }
     }
 
@@ -579,83 +929,165 @@ class ChessGame extends Game with TapDetector {
       final sheen = const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [
-          Color(0x16FFFFFF),
-          Color(0x00FFFFFF),
-          Color(0x18000000),
-        ],
+        colors: [Color(0x16FFFFFF), Color(0x00FFFFFF), Color(0x18000000)],
         stops: [0.0, 0.45, 1.0],
       );
-      canvas.drawRect(fullBoard, Paint()..shader = sheen.createShader(fullBoard));
+      canvas.drawRect(
+        fullBoard,
+        Paint()..shader = sheen.createShader(fullBoard),
+      );
+    }
+  }
+
+  void _drawCapturedPieces(Canvas canvas) {
+    for (final arrival in _arrivals) {
+      final victim = arrival.capturedPiece;
+      if (victim == null) continue;
+      final pose = spriteMap[victim];
+      final sprite = pose?.sprite;
+      if (pose == null || sprite == null) continue;
+      final progress = (arrival.impactAge ?? 0) / _captureFadeDuration;
+      final remaining = 1 - progress;
+      final eased = 1 - remaining * remaining;
+      final size = (tileSize - 4) * (1 - 0.28 * eased);
+      final center = Offset(
+        pose.spriteX + tileSize / 2,
+        pose.spriteY +
+            tileSize / 2 +
+            tileSize * (0.13 * eased - 0.075 * pose.lift),
+      );
+      sprite.renderRect(
+        canvas,
+        Rect.fromCenter(center: center, width: size, height: size),
+        overridePaint: Paint()
+          ..color = Color.fromRGBO(255, 255, 255, remaining),
+      );
     }
   }
 
   void _drawPieces(Canvas canvas) {
-    final allPieces = board.player1Pieces + board.player2Pieces;
-    // Draw moving/selected pieces last so they glide cleanly over stationary pieces.
-    final stationary = <ChessPiece>[];
-    final elevated = <ChessPiece>[];
-    for (final piece in allPieces) {
-      final sprite = spriteMap[piece];
-      if (piece == selectedPiece || (sprite?.isMoving ?? false)) {
-        elevated.add(piece);
-      } else {
-        stationary.add(piece);
+    final pieces = board.player1Pieces.followedBy(board.player2Pieces);
+    // Draw lifted pieces over the resting pieces without sorting each frame.
+    for (final elevated in const [false, true]) {
+      for (final piece in pieces) {
+        if (piece == _drag?.piece) continue;
+        final pieceSprite = spriteMap[piece];
+        final loadedSprite = pieceSprite?.sprite;
+        if (pieceSprite == null || loadedSprite == null) continue;
+
+        final isSelected = piece == selectedPiece && !_reduceMotion;
+        if ((pieceSprite.isElevated || isSelected) != elevated) continue;
+        final selection = isSelected ? _selectionEase : 0.0;
+        final lift = pieceSprite.lift;
+        final settle = pieceSprite.settle;
+        final baseSize = tileSize - 4;
+        final size = baseSize * (1 + 0.07 * lift + 0.06 * selection);
+        final center = Offset(
+          pieceSprite.spriteX + tileSize / 2,
+          pieceSprite.spriteY + tileSize / 2,
+        );
+        final drawHeight = size * (1 - settle);
+        // Keep the base near the square as the piece compresses on contact.
+        final drawCenter = center.translate(
+          0,
+          tileSize * (-0.075 * lift - 0.045 * selection) +
+              (size - drawHeight) / 3,
+        );
+
+        canvas.drawOval(
+          Rect.fromCenter(
+            center: center.translate(0, tileSize * 0.36),
+            width: tileSize * (0.54 + 0.06 * selection),
+            height: tileSize * 0.22,
+          ),
+          elevated ? _elevatedShadow : _restingShadow,
+        );
+        loadedSprite.renderRect(
+          canvas,
+          Rect.fromCenter(
+            center: drawCenter,
+            width: size * (1 + 0.65 * settle),
+            height: drawHeight,
+          ),
+        );
       }
-    }
-    for (final piece in [...stationary, ...elevated]) {
-      final pieceSprite = spriteMap[piece];
-      final loadedSprite = pieceSprite?.sprite;
-      if (pieceSprite == null || loadedSprite == null) continue;
-
-      final isSelected = piece == selectedPiece;
-      final baseSize = tileSize - 4;
-      final scale = pieceSprite.renderScale * (isSelected ? 1.07 : 1.0);
-      final drawSize = baseSize * scale;
-      final lift = pieceSprite.liftOffset + (isSelected ? -2.5 : 0.0);
-      final centerX = pieceSprite.spriteX + tileSize / 2;
-      final centerY = pieceSprite.spriteY + tileSize / 2;
-
-      // Grounding ellipse shadow gives pieces tactile weight on the board.
-      final shadowAlpha = (pieceSprite.isMoving || isSelected) ? 0.28 : 0.2;
-      final shadowRadiusX = tileSize * (isSelected ? 0.30 : 0.27);
-      final shadowRadiusY = tileSize * 0.11;
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset(centerX, pieceSprite.spriteY + tileSize * 0.86),
-          width: shadowRadiusX * 2,
-          height: shadowRadiusY * 2,
-        ),
-        Paint()
-          ..color = Color.fromRGBO(0, 0, 0, shadowAlpha)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
-      );
-
-      loadedSprite.render(
-        canvas,
-        size: Vector2(drawSize, drawSize),
-        position: Vector2(
-          centerX - drawSize / 2,
-          centerY - drawSize / 2 + lift,
-        ),
-      );
     }
   }
 
+  void _drawDropTarget(Canvas canvas) {
+    final drag = _drag;
+    if (drag == null) return;
+    final tile = _tileAt(drag.position);
+    if (tile == null || tile == drag.piece.tile) return;
+    final legal = _dragDestination(drag) != null;
+    final color = legal ? AppColors.accentBright : AppColors.error;
+    final rect = Rect.fromCenter(
+      center: _tileCenter(tile),
+      width: tileSize,
+      height: tileSize,
+    );
+    canvas.drawRect(rect, Paint()..color = color.withValues(alpha: 0.22));
+    canvas.drawRect(
+      rect.deflate(1.5),
+      Paint()
+        ..color = color.withValues(alpha: 0.9)
+        ..strokeWidth = 2.5
+        ..style = PaintingStyle.stroke,
+    );
+  }
+
+  void _drawDraggedPiece(Canvas canvas) {
+    final drag = _drag;
+    if (drag == null) return;
+    final sprite = spriteMap[drag.piece]?.sprite;
+    if (sprite == null) return;
+    final origin = _dragSpriteOrigin(drag);
+    final center = origin.translate(tileSize / 2, tileSize / 2);
+    final size = (tileSize - 4) * (_reduceMotion ? 1 : 1.1);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: center.translate(0, tileSize * 0.49),
+        width: tileSize * 0.62,
+        height: tileSize * 0.22,
+      ),
+      _elevatedShadow,
+    );
+    sprite.renderRect(
+      canvas,
+      Rect.fromCenter(center: center, width: size, height: size),
+    );
+  }
+
+  double get _selectionEase {
+    final remaining = 1 - _selectionProgress;
+    return 1 - remaining * remaining;
+  }
+
+  Offset _tileCenter(int tile) {
+    return Offset(
+      getXFromTile(tile, tileSize, appModel) + tileSize / 2,
+      getYFromTile(tile, tileSize, appModel) + tileSize / 2,
+    );
+  }
+
   void _drawMoveHints(Canvas canvas) {
+    final selection = selectedPiece;
+    if (selection == null) return;
+    final reveal = 0.86 + 0.14 * _selectionEase;
     for (var tile in validMoves) {
-      final cx = getXFromTile(tile, tileSize, appModel) + (tileSize / 2);
-      final cy = getYFromTile(tile, tileSize, appModel) + (tileSize / 2);
+      final center = _tileCenter(tile);
       final targetPiece = board.tiles[tile];
-      final isCapture = targetPiece != null &&
-          selectedPiece != null &&
-          targetPiece.player != selectedPiece!.player;
+      // A legal diagonal pawn move to an empty square is en passant.
+      final isCapture = targetPiece != null
+          ? targetPiece.player != selection.player
+          : selection.type == ChessPieceType.pawn &&
+                tileToCol(tile) != tileToCol(selection.tile);
 
       if (isCapture) {
         // Classic hollow target ring around capturable enemy piece.
         canvas.drawCircle(
-          Offset(cx, cy),
-          tileSize * 0.42,
+          center,
+          tileSize * 0.42 * reveal,
           Paint()
             ..color = appModel.theme.moveHint.withValues(alpha: 0.82)
             ..style = PaintingStyle.stroke
@@ -664,13 +1096,13 @@ class ChessGame extends Game with TapDetector {
       } else {
         // Subtle halo + refined dot for empty legal destinations.
         canvas.drawCircle(
-          Offset(cx, cy),
-          tileSize * 0.165,
+          center,
+          tileSize * 0.165 * reveal,
           Paint()..color = const Color(0x33000000),
         );
         canvas.drawCircle(
-          Offset(cx, cy),
-          tileSize * 0.145,
+          center,
+          tileSize * 0.145 * reveal,
           Paint()..color = appModel.theme.moveHint.withValues(alpha: 0.88),
         );
       }
@@ -679,19 +1111,22 @@ class ChessGame extends Game with TapDetector {
 
   void _drawRipples(Canvas canvas) {
     for (final ripple in _ripples) {
-      final eased = 1.0 - math.pow(1.0 - ripple.progress, 2).toDouble();
-      final alpha = (1.0 - ripple.progress).clamp(0.0, 1.0);
-      final cx = getXFromTile(ripple.tile, tileSize, appModel) + tileSize / 2;
-      final cy = getYFromTile(ripple.tile, tileSize, appModel) + tileSize / 2;
+      final remaining = 1.0 - ripple.progress;
+      final eased = 1.0 - remaining * remaining;
       final radius =
-          tileSize * (ripple.isImpact ? (0.24 + 0.42 * eased) : (0.18 + 0.30 * eased));
+          tileSize * (0.36 + (ripple.emphasized ? 0.22 : 0.11) * eased);
       canvas.drawCircle(
-        Offset(cx, cy),
+        _tileCenter(ripple.tile),
         radius,
         Paint()
-          ..color = ripple.color.withValues(alpha: alpha * (ripple.isImpact ? 0.72 : 0.45))
+          ..color = ripple.color.withValues(
+            alpha: remaining * (ripple.emphasized ? 0.75 : 0.42),
+          )
           ..style = PaintingStyle.stroke
-          ..strokeWidth = (ripple.isImpact ? 3.5 : 2.2) * (1.0 - 0.5 * eased),
+          ..strokeWidth =
+              tileSize *
+              (ripple.emphasized ? 0.061 : 0.042) *
+              (1 - 0.55 * eased),
       );
     }
   }
@@ -712,7 +1147,9 @@ class ChessGame extends Game with TapDetector {
     );
     // Directional suggestion line from origin to destination.
     final angle = math.atan2(
-        toCenter.dy - fromCenter.dy, toCenter.dx - fromCenter.dx);
+      toCenter.dy - fromCenter.dy,
+      toCenter.dx - fromCenter.dx,
+    );
     final shorten = tileSize * 0.28;
     final lineEnd = Offset(
       toCenter.dx - math.cos(angle) * shorten,
@@ -738,7 +1175,8 @@ class ChessGame extends Game with TapDetector {
 
   void _drawLatestMove(Canvas canvas) {
     if (latestMove == null) return;
-    final paint = Paint()..color = appModel.theme.latestMove.withValues(alpha: 0.55);
+    final paint = Paint()
+      ..color = appModel.theme.latestMove.withValues(alpha: 0.55);
     canvas.drawRect(
       Rect.fromLTWH(
         getXFromTile(latestMove!.from, tileSize, appModel),
@@ -772,10 +1210,7 @@ class ChessGame extends Game with TapDetector {
       ],
       stops: const [0.0, 0.6, 1.0],
     );
-    canvas.drawRect(
-      rect,
-      Paint()..shader = gradient.createShader(rect),
-    );
+    canvas.drawRect(rect, Paint()..shader = gradient.createShader(rect));
   }
 
   void _drawSelectedPieceHint(Canvas canvas) {

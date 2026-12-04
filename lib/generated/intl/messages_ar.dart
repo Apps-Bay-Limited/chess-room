@@ -96,6 +96,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Best_Move": MessageLookupByLibrary.simpleMessage("أفضل نقلة"),
     "Biggest_Mistake": MessageLookupByLibrary.simpleMessage("أكبر خطأ"),
     "Black": MessageLookupByLibrary.simpleMessage("الأسود"),
+    "Black_In_Check": MessageLookupByLibrary.simpleMessage("الأسود في كش"),
     "Black_Wins": MessageLookupByLibrary.simpleMessage("فاز الأسود!"),
     "Blacks_Turn": MessageLookupByLibrary.simpleMessage("دور الأسود"),
     "Blunder": MessageLookupByLibrary.simpleMessage("خطأ فادح"),
@@ -573,6 +574,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "We_Play_Piano": MessageLookupByLibrary.simpleMessage("نعزف البيانو"),
     "White": MessageLookupByLibrary.simpleMessage("الأبيض"),
+    "White_In_Check": MessageLookupByLibrary.simpleMessage("الأبيض في كش"),
     "White_Wins": MessageLookupByLibrary.simpleMessage("فاز الأبيض!"),
     "Whites_Turn": MessageLookupByLibrary.simpleMessage("دور الأبيض"),
     "World_Weather_Live": MessageLookupByLibrary.simpleMessage(

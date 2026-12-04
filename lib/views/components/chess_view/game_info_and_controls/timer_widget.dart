@@ -1,4 +1,3 @@
-import 'dart:ui' show FontFeature;
 import 'package:chess_room/util/app_design.dart';
 import 'package:flutter/cupertino.dart';
 
@@ -21,15 +20,14 @@ class TimerWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final isLowTime =
-        isActive && timeLeft.inSeconds > 0 && timeLeft.inSeconds <= 30;
+    final isLowTime = isActive && timeLeft <= const Duration(seconds: 30);
     final activeBorderColor = isLowTime ? AppColors.error : AppColors.accent;
     final formattedTime = _durationToString(timeLeft);
 
     return Expanded(
       child: Semantics(
         label: [
-          if (label != null) label!,
+          ?label,
           if (isActive && activeLabel != null) activeLabel!,
           formattedTime,
         ].join(', '),
@@ -68,16 +66,27 @@ class TimerWidget extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: color,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: AppColors.textSecondary,
-                          width: 0.7,
-                        ),
+                    SizedBox.square(
+                      dimension: 12,
+                      child: Center(
+                        child: isLowTime
+                            ? const Icon(
+                                CupertinoIcons.hourglass,
+                                size: 12,
+                                color: AppColors.error,
+                              )
+                            : Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: color,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: AppColors.textSecondary,
+                                    width: 0.7,
+                                  ),
+                                ),
+                              ),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.xs),
@@ -125,14 +134,19 @@ class TimerWidget extends StatelessWidget {
   }
 
   String _durationToString(Duration duration) {
-    final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
-    if (duration.inHours > 0) {
-      final minutes = duration.inMinutes
-          .remainder(60)
-          .toString()
-          .padLeft(2, '0');
-      return '${duration.inHours}:$minutes:$seconds';
+    // Keep one second on the clock until the final fraction has elapsed.
+    final totalSeconds =
+        duration.inSeconds +
+        (duration.inMicroseconds.remainder(Duration.microsecondsPerSecond) > 0
+            ? 1
+            : 0);
+    final seconds = totalSeconds.remainder(60).toString().padLeft(2, '0');
+    final minutes = totalSeconds ~/ 60;
+    final hours = minutes ~/ 60;
+    if (hours > 0) {
+      final minutePart = minutes.remainder(60).toString().padLeft(2, '0');
+      return '$hours:$minutePart:$seconds';
     }
-    return '${duration.inMinutes}:$seconds';
+    return '$minutes:$seconds';
   }
 }

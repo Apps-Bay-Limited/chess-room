@@ -38,6 +38,8 @@
   "You_Win" : "Has ganado",
   "Whites_Turn" : "Turno de las blancas",
   "Blacks_Turn" : "Turno de las negras",
+  "White_In_Check" : "Las blancas están en jaque",
+  "Black_In_Check" : "Las negras están en jaque",
   "Stalemate" : "Ahogado",
   "White_Wins" : "¡Ganan las blancas!",
   "Black_Wins" : "¡Ganan las negras!",

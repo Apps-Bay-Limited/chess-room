@@ -38,6 +38,8 @@
   "You_Win" : "Vous avez gagné",
   "Whites_Turn" : "Au tour des Blancs",
   "Blacks_Turn" : "Au tour des Noirs",
+  "White_In_Check" : "Les Blancs sont en échec",
+  "Black_In_Check" : "Les Noirs sont en échec",
   "Stalemate" : "Pat",
   "White_Wins" : "Les Blancs gagnent !",
   "Black_Wins" : "Les Noirs gagnent !",

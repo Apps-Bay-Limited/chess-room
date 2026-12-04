@@ -52,8 +52,14 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) {
       appModel.resumeGameSession();
     } else {
+      _routeGame?.finishAnimations();
       unawaited(appModel.pauseGame());
     }
+  }
+
+  @override
+  void didChangeAccessibilityFeatures() {
+    if (!_didLeave) setState(() {});
   }
 
   @override
@@ -73,7 +79,7 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<AppModel>(
+    final match = Consumer<AppModel>(
       builder: (context, appModel, child) {
         // Keep the outgoing route bound to its original GameWidget while its
         // pop animation finishes. A new match may already be opening on Home.
@@ -121,6 +127,15 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
         );
       },
     );
+    final media = MediaQuery.of(context);
+    // iOS reports Reduce Motion separately from Android’s animation flag.
+    final reduceMotion = View.of(
+      context,
+    ).platformDispatcher.accessibilityFeatures.reduceMotion;
+    return MediaQuery(
+      data: reduceMotion ? media.copyWith(disableAnimations: true) : media,
+      child: match,
+    );
   }
 
   Widget _buildMatchContent(
@@ -128,8 +143,11 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
     AppModel appModel,
     double availableHeight,
   ) {
-    final strings = S.of(context);
     final timed = appModel.timeLimit != 0;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final checkmateRevealPending =
+        appModel.game?.checkmateRevealPending ??
+        const AlwaysStoppedAnimation(false);
     final coordinateGutter = MediaQuery.textScalerOf(context).scale(24);
     // Keep the board and controls in view together at ordinary heights. The
     // scroll view accommodates compact windows, large text and match results.
@@ -158,48 +176,85 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
               Timers(appModel),
               const SizedBox(height: AppSpacing.xs),
             ],
-            SizedBox(
-              width: double.infinity,
-              child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: AppSpacing.sm,
-                children: [
-                  const GameStatus(),
-                  _BoardCoordinatesButton(
-                    isSelected: _showCoordinates,
-                    onPressed: () {
-                      HapticFeedback.selectionClick();
-                      setState(() => _showCoordinates = !_showCoordinates);
-                    },
+            Row(
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: ValueListenableBuilder<bool>(
+                    valueListenable: checkmateRevealPending,
+                    builder: (context, pending, _) =>
+                        GameStatus(showResult: !pending || reduceMotion),
                   ),
-                ],
-              ),
-            ),
-            ChessBoardWidget(appModel, showCoordinates: _showCoordinates),
-            if (appModel.gameOver) ...[
-              const SizedBox(height: AppSpacing.xl),
-              if (appModel.moveReviewRecords.isNotEmpty) ...[
-                MenuButton(
-                  key: const ValueKey('review-game-button'),
-                  label: strings.Review_Game,
-                  icon: CupertinoIcons.chart_bar_alt_fill,
-                  width: double.infinity,
-                  onTap: () => unawaited(
-                    openGameReview(
-                      context,
-                      records: appModel.moveReviewRecords,
-                      pieceTheme: appModel.pieceTheme,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  flex: 2,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: _BoardCoordinatesButton(
+                      isSelected: _showCoordinates,
+                      onPressed: () {
+                        HapticFeedback.selectionClick();
+                        setState(() => _showCoordinates = !_showCoordinates);
+                      },
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
               ],
-              ResultShareSection(appModel: appModel),
-            ],
+            ),
+            ChessBoardWidget(appModel, showCoordinates: _showCoordinates),
+            if (appModel.gameOver)
+              ValueListenableBuilder<bool>(
+                valueListenable: checkmateRevealPending,
+                builder: (context, pending, _) {
+                  if (pending && !reduceMotion) return const SizedBox.shrink();
+                  return _buildMatchResult(context, appModel, reduceMotion);
+                },
+              ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildMatchResult(
+    BuildContext context,
+    AppModel appModel,
+    bool reduceMotion,
+  ) {
+    final result = Column(
+      children: [
+        const SizedBox(height: AppSpacing.xl),
+        if (appModel.moveReviewRecords.isNotEmpty) ...[
+          MenuButton(
+            key: const ValueKey('review-game-button'),
+            label: S.of(context).Review_Game,
+            icon: CupertinoIcons.chart_bar_alt_fill,
+            width: double.infinity,
+            onTap: () => unawaited(
+              openGameReview(
+                context,
+                records: appModel.moveReviewRecords,
+                pieceTheme: appModel.pieceTheme,
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
+        ResultShareSection(appModel: appModel),
+      ],
+    );
+    final isCheckmate =
+        !appModel.stalemate &&
+        appModel.moveMetaList.lastOrNull?.isCheckmate == true;
+    if (reduceMotion || !isCheckmate) return result;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: AppDurations.medium,
+      curve: Curves.easeOutCubic,
+      child: result,
+      builder: (context, opacity, child) =>
+          Opacity(opacity: opacity, child: child),
     );
   }
 
@@ -232,11 +287,7 @@ class _BoardCoordinatesButton extends StatelessWidget {
           key: const ValueKey('board-coordinates-button'),
           padding: EdgeInsets.zero,
           minimumSize: const Size(kMinTouchTarget, kMinTouchTarget),
-          onPressed: withUiSound(
-            context,
-            onPressed,
-            sound: UiSound.selection,
-          ),
+          onPressed: withUiSound(context, onPressed, sound: UiSound.selection),
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: isSelected ? AppColors.accentSoft : AppColors.surface,

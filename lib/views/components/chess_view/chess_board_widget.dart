@@ -1,9 +1,11 @@
+import 'package:chess_room/logic/chess_game.dart';
 import 'package:chess_room/model/app_model.dart';
 import 'package:chess_room/util/app_design.dart';
 import 'package:chess_room/views/components/main_menu_view/game_options/side_picker.dart';
 import 'package:chess_room/views/components/shared/board_coordinates.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/gestures.dart';
 
 class ChessBoardWidget extends StatelessWidget {
   final AppModel appModel;
@@ -17,9 +19,11 @@ class ChessBoardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final game = appModel.game;
+    game?.setReducedMotion(MediaQuery.disableAnimationsOf(context));
     // Flame stores its own logical board size at game creation. Scale the whole
     // GameWidget rather than changing that coordinate space on tablets.
-    final logicalSize = appModel.game?.width ??
+    final logicalSize = game?.width ??
         (MediaQuery.sizeOf(context).width - 44).clamp(240.0, 560.0);
     final isRetro = appModel.theme.name == 'Video Chess';
     final frameInset = isRetro ? 0.0 : 15.0;
@@ -68,11 +72,8 @@ class ChessBoardWidget extends StatelessWidget {
                 child: SizedBox(
                   width: logicalSize,
                   height: logicalSize,
-                  child: appModel.game != null
-                      ? GameWidget(
-                          key: ValueKey(appModel.game),
-                          game: appModel.game!,
-                        )
+                  child: game != null
+                      ? _BoardInput(key: ObjectKey(game), game: game)
                       : const SizedBox(),
                 ),
               ),
@@ -81,5 +82,103 @@ class ChessBoardWidget extends StatelessWidget {
         ),
       );
     });
+  }
+}
+
+class _BoardInput extends StatelessWidget {
+  final ChessGame game;
+
+  const _BoardInput({super.key, required this.game});
+
+  @override
+  Widget build(BuildContext context) {
+    return RawGestureDetector(
+      behavior: HitTestBehavior.opaque,
+      gestures: {
+        TapGestureRecognizer:
+            GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
+              TapGestureRecognizer.new,
+              (recognizer) {
+                recognizer.onTapUp = (event) =>
+                    game.tapSquareAt(event.localPosition);
+              },
+            ),
+        _BoardDragRecognizer:
+            GestureRecognizerFactoryWithHandlers<_BoardDragRecognizer>(
+              _BoardDragRecognizer.new,
+              (recognizer) {
+                recognizer.canStart = game.canStartDrag;
+                recognizer.onStart = (event) =>
+                    game.startDrag(event.localPosition);
+                recognizer.onUpdate = (event) =>
+                    game.updateDrag(event.localPosition);
+                recognizer.onCancel = game.cancelDrag;
+                recognizer.onEnd = (_) {
+                  final position = recognizer.releasePosition;
+                  if (position == null) {
+                    game.cancelDrag();
+                  } else {
+                    game.endDrag(position);
+                  }
+                };
+              },
+            ),
+      },
+      child: GameWidget(key: ValueKey(game), game: game),
+    );
+  }
+}
+
+class _BoardDragRecognizer extends PanGestureRecognizer {
+  late bool Function(Offset) canStart;
+  Offset? releasePosition;
+  int? _pointer;
+
+  _BoardDragRecognizer() {
+    dragStartBehavior = DragStartBehavior.down;
+    onlyAcceptDragOnThreshold = true;
+  }
+
+  @override
+  bool isPointerAllowed(PointerEvent event) =>
+      _pointer == null &&
+      super.isPointerAllowed(event) &&
+      canStart(event.localPosition);
+
+  @override
+  void handleNonAllowedPointer(PointerDownEvent event) {
+    // A second touch should not reject the existing drag's arena entry.
+  }
+
+  @override
+  bool isPointerPanZoomAllowed(PointerPanZoomStartEvent event) => false;
+
+  @override
+  void addAllowedPointer(PointerDownEvent event) {
+    _pointer = event.pointer;
+    super.addAllowedPointer(event);
+  }
+
+  @override
+  bool hasSufficientGlobalDistanceToAccept(
+    PointerDeviceKind kind,
+    double? deviceTouchSlop,
+  ) {
+    // Use the scroll view's threshold so vertical piece drags can win too.
+    return globalDistanceMoved.abs() > computeHitSlop(kind, gestureSettings);
+  }
+
+  @override
+  void handleEvent(PointerEvent event) {
+    // PanGestureRecognizer can report onEnd for a cancelled pointer.
+    if (event is PointerUpEvent) releasePosition = event.localPosition;
+    super.handleEvent(event);
+  }
+
+  @override
+  void didStopTrackingLastPointer(int pointer) {
+    super.didStopTrackingLastPointer(pointer);
+    _pointer = null;
+    releasePosition = null;
   }
 }

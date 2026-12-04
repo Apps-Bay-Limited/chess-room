@@ -387,6 +387,7 @@ void _checkEnPassant(ChessBoard board, MoveStackObject mso, MoveMeta meta) {
     _removePiece(takenPiece, board);
     _setTile(takenPiece.tile, null, board);
     mso.enPassant = true;
+    meta.took = true;
   }
 }
 

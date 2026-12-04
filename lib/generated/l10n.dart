@@ -330,6 +330,26 @@ class S {
     );
   }
 
+  /// `White is in check`
+  String get White_In_Check {
+    return Intl.message(
+      'White is in check',
+      name: 'White_In_Check',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Black is in check`
+  String get Black_In_Check {
+    return Intl.message(
+      'Black is in check',
+      name: 'Black_In_Check',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Stalemate`
   String get Stalemate {
     return Intl.message('Stalemate', name: 'Stalemate', desc: '', args: []);

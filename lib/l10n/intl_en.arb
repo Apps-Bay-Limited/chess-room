@@ -38,6 +38,8 @@
   "You_Win" : "You Win",
   "Whites_Turn" : "White's turn",
   "Blacks_Turn" : "Black's turn",
+  "White_In_Check" : "White is in check",
+  "Black_In_Check" : "Black is in check",
   "Stalemate" : "Stalemate",
   "White_Wins" : "White wins!",
   "Black_Wins" : "Black wins!",
