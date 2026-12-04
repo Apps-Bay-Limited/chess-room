@@ -112,6 +112,73 @@ void main() {
         isTrue);
   });
 
+  testWidgets('low-time vibration is opt-in and saved independently of sound',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({'soundEnabled': false});
+    final model = AppModel();
+    addTearDown(model.dispose);
+    await model.initialization;
+    await model.purchaseInitialization;
+    await tester.pumpWidget(_app(
+      ListenableBuilder(
+        listenable: model,
+        builder: (context, _) => Toggles(model),
+      ),
+      locale: const Locale('ar'),
+      textScale: 2,
+    ));
+    await tester.pumpAndSettle();
+
+    final row = find.byKey(const ValueKey('settings-low-time-haptics-toggle'));
+    final vibrationSwitch =
+        find.descendant(of: row, matching: find.byType(CupertinoSwitch));
+    expect(find.text('اهتزاز عند قرب نفاد الوقت'), findsOneWidget);
+    expect(tester.widget<CupertinoSwitch>(vibrationSwitch).value, isFalse);
+    await tester.ensureVisible(vibrationSwitch);
+    await tester.tap(vibrationSwitch);
+    await tester.pumpAndSettle();
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('lowTimeHaptics'), isTrue);
+    expect(prefs.getBool('soundEnabled'), isFalse);
+    final restored = AppModel();
+    addTearDown(restored.dispose);
+    await restored.initialization;
+    expect(restored.lowTimeHaptics, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('high-contrast board cues are opt-in and saved',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({'showHints': false});
+    final model = AppModel();
+    addTearDown(model.dispose);
+    await model.initialization;
+    await model.purchaseInitialization;
+    await tester.pumpWidget(_app(ListenableBuilder(
+      listenable: model,
+      builder: (context, _) => Toggles(model),
+    )));
+    await tester.pumpAndSettle();
+
+    final row = find.byKey(
+      const ValueKey('settings-high-contrast-board-cues-toggle'),
+    );
+    final toggle =
+        find.descendant(of: row, matching: find.byType(CupertinoSwitch));
+    expect(tester.widget<CupertinoSwitch>(toggle).value, isFalse);
+    await tester.ensureVisible(toggle);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+
+    expect(model.highContrastBoardCues, isTrue);
+    expect(model.showHints, isFalse);
+    final restored = AppModel();
+    addTearDown(restored.dispose);
+    await restored.initialization;
+    expect(restored.highContrastBoardCues, isTrue);
+  });
+
   testWidgets('settings and difficulty adapt to narrow Arabic with large text',
       (tester) async {
     tester.view.physicalSize = const Size(320, 568);

@@ -10,9 +10,8 @@ import 'package:chess_room/model/game_review.dart';
 import 'package:chess_room/views/components/main_menu_view/game_options/side_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Replays from the standard starting position so piece move counts, castling,
-/// en passant and undo information are retained. FEN alone loses that state in
-/// this engine.
+/// Replays from the standard starting position to retain piece move counts and
+/// the undo and redo stacks alongside the current position.
 class InProgressGame {
   final String? sessionId;
   final int playerCount;

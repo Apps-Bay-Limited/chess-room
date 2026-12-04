@@ -190,19 +190,18 @@ List<int> _kingCastleMoves(ChessPiece king, ChessBoard board, bool legal) {
 }
 
 bool _canCastle(ChessPiece king, ChessPiece rook, ChessBoard board, bool legal) {
-  if (rook.moveCount == 0 && king.moveCount == 0) {
-    var offset = king.tile - rook.tile > 0 ? 1 : -1;
-    var tile = rook.tile;
-    while (tile != king.tile) {
-      tile += offset;
-      if ((tile != king.tile && board.tiles[tile] != null) ||
-          (legal && _kingInCheckAtTile(tile, king.player, board))) {
-        return false;
-      }
-    }
-    return true;
+  if (rook.moveCount != 0 || king.moveCount != 0) return false;
+
+  final step = rook.tile < king.tile ? -1 : 1;
+  final transit = king.tile + step;
+  for (var tile = transit; tile != rook.tile; tile += step) {
+    if (board.tiles[tile] != null) return false;
   }
-  return false;
+  if (!legal) return true;
+  // The usual legal-move filter checks the king on its final square. Put the
+  // king on the transit square here so pawn attacks are evaluated correctly.
+  return !kingInCheck(king.player, board) &&
+      !_movePutsKingInCheck(king, transit, board);
 }
 
 List<int> _movesFromDirections(
@@ -239,15 +238,6 @@ bool _movePutsKingInCheck(ChessPiece piece, int move, ChessBoard board) {
   var check = kingInCheck(piece.player, board);
   pop(board);
   return check;
-}
-
-bool _kingInCheckAtTile(int tile, Player player, ChessBoard board) {
-  for (var piece in piecesForPlayer(oppositePlayer(player), board)) {
-    if (movesForPiece(piece, board, legal: false).contains(tile)) {
-      return true;
-    }
-  }
-  return false;
 }
 
 bool kingInCheck(Player player, ChessBoard board) {

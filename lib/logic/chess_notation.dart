@@ -187,7 +187,11 @@ Move _moveFromSan(String rawToken, ChessBoard board, Player player) {
   final candidates = <Move>[];
   for (final move in allMoves(player, board, 1)) {
     final piece = board.tiles[move.from];
-    if (piece?.type != expectedType || move.to != destination) continue;
+    if (piece?.type != expectedType ||
+        move.to != destination ||
+        move.promotionType != promotion) {
+      continue;
+    }
     if (fromFile != null && squareName(move.from)[0] != fromFile) continue;
     if (fromRank != null && squareName(move.from)[1] != fromRank) continue;
     candidates.add(

@@ -13,6 +13,7 @@ import 'package:chess_room/logic/shared_functions.dart';
 import 'package:chess_room/model/app_model.dart';
 import 'package:chess_room/model/game_review.dart';
 import 'package:chess_room/util/app_design.dart';
+import 'package:chess_room/util/board_cues.dart';
 import 'package:chess_room/util/ui_sound_player.dart';
 import 'package:chess_room/views/components/main_menu_view/game_options/side_picker.dart';
 import 'package:flame/flame.dart';
@@ -75,6 +76,7 @@ class _CheckmateFinish {
 class ChessGame extends Game {
   static const _captureFadeDuration = 0.14;
   static const _checkmateHoldSeconds = 0.2;
+  static const _minimumAiReplyTime = Duration(milliseconds: 250);
 
   late double width;
   late double tileSize;
@@ -83,7 +85,7 @@ class ChessGame extends Game {
   ChessBoard board = ChessBoard();
   Map<ChessPiece, ChessPieceSprite> spriteMap = {};
 
-  late CancelableOperation aiOperation;
+  CancelableOperation<Move?>? _aiOperation;
   CancelableOperation<Move?>? tipOperation;
   List<int> validMoves = [];
   ChessPiece? selectedPiece;
@@ -120,16 +122,10 @@ class ChessGame extends Game {
   ui.Image? _darkTileImage;
   ui.Picture? _boardPicture;
 
-  ChessGame(
-    this.appModel,
-    this.context, {
-    ChessBoard? restoredBoard,
-    bool startAI = true,
-  }) {
+  ChessGame(this.appModel, this.context, {ChessBoard? restoredBoard}) {
     if (restoredBoard != null) board = restoredBoard;
     width = (MediaQuery.of(context).size.width - 44).clamp(240.0, 560.0);
     tileSize = width / 8;
-    aiOperation = CancelableOperation.fromValue(null);
     _syncBoardTextures();
     // Undo can restore captured pieces, which also need a sprite after resume.
     final pieces = <ChessPiece>{
@@ -149,7 +145,6 @@ class ChessGame extends Game {
         ? null
         : _displayMove(board.moveStack.last);
     _updateCheckHint(appModel.turn);
-    if (startAI) startAIIfNeeded();
   }
 
   void setReducedMotion(bool value) {
@@ -287,17 +282,28 @@ class ChessGame extends Game {
 
   @override
   void render(Canvas canvas) {
+    final highContrast = appModel.highContrastBoardCues;
     _drawBoard(canvas);
     if (appModel.showHints || _checkmateFinish != null) {
       _drawLatestMove(canvas);
       _drawCheckHint(canvas);
     }
-    _drawSelectedPieceHint(canvas);
+    if (!highContrast) _drawSelectedPieceHint(canvas);
     _drawDropTarget(canvas);
     _drawTipMove(canvas);
     _drawCapturedPieces(canvas);
     _drawPieces(canvas);
     _drawRipples(canvas);
+    if (highContrast) {
+      final selected = selectedPiece;
+      final checked = checkHintTile;
+      if (selected != null) {
+        paintBoardCue(canvas, _cueRect(selected.tile), BoardCue.selected);
+      }
+      if (checked != null) {
+        paintBoardCue(canvas, _cueRect(checked), BoardCue.check);
+      }
+    }
     if (appModel.showHints) {
       _drawMoveHints(canvas);
     }
@@ -390,6 +396,10 @@ class ChessGame extends Game {
   void _movePiece(int tile, {Offset? dropOrigin}) {
     if (validMoves.contains(tile)) {
       validMoves = [];
+      if (!appModel.checkClockBeforeMove(this)) {
+        selectedPiece = null;
+        return;
+      }
       final piece = selectedPiece!;
       final move = Move(piece.tile, tile);
       final review = _reviewForMove(move);
@@ -410,11 +420,13 @@ class ChessGame extends Game {
   }
 
   void startAIIfNeeded() {
-    if (appModel.isAIsTurn &&
+    if (_aiOperation == null &&
+        identical(appModel.game, this) &&
+        appModel.isAIsTurn &&
         !appModel.gameOver &&
         !appModel.isGamePaused &&
         !board.tiles.any((piece) => piece?.type == ChessPieceType.promotion)) {
-      _aiMove();
+      unawaited(_aiMove());
     }
   }
 
@@ -425,43 +437,94 @@ class ChessGame extends Game {
       !appModel.isGamePaused &&
       appModel.isAIsTurn;
 
-  void _aiMove() async {
+  Future<void> _aiMove() async {
     final generation = ++_aiRequestGeneration;
-    await Future<void>.delayed(const Duration(milliseconds: 500));
-    if (!_aiRequestIsCurrent(generation)) return;
-    var args = {};
-    args['aiPlayer'] = appModel.aiTurn;
-    args['aiDifficulty'] = appModel.aiDifficulty;
-    args['board'] = board;
-    aiOperation = CancelableOperation.fromFuture(
-      compute(calculateAIMove, args),
+    final replyBeat = Completer<void>();
+    final timer = Timer(_minimumAiReplyTime, replyBeat.complete);
+    void releaseBeat() {
+      timer.cancel();
+      if (!replyBeat.isCompleted) replyBeat.complete();
+    }
+
+    final operation = CancelableOperation<Move?>.fromFuture(
+      _searchAiMove(generation).then((move) async {
+        await replyBeat.future;
+        return move;
+      }),
+      onCancel: releaseBeat,
     );
-    aiOperation.value
-        .then((move) {
-          if (!_aiRequestIsCurrent(generation)) return;
-          if (move == null) {
-            appModel.endGame();
-          } else {
-            validMoves = [];
-            final review = _reviewForMove(move);
-            var meta = push(move, board, getMeta: true);
-            appModel.pushMoveReview(review);
-            _moveCompletion(meta, changeTurn: !meta.promotion);
-            if (meta.promotion) {
-              promote(move.promotionType);
-            }
-          }
-        })
-        .onError((error, stackTrace) {
-          if (!_aiRequestIsCurrent(generation)) return;
-          debugPrint('AI move calculation failed: $error');
-          appModel.endGame();
-        });
+    _aiOperation = operation;
+    try {
+      final move = await operation.valueOrCancellation();
+      if (!_aiRequestIsCurrent(generation) ||
+          !appModel.checkClockBeforeMove(this)) {
+        return;
+      }
+      if (move == null) {
+        appModel.endGame();
+      } else {
+        validMoves = [];
+        final review = _reviewForMove(move);
+        final meta = push(move, board, getMeta: true);
+        appModel.pushMoveReview(review);
+        _moveCompletion(meta, changeTurn: !meta.promotion);
+        if (meta.promotion) _completePromotion(move.promotionType);
+      }
+    } catch (error) {
+      if (!_aiRequestIsCurrent(generation)) return;
+      debugPrint('AI move calculation failed: $error');
+      appModel.endGame();
+    } finally {
+      releaseBeat();
+      if (identical(_aiOperation, operation)) _aiOperation = null;
+    }
+  }
+
+  Future<Move?> _searchAiMove(int generation) async {
+    if (kIsWeb) {
+      // Web compute runs on the UI isolate. Let the new turn render first.
+      await WidgetsBinding.instance.endOfFrame;
+      if (!_aiRequestIsCurrent(generation)) return null;
+    }
+    return compute(calculateAIMove, {
+      'aiPlayer': appModel.aiTurn,
+      'aiDifficulty': appModel.aiDifficulty,
+      'board': _positionForAi(),
+    });
+  }
+
+  ChessBoard _positionForAi() {
+    // Search makes and unmakes moves. Send only the current position to the
+    // worker and keep the live position separate when web compute runs locally.
+    final copies = <ChessPiece, ChessPiece>{
+      for (final piece in board.player1Pieces.followedBy(board.player2Pieces))
+        piece: ChessPiece(piece.id, piece.type, piece.player, piece.tile)
+          ..moveCount = piece.moveCount,
+    };
+    List<ChessPiece> copyPieces(List<ChessPiece> pieces) => [
+      for (final piece in pieces) copies[piece]!,
+    ];
+
+    return ChessBoard.empty()
+      ..tiles = [for (final piece in board.tiles) copies[piece]]
+      ..player1Pieces = copyPieces(board.player1Pieces)
+      ..player2Pieces = copyPieces(board.player2Pieces)
+      ..player1Rooks = copyPieces(board.player1Rooks)
+      ..player2Rooks = copyPieces(board.player2Rooks)
+      ..player1Queens = copyPieces(board.player1Queens)
+      ..player2Queens = copyPieces(board.player2Queens)
+      ..player1King = copies[board.player1King]
+      ..player2King = copies[board.player2King]
+      ..enPassantPiece = copies[board.enPassantPiece]
+      ..possibleOpenings = List.of(board.possibleOpenings)
+      ..moveCount = board.moveCount;
   }
 
   void cancelAIMove() {
     _aiRequestGeneration++;
-    aiOperation.cancel();
+    final operation = _aiOperation;
+    _aiOperation = null;
+    unawaited(operation?.cancel());
     _cancelTip();
   }
 
@@ -550,6 +613,11 @@ class ChessGame extends Game {
   }
 
   void promote(ChessPieceType type) {
+    if (!appModel.checkClockBeforeMove(this)) return;
+    _completePromotion(type);
+  }
+
+  void _completePromotion(ChessPieceType type) {
     if (appModel.moveReviewRecords.isNotEmpty) {
       final previousReview = appModel.moveReviewRecords.last;
       final position = chessPositionFromFen(previousReview.positionBeforeFen);
@@ -637,7 +705,7 @@ class ChessGame extends Game {
       appModel.pushMoveMeta(meta);
     }
     if (changeTurn) {
-      appModel.changeTurn();
+      appModel.changeTurn(afterTerminalMove: !undoing && meta.isCheckmate);
     }
     selectedPiece = null;
     if (appModel.isAIsTurn && clearRedo && changeTurn) {
@@ -1070,6 +1138,12 @@ class ChessGame extends Game {
     );
   }
 
+  Rect _cueRect(int tile) => Rect.fromCenter(
+    center: _tileCenter(tile),
+    width: tileSize,
+    height: tileSize,
+  );
+
   void _drawMoveHints(Canvas canvas) {
     final selection = selectedPiece;
     if (selection == null) return;
@@ -1083,7 +1157,13 @@ class ChessGame extends Game {
           : selection.type == ChessPieceType.pawn &&
                 tileToCol(tile) != tileToCol(selection.tile);
 
-      if (isCapture) {
+      if (appModel.highContrastBoardCues) {
+        paintBoardCue(
+          canvas,
+          _cueRect(tile),
+          isCapture ? BoardCue.capture : BoardCue.move,
+        );
+      } else if (isCapture) {
         // Classic hollow target ring around capturable enemy piece.
         canvas.drawCircle(
           center,

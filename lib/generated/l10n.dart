@@ -590,9 +590,81 @@ class S {
     );
   }
 
+  /// `Rematch`
+  String get Rematch {
+    return Intl.message('Rematch', name: 'Rematch', desc: '', args: []);
+  }
+
+  /// `{player} captures`
+  String Captured_By_Player(String player) {
+    return Intl.message(
+      '$player captures',
+      name: 'Captured_By_Player',
+      desc: '',
+      args: [player],
+    );
+  }
+
+  /// `{points, plural, one{1 point ahead in material} other{{points} points ahead in material}}`
+  String Material_Advantage(int points) {
+    return Intl.plural(
+      points,
+      one: '1 point ahead in material',
+      other: '$points points ahead in material',
+      name: 'Material_Advantage',
+      desc: '',
+      args: [points],
+    );
+  }
+
   /// `Review Game`
   String get Review_Game {
     return Intl.message('Review Game', name: 'Review_Game', desc: '', args: []);
+  }
+
+  /// `Retry the turning point`
+  String get Retry_Turning_Point {
+    return Intl.message(
+      'Retry the turning point',
+      name: 'Retry_Turning_Point',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Find a stronger move in this position.`
+  String get Turning_Point_Prompt {
+    return Intl.message(
+      'Find a stronger move in this position.',
+      name: 'Turning_Point_Prompt',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Compare your move with the suggested move.`
+  String get Turning_Point_Compare {
+    return Intl.message(
+      'Compare your move with the suggested move.',
+      name: 'Turning_Point_Compare',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `You found a strong move.`
+  String get Turning_Point_Found {
+    return Intl.message(
+      'You found a strong move.',
+      name: 'Turning_Point_Found',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your move`
+  String get Your_Move {
+    return Intl.message('Your move', name: 'Your_Move', desc: '', args: []);
   }
 
   /// `Biggest Mistake`
@@ -1744,6 +1816,56 @@ class S {
     );
   }
 
+  /// `High-contrast board cues`
+  String get High_Contrast_Board_Cues {
+    return Intl.message(
+      'High-contrast board cues',
+      name: 'High_Contrast_Board_Cues',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Use clearer shapes for legal moves, captures, and check.`
+  String get High_Contrast_Board_Cues_Description {
+    return Intl.message(
+      'Use clearer shapes for legal moves, captures, and check.',
+      name: 'High_Contrast_Board_Cues_Description',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Legal move`
+  String get Board_Cue_Legal_Move {
+    return Intl.message(
+      'Legal move',
+      name: 'Board_Cue_Legal_Move',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Capture`
+  String get Board_Cue_Capture {
+    return Intl.message(
+      'Capture',
+      name: 'Board_Cue_Capture',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `In check`
+  String get Board_Cue_Check {
+    return Intl.message(
+      'In check',
+      name: 'Board_Cue_Check',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Show a button that suggests a stronger move.`
   String get Tip_Button_Description {
     return Intl.message(
@@ -1774,6 +1896,26 @@ class S {
     return Intl.message(
       'Play sounds for button taps and chess moves.',
       name: 'Sound_Description',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Low-time vibration`
+  String get Low_Time_Vibration {
+    return Intl.message(
+      'Low-time vibration',
+      name: 'Low_Time_Vibration',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Vibrate once when your clock drops below 10 seconds.`
+  String get Low_Time_Vibration_Description {
+    return Intl.message(
+      'Vibrate once when your clock drops below 10 seconds.',
+      name: 'Low_Time_Vibration_Description',
       desc: '',
       args: [],
     );

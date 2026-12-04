@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:chess_room/features/game_review/game_review_access.dart';
 import 'package:chess_room/features/share_result/result_share_section.dart';
 import 'package:chess_room/logic/chess_game.dart';
+import 'package:chess_room/logic/chess_notation.dart';
 import 'package:chess_room/model/app_model.dart';
+import 'package:chess_room/model/in_progress_game.dart';
 import 'package:chess_room/util/app_design.dart';
 import 'package:chess_room/views/components/chess_view/chess_board_widget.dart';
 import 'package:chess_room/views/components/chess_view/game_controls.dart';
@@ -32,6 +34,7 @@ class ChessView extends StatefulWidget {
 
 class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
   AppModel appModel;
+  final _matchScrollController = ScrollController();
   ChessGame? _routeGame;
   bool _didLeave = false;
   Widget? _lastRenderedView;
@@ -66,6 +69,7 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _leaveGame();
+    _matchScrollController.dispose();
     super.dispose();
   }
 
@@ -156,10 +160,11 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
         2 * AppSpacing.md +
         AppSpacing.lg +
         coordinateGutter +
-        (timed ? 74 : 0);
+        (timed ? 98 : 40);
     final boardWidth = (availableHeight - controlsHeight).clamp(240.0, 575.0);
 
     return SingleChildScrollView(
+      controller: _matchScrollController,
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.xl,
         AppSpacing.md,
@@ -172,35 +177,46 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
           children: [
             GameControls(appModel: appModel),
             const SizedBox(height: AppSpacing.md),
-            if (timed) ...[
-              Timers(appModel),
-              const SizedBox(height: AppSpacing.xs),
-            ],
-            Row(
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: ValueListenableBuilder<bool>(
-                    valueListenable: checkmateRevealPending,
-                    builder: (context, pending, _) =>
-                        GameStatus(showResult: !pending || reduceMotion),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  flex: 2,
-                  child: Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: _BoardCoordinatesButton(
-                      isSelected: _showCoordinates,
-                      onPressed: () {
-                        HapticFeedback.selectionClick();
-                        setState(() => _showCoordinates = !_showCoordinates);
-                      },
+            Timers(appModel),
+            const SizedBox(height: AppSpacing.xs),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final status = ValueListenableBuilder<bool>(
+                  valueListenable: checkmateRevealPending,
+                  builder: (context, pending, _) =>
+                      GameStatus(showResult: !pending || reduceMotion),
+                );
+                final coordinates = _BoardCoordinatesButton(
+                  isSelected: _showCoordinates,
+                  onPressed: () {
+                    HapticFeedback.selectionClick();
+                    setState(() => _showCoordinates = !_showCoordinates);
+                  },
+                );
+                final captionSize = MediaQuery.textScalerOf(context).scale(12);
+                if (constraints.maxWidth < 440 && captionSize > 18) {
+                  return Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
+                    children: [status, coordinates],
+                  );
+                }
+                return Row(
+                  children: [
+                    Expanded(flex: 3, child: status),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      flex: 2,
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: coordinates,
+                      ),
                     ),
-                  ),
-                ),
-              ],
+                  ],
+                );
+              },
             ),
             ChessBoardWidget(appModel, showCoordinates: _showCoordinates),
             if (appModel.gameOver)
@@ -222,25 +238,70 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
     AppModel appModel,
     bool reduceMotion,
   ) {
+    final finishedGame = appModel.game;
+    if (finishedGame == null) return const SizedBox.shrink();
+    final strings = S.of(context);
     final result = Column(
       children: [
         const SizedBox(height: AppSpacing.xl),
-        if (appModel.moveReviewRecords.isNotEmpty) ...[
-          MenuButton(
-            key: const ValueKey('review-game-button'),
-            label: S.of(context).Review_Game,
-            icon: CupertinoIcons.chart_bar_alt_fill,
-            width: double.infinity,
-            onTap: () => unawaited(
-              openGameReview(
-                context,
-                records: appModel.moveReviewRecords,
-                pieceTheme: appModel.pieceTheme,
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-        ],
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final hasReview = appModel.moveReviewRecords.isNotEmpty;
+            final showSideBySide =
+                hasReview &&
+                constraints.maxWidth >= 360 &&
+                MediaQuery.textScalerOf(context).scale(16) <= 20;
+            final actionWidth = showSideBySide
+                ? (constraints.maxWidth - AppSpacing.sm) / 2
+                : constraints.maxWidth;
+            return Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                MenuButton(
+                  key: const ValueKey('rematch-button'),
+                  label: strings.Rematch,
+                  icon: CupertinoIcons.arrow_2_circlepath,
+                  width: actionWidth,
+                  onTap: () {
+                    if (_didLeave ||
+                        !(ModalRoute.of(context)?.isCurrent ?? true) ||
+                        !appModel.rematch(context, finishedGame)) {
+                      return;
+                    }
+                    _routeGame = appModel.game;
+                    if (_matchScrollController.hasClients) {
+                      _matchScrollController.jumpTo(0);
+                    }
+                  },
+                ),
+                if (hasReview)
+                  MenuButton(
+                    key: const ValueKey('review-game-button'),
+                    label: strings.Review_Game,
+                    icon: CupertinoIcons.chart_bar_alt_fill,
+                    width: actionWidth,
+                    onTap: () => unawaited(
+                      openGameReview(
+                        context,
+                        records: appModel.moveReviewRecords,
+                        pieceTheme: appModel.pieceTheme,
+                        moves: finishedGame.board.moveStack
+                            .map(InProgressGame.copyStackMove)
+                            .map(moveToUci)
+                            .toList(growable: false),
+                        reviewPlayer: appModel.playingWithAI
+                            ? appModel.playerSide
+                            : null,
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: AppSpacing.lg),
         ResultShareSection(appModel: appModel),
       ],
     );

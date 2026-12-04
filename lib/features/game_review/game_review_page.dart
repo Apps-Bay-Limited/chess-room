@@ -1,10 +1,17 @@
+import 'package:chess_room/features/game_review/review_position.dart';
+import 'package:chess_room/features/game_review/turning_point_page.dart';
 import 'package:chess_room/generated/l10n.dart';
 import 'package:chess_room/logic/chess_board.dart';
+import 'package:chess_room/logic/chess_notation.dart';
+import 'package:chess_room/logic/chess_piece.dart';
+import 'package:chess_room/logic/move_calculation/move_calculation.dart';
+import 'package:chess_room/logic/move_calculation/move_classes/move.dart';
 import 'package:chess_room/model/game_review.dart';
 import 'package:chess_room/util/app_design.dart';
 import 'package:chess_room/views/components/main_menu_view/game_options/side_picker.dart';
 import 'package:chess_room/views/components/shared/app_page.dart';
 import 'package:chess_room/views/components/shared/game_surface.dart';
+import 'package:chess_room/views/components/shared/menu_button.dart';
 import 'package:chess_room/views/components/shared/position_board.dart';
 import 'package:chess_room/views/components/shared/ui_sound.dart';
 import 'package:flutter/cupertino.dart';
@@ -14,12 +21,20 @@ class GameReviewPage extends StatefulWidget {
   final MoveReviewRecord? record;
   final List<MoveReviewRecord> records;
   final String pieceTheme;
+  final List<String> moves;
+  final String initialFen;
+  final String? pgn;
+  final Player? reviewPlayer;
 
   const GameReviewPage({
     super.key,
     this.record,
     this.records = const [],
     this.pieceTheme = 'Classic',
+    this.moves = const [],
+    this.initialFen = standardStartingFen,
+    this.pgn,
+    this.reviewPlayer,
   }) : assert(record != null || records.length > 0);
 
   @override
@@ -29,11 +44,76 @@ class GameReviewPage extends StatefulWidget {
 class _GameReviewPageState extends State<GameReviewPage> {
   bool _showBestMove = true;
   int _recordIndex = 0;
+  late final _turningPoint = _findTurningPoint();
 
   List<MoveReviewRecord> get _records =>
       widget.records.isNotEmpty ? widget.records : [widget.record!];
 
   MoveReviewRecord get _record => _records[_recordIndex];
+
+  (MoveReviewRecord, String)? _findTurningPoint() {
+    final candidates = _records.toList();
+    while (candidates.isNotEmpty) {
+      final record = MoveReviewRecord.biggestMistake(
+        candidates,
+        player: widget.reviewPlayer,
+      );
+      if (record == null) return null;
+      candidates.remove(record);
+      final position = positionBeforeReviewMove(
+        record,
+        moves: widget.moves,
+        initialFen: widget.initialFen,
+        pgn: widget.pgn,
+      );
+      final fen = chessPositionToFen(position.board, position.activePlayer);
+      if (_canPlay(position, record.playedMove)) {
+        // Older reviews considered only material and positional scores, so a
+        // move that already delivered mate could have been marked a mistake.
+        final updated = MoveReviewRecord.analyze(
+          board: position.board,
+          playedMove: record.playedMove,
+          player: position.activePlayer,
+          moveIndex: record.moveIndex,
+        );
+        if (updated.evaluationLoss > 0) return (updated, fen);
+      } else if (_canPlay(position, record.bestMove)) {
+        return (record, fen);
+      }
+    }
+    return null;
+  }
+
+  bool _canPlay(ChessPosition position, Move move) {
+    final board = position.board;
+    if (move.from < 0 || move.from >= board.tiles.length) return false;
+    final piece = board.tiles[move.from];
+    if (piece == null || piece.player != position.activePlayer) return false;
+    final promotes =
+        piece.type == ChessPieceType.pawn &&
+        (move.to ~/ 8 == 0 || move.to ~/ 8 == 7);
+    final validPromotion = switch (move.promotionType) {
+      ChessPieceType.queen ||
+      ChessPieceType.rook ||
+      ChessPieceType.bishop ||
+      ChessPieceType.knight => promotes,
+      ChessPieceType.promotion => !promotes,
+      _ => false,
+    };
+    return validPromotion && movesForPiece(piece, board).contains(move.to);
+  }
+
+  void _openTurningPoint(String fen, MoveReviewRecord record) {
+    Navigator.of(context).push<void>(
+      CupertinoPageRoute(
+        builder: (_) => TurningPointPage(
+          record: record,
+          createPosition: () => chessPositionFromFen(fen),
+          pieceTheme: widget.pieceTheme,
+        ),
+      ),
+    );
+  }
 
   void _showRecord(int index) {
     final nextIndex = index.clamp(0, _records.length - 1);
@@ -55,6 +135,7 @@ class _GameReviewPageState extends State<GameReviewPage> {
     final displayedMove = _showBestMove ? record.bestMove : record.playedMove;
     final accent = _showBestMove ? AppColors.success : AppColors.error;
     final lossColor = _lossColor(record.evaluationLoss);
+    final turningPoint = _turningPoint;
 
     return AppPage(
       title: strings.Full_Game_Review,
@@ -64,6 +145,17 @@ class _GameReviewPageState extends State<GameReviewPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (turningPoint != null) ...[
+                MenuButton(
+                  key: const ValueKey('review-retry-turning-point'),
+                  label: strings.Retry_Turning_Point,
+                  onTap: () =>
+                      _openTurningPoint(turningPoint.$2, turningPoint.$1),
+                  icon: CupertinoIcons.arrow_counterclockwise,
+                  width: double.infinity,
+                ),
+                const SizedBox(height: AppSpacing.md),
+              ],
               GameCard(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
@@ -89,8 +181,9 @@ class _GameReviewPageState extends State<GameReviewPage> {
                           ),
                         ),
                         StatusPill(
-                          label: strings
-                              .Pawns_Lost(record.pawnsLost.toStringAsFixed(1)),
+                          label: strings.Pawns_Lost(
+                            record.pawnsLost.toStringAsFixed(1),
+                          ),
                           color: lossColor,
                           dense: true,
                         ),
@@ -245,8 +338,10 @@ class _ReviewTimeline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = S.of(context);
-    final extent = (MediaQuery.textScalerOf(context).scale(16) + 24)
-        .clamp(kMinTouchTarget, 120.0);
+    final extent = (MediaQuery.textScalerOf(context).scale(16) + 24).clamp(
+      kMinTouchTarget,
+      120.0,
+    );
     return SizedBox(
       height: extent + AppSpacing.sm,
       child: ListView.separated(
@@ -257,7 +352,8 @@ class _ReviewTimeline extends StatelessWidget {
           final loss = records[index].evaluationLoss;
           final selected = index == selectedIndex;
           return Semantics(
-            label: '${strings.Move_Of(index + 1, records.length)}. '
+            label:
+                '${strings.Move_Of(index + 1, records.length)}. '
                 '${_classification(strings, loss)}',
             selected: selected,
             child: CupertinoButton(

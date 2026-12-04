@@ -76,6 +76,13 @@ class ChessPosition {
   const ChessPosition(this.board, this.activePlayer);
 }
 
+const _castlingSquares = [
+  ('K', Player.player1, 60, 63),
+  ('Q', Player.player1, 60, 56),
+  ('k', Player.player2, 4, 7),
+  ('q', Player.player2, 4, 0),
+];
+
 ChessPosition chessPositionFromFen(String fen) {
   final fields = fen.trim().split(RegExp(r'\s+'));
   if (fields.length < 2) {
@@ -132,10 +139,41 @@ ChessPosition chessPositionFromFen(String fen) {
   }
 
   board.possibleOpenings = [];
-  return ChessPosition(
-    board,
-    fields[1] == 'b' ? Player.player2 : Player.player1,
-  );
+  final activePlayer = fields[1] == 'b' ? Player.player2 : Player.player1;
+  if (fields.length > 2) _restoreCastlingRights(board, fields[2]);
+  if (fields.length > 3) _restoreEnPassant(board, activePlayer, fields[3]);
+  return ChessPosition(board, activePlayer);
+}
+
+void _restoreCastlingRights(ChessBoard board, String rights) {
+  for (final (right, player, kingTile, rookTile) in _castlingSquares) {
+    if (!rights.contains(right)) continue;
+    final king = board.tiles[kingTile];
+    final rook = board.tiles[rookTile];
+    if (king?.type != ChessPieceType.king ||
+        king?.player != player ||
+        rook?.type != ChessPieceType.rook ||
+        rook?.player != player) {
+      continue;
+    }
+    king!.moveCount = 0;
+    rook!.moveCount = 0;
+  }
+}
+
+void _restoreEnPassant(ChessBoard board, Player player, String square) {
+  final rank = player == Player.player1 ? 6 : 3;
+  if (square.length != 2 || square[1] != '$rank') return;
+  final col = square.codeUnitAt(0) - 97;
+  if (col < 0 || col > 7) return;
+  final target = (8 - rank) * 8 + col;
+  final pawnTile = target + (player == Player.player1 ? 8 : -8);
+  final pawn = board.tiles[pawnTile];
+  if (board.tiles[target] == null &&
+      pawn?.type == ChessPieceType.pawn &&
+      pawn?.player == oppositePlayer(player)) {
+    board.enPassantPiece = pawn;
+  }
 }
 
 String chessPositionToFen(ChessBoard board, Player activePlayer) {
@@ -165,7 +203,26 @@ String chessPositionToFen(ChessBoard board, Player activePlayer) {
     ranks.add(rank.toString());
   }
   final activeColor = activePlayer == Player.player1 ? 'w' : 'b';
-  return '${ranks.join('/')} $activeColor - - 0 1';
+  final castling = StringBuffer();
+  for (final (right, player, kingTile, rookTile) in _castlingSquares) {
+    final king = board.tiles[kingTile];
+    final rook = board.tiles[rookTile];
+    if (king?.type == ChessPieceType.king &&
+        king?.player == player &&
+        king?.moveCount == 0 &&
+        rook?.type == ChessPieceType.rook &&
+        rook?.player == player &&
+        rook?.moveCount == 0) {
+      castling.write(right);
+    }
+  }
+  final rights = castling.isEmpty ? '-' : castling.toString();
+  final pawn = board.enPassantPiece;
+  final enPassant = pawn != null && pawn.player == oppositePlayer(activePlayer)
+      ? '${String.fromCharCode(97 + tileToCol(pawn.tile))}'
+          '${pawn.player == Player.player1 ? 3 : 6}'
+      : '-';
+  return '${ranks.join('/')} $activeColor $rights $enPassant 0 1';
 }
 
 ChessPieceType _pieceTypeFromFen(String symbol) {

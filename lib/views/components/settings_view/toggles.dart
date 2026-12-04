@@ -24,6 +24,14 @@ class Toggles extends StatelessWidget {
         ),
         const GameDivider(indent: 14),
         Toggle(
+          key: const ValueKey('settings-high-contrast-board-cues-toggle'),
+          label: strings.High_Contrast_Board_Cues,
+          description: strings.High_Contrast_Board_Cues_Description,
+          toggle: appModel.highContrastBoardCues,
+          setFunc: appModel.setHighContrastBoardCues,
+        ),
+        const GameDivider(indent: 14),
+        Toggle(
           key: const ValueKey('settings-tip-toggle'),
           label: strings.Tip_Button,
           description: strings.Tip_Button_Description,
@@ -45,6 +53,14 @@ class Toggles extends StatelessWidget {
           description: strings.Sound_Description,
           toggle: appModel.soundEnabled,
           setFunc: appModel.setSoundEnabled,
+        ),
+        const GameDivider(indent: 14),
+        Toggle(
+          key: const ValueKey('settings-low-time-haptics-toggle'),
+          label: strings.Low_Time_Vibration,
+          description: strings.Low_Time_Vibration_Description,
+          toggle: appModel.lowTimeHaptics,
+          setFunc: appModel.setLowTimeHaptics,
         ),
       ],
     );

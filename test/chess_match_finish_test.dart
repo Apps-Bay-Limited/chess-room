@@ -1,11 +1,13 @@
 import 'dart:async';
 
+import 'package:chess_room/features/game_history/saved_game.dart';
 import 'package:chess_room/generated/l10n.dart';
 import 'package:chess_room/logic/chess_game.dart';
 import 'package:chess_room/logic/chess_notation.dart';
 import 'package:chess_room/logic/chess_piece.dart';
 import 'package:chess_room/model/app_model.dart';
 import 'package:chess_room/views/chess_view.dart';
+import 'package:chess_room/views/components/main_menu_view/game_options/side_picker.dart';
 import 'package:flame/flame.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/cupertino.dart';
@@ -129,12 +131,65 @@ void main() {
     expect(find.text(S.current.White_Wins), findsWidgets);
     expect(find.text(S.current.Theme_Checkmate), findsNothing);
   });
+
+  testWidgets('a move received after the flag leaves the position intact', (
+    tester,
+  ) async {
+    var now = DateTime.utc(2026);
+    final history = _RecordedHistory();
+    final game = await _mountMatch(
+      tester,
+      timed: true,
+      now: () => now,
+      history: history,
+    );
+    final model = game.appModel;
+    await _playMove(tester, game, 'e2e4');
+
+    final from = squareFromName('d7');
+    final pawn = game.board.tiles[from];
+    await _tapTile(tester, from);
+    expect(game.selectedPiece, same(pawn));
+
+    // The tap arrives after the flag, with no intervening periodic tick.
+    now = now.add(const Duration(minutes: 5));
+    await _tapTile(tester, squareFromName('d6'));
+    await tester.pump();
+
+    expect(model.gameOver, isTrue);
+    expect(model.turn, Player.player2);
+    expect(game.board.tiles[from], same(pawn));
+    expect(game.board.moveCount, 1);
+    expect(find.text(S.current.White_Wins), findsWidgets);
+    expect(history.games, hasLength(1));
+    final saved = history.games.single;
+    expect(saved.result, SavedGameResult.whiteWin);
+    expect(saved.moves, ['e2e4']);
+  });
+
+  testWidgets('a flag found at turn handoff keeps the mover as the loser', (
+    tester,
+  ) async {
+    var now = DateTime.utc(2026);
+    final game = await _mountMatch(tester, timed: true, now: () => now);
+    final model = game.appModel;
+    await _playMove(tester, game, 'e2e4');
+
+    now = now.add(const Duration(minutes: 5));
+    model.changeTurn();
+    await tester.pump();
+
+    expect(model.gameOver, isTrue);
+    expect(model.turn, Player.player2);
+    expect(find.text(S.current.White_Wins), findsWidgets);
+  });
 }
 
 Future<ChessGame> _mountMatch(
   WidgetTester tester, {
   bool timed = false,
   DateTime Function()? now,
+  GameHistoryStore? history,
 }) async {
   tester.view.physicalSize = const Size(430, 932);
   tester.view.devicePixelRatio = 1;
@@ -149,7 +204,7 @@ Future<ChessGame> _mountMatch(
             'pieces/classic/${piece.name}_$color.png',
     ]),
   );
-  final model = AppModel(now: now);
+  final model = AppModel(now: now, gameHistoryStore: history);
   addTearDown(model.dispose);
   await model.initialization;
   await model.purchaseInitialization;
@@ -205,21 +260,39 @@ Future<void> _playMove(WidgetTester tester, ChessGame game, String uci) async {
   final move = moveFromUci(uci);
   final previousMoveCount = game.board.moveCount;
   for (final tile in [move.from, move.to]) {
-    final rect = tester.getRect(_board);
-    await tester.tapAt(
-      rect.topLeft +
-          Offset(
-            (tile % 8 + 0.5) * rect.width / 8,
-            (tile ~/ 8 + 0.5) * rect.height / 8,
-          ),
-    );
+    await _tapTile(tester, tile);
     await tester.pump(_frame);
   }
   expect(game.board.moveCount, previousMoveCount + 1, reason: 'Playing $uci');
+}
+
+Future<void> _tapTile(WidgetTester tester, int tile) async {
+  final rect = tester.getRect(_board);
+  await tester.tapAt(
+    rect.topLeft +
+        Offset(
+          (tile % 8 + 0.5) * rect.width / 8,
+          (tile ~/ 8 + 0.5) * rect.height / 8,
+        ),
+  );
 }
 
 Future<void> _pumpFrames(WidgetTester tester, int count) async {
   for (var frame = 0; frame < count; frame++) {
     await tester.pump(_frame);
   }
+}
+
+class _RecordedHistory implements GameHistoryStore {
+  final games = <SavedGame>[];
+
+  @override
+  Future<List<SavedGame>> loadGames() async => List.of(games);
+
+  @override
+  Future<void> saveGame(SavedGame game) async => games.add(game);
+
+  @override
+  Future<void> deleteGame(String id) async =>
+      games.removeWhere((game) => game.id == id);
 }

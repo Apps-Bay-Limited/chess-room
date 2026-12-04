@@ -85,6 +85,37 @@ void main() {
     expect(_spritePaintsOn(game, victim, victimTile), 1);
   });
 
+  testWidgets('contrast separates quiet moves and en passant captures', (
+    tester,
+  ) async {
+    final game = await _mountBoard(tester);
+    for (final move in ['e2e4', 'a7a6', 'e4e5', 'd7d5']) {
+      await _playMove(tester, game, move);
+    }
+    final source = _squareRect(game, squareFromName('e5')).center / game.width;
+    final board = tester.getRect(_gameWidget);
+    await tester.tapAt(
+      board.topLeft + Offset(source.dx * board.width, source.dy * board.height),
+    );
+    await tester.pump();
+
+    expect(_cueWidthsAt(game, 'e6'), isEmpty);
+    expect(_cueWidthsAt(game, 'd6'), isEmpty);
+    await game.appModel.setHighContrastBoardCues(true);
+    await tester.pump();
+
+    final quietMark = _cueWidthsAt(game, 'e6');
+    final captureMark = _cueWidthsAt(game, 'd6');
+    expect(quietMark, hasLength(2));
+    expect(captureMark, hasLength(2));
+    expect(captureMark.first, greaterThan(quietMark.first));
+
+    game.appModel.setShowHints(false);
+    await tester.pump();
+    expect(game.validMoves, contains(squareFromName('d6')));
+    expect(_cueWidthsAt(game, 'd6'), isEmpty);
+  });
+
   testWidgets('RTL check status follows the board with legal-move hints off', (
     tester,
   ) async {
@@ -106,6 +137,10 @@ void main() {
       expect(warning, findsOneWidget);
       expect(Directionality.of(tester.element(warning)), TextDirection.rtl);
       expect(find.bySemanticsLabel('دور الأسود. الأسود في كش'), findsOneWidget);
+      expect(_cueWidthsAt(game, 'e8'), isEmpty);
+      await game.appModel.setHighContrastBoardCues(true);
+      await tester.pump();
+      expect(_cueWidthsAt(game, 'e8'), hasLength(2));
 
       await _playMove(tester, game, 'c7c6');
       expect(warning, findsNothing);
@@ -256,6 +291,21 @@ Rect _squareRect(ChessGame game, int tile) => Rect.fromLTWH(
   game.tileSize,
   game.tileSize,
 );
+
+List<double> _cueWidthsAt(ChessGame game, String square) {
+  final canvas = TestRecordingCanvas();
+  game.render(canvas);
+  final tile = _squareRect(game, squareFromName(square));
+  return canvas.invocations
+      .where((recorded) => recorded.invocation.memberName == #drawPath)
+      .map((recorded) {
+        final path = recorded.invocation.positionalArguments.first as Path;
+        return path.getBounds();
+      })
+      .where((bounds) => tile.contains(bounds.center))
+      .map((bounds) => bounds.width)
+      .toList();
+}
 
 int _spritePaintsOn(ChessGame game, ChessPiece piece, int tile) {
   final canvas = TestRecordingCanvas();

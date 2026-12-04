@@ -20,61 +20,65 @@ typedef String MessageIfAbsent(String messageStr, List<dynamic> args);
 class MessageLookup extends MessageLookupByLibrary {
   String get localeName => 'zh';
 
-  static String m0(square) => "空格 ${square}";
+  static String m0(player) => "${player}吃掉的棋子";
 
-  static String m1(count) => "${count} 分钟";
+  static String m1(square) => "空格 ${square}";
 
-  static String m2(count) => "${count} 回合";
+  static String m2(points) => "子力领先 ${points} 分";
 
-  static String m3(current, total) => "第 ${current} 步，共 ${total} 步";
+  static String m3(count) => "${count} 分钟";
 
-  static String m4(current, total, side) =>
+  static String m4(count) => "${count} 回合";
+
+  static String m5(current, total) => "第 ${current} 步，共 ${total} 步";
+
+  static String m6(current, total, side) =>
       "第 ${current}/${total} 步：为${side}走棋";
 
-  static String m5(completed, total) => "已完成 ${completed}/${total} 个开局";
+  static String m7(completed, total) => "已完成 ${completed}/${total} 个开局";
 
-  static String m6(value) => "损失 ${value} 个兵的局面分";
+  static String m8(value) => "损失 ${value} 个兵的局面分";
 
-  static String m7(piece, square) => "${square} 上的${piece}";
+  static String m9(piece, square) => "${square} 上的${piece}";
 
-  static String m8(count) => "另有 ${count} 局旧对局需高级版查看。";
+  static String m10(count) => "另有 ${count} 局旧对局需高级版查看。";
 
-  static String m9(count) => "今日还剩 ${count} 道免费习题";
+  static String m11(count) => "今日还剩 ${count} 道免费习题";
 
-  static String m10(count) => "今日还剩 ${count} 次免费复盘";
+  static String m12(count) => "今日还剩 ${count} 次免费复盘";
 
-  static String m11(price) => "解锁高级版 ${price}";
+  static String m13(price) => "解锁高级版 ${price}";
 
-  static String m12(current, total) => "第 ${current}/${total} 题";
+  static String m14(current, total) => "第 ${current}/${total} 题";
 
-  static String m13(piece, support, square) =>
+  static String m15(piece, support, square) =>
       "封锁逃路：${support} 上的${piece}控制 ${square}。";
 
-  static String m14(from, king, target) =>
+  static String m16(from, king, target) =>
       "马在 ${from} 将军攻击 ${king} 上的王，同时攻击 ${target}。";
 
-  static String m15(line) => "一种解法：${line}。";
+  static String m17(line) => "一种解法：${line}。";
 
-  static String m16(square) => "位于 ${square} 的王已被将死：无法逃离、吃掉将军棋子或垫子解将。";
+  static String m18(square) => "位于 ${square} 的王已被将死：无法逃离、吃掉将军棋子或垫子解将。";
 
-  static String m17(piece, from, to) => "${piece}：${from} → ${to}。";
+  static String m19(piece, from, to) => "${piece}：${from} → ${to}。";
 
-  static String m18(squares) => "防守方在 ${squares} 的兵挡住了己方王的逃路。";
+  static String m20(squares) => "防守方在 ${squares} 的兵挡住了己方王的逃路。";
 
-  static String m19(square, piece) => "兵到达 ${square}，升变为${piece}。";
+  static String m21(square, piece) => "兵到达 ${square}，升变为${piece}。";
 
-  static String m20(reply, finish) => "对方走 ${reply} 后，${finish} 将死。";
+  static String m22(reply, finish) => "对方走 ${reply} 后，${finish} 将死。";
 
-  static String m21(piece, support, square) =>
+  static String m23(piece, support, square) =>
       "支援：${support} 上的${piece}保护 ${square}。";
 
-  static String m22(count) => "连续：${count} 天";
+  static String m24(count) => "连续：${count} 天";
 
-  static String m23(completed, total) => "已完成 ${completed}/${total} 道题";
+  static String m25(completed, total) => "已完成 ${completed}/${total} 道题";
 
-  static String m24(solved, total) => "已完成 ${solved}/${total}";
+  static String m26(solved, total) => "已完成 ${solved}/${total}";
 
-  static String m25(current, total, classification) =>
+  static String m27(current, total, classification) =>
       "第 ${current}/${total} 步：${classification}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -97,8 +101,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "Board_Coordinates_Description": MessageLookupByLibrary.simpleMessage(
       "在棋盘边缘显示横纵坐标。",
     ),
+    "Board_Cue_Capture": MessageLookupByLibrary.simpleMessage("吃子"),
+    "Board_Cue_Check": MessageLookupByLibrary.simpleMessage("被将军"),
+    "Board_Cue_Legal_Move": MessageLookupByLibrary.simpleMessage("合法走法"),
     "Board_Theme": MessageLookupByLibrary.simpleMessage("棋盘主题"),
     "Cancel": MessageLookupByLibrary.simpleMessage("取消"),
+    "Captured_By_Player": m0,
     "Chess_Bishop_Rule": MessageLookupByLibrary.simpleMessage("象 — 可沿斜线走任意格。"),
     "Chess_Castling_Rule": MessageLookupByLibrary.simpleMessage(
       "王车易位 — 王向车的方向走两格，再把该车放到王的旁边。王和车都必须从未移动，中间没有棋子，并且王不能处于被将军、经过受攻击格或落入受攻击格。",
@@ -172,7 +180,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Draw": MessageLookupByLibrary.simpleMessage("和棋"),
     "Easy": MessageLookupByLibrary.simpleMessage("简单"),
     "Easy_Unit": MessageLookupByLibrary.simpleMessage("易换算"),
-    "Empty_Square": m0,
+    "Empty_Square": m1,
     "Export_PGN": MessageLookupByLibrary.simpleMessage("复制 PGN"),
     "Extreme": MessageLookupByLibrary.simpleMessage("非常困难"),
     "Falling_Block_Puzzle": MessageLookupByLibrary.simpleMessage("经典俄罗斯掌机方块"),
@@ -193,6 +201,11 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Hard": MessageLookupByLibrary.simpleMessage("困难"),
     "Help_And_Privacy": MessageLookupByLibrary.simpleMessage("帮助与隐私"),
+    "High_Contrast_Board_Cues": MessageLookupByLibrary.simpleMessage(
+      "高对比度棋盘标记",
+    ),
+    "High_Contrast_Board_Cues_Description":
+        MessageLookupByLibrary.simpleMessage("用更清晰的形状标记合法走法、吃子和将军。"),
     "Hints": MessageLookupByLibrary.simpleMessage("合法走法"),
     "Hints_Description": MessageLookupByLibrary.simpleMessage(
       "选中棋子时，显示可以移动到的位置。",
@@ -223,21 +236,26 @@ class MessageLookup extends MessageLookupByLibrary {
     "Local_Data_Unavailable": MessageLookupByLibrary.simpleMessage(
       "暂时无法读取已保存的数据，请重试。",
     ),
+    "Low_Time_Vibration": MessageLookupByLibrary.simpleMessage("时间不足振动提醒"),
+    "Low_Time_Vibration_Description": MessageLookupByLibrary.simpleMessage(
+      "当你的剩余时间不足 10 秒时振动一次。",
+    ),
     "Mate_In_One": MessageLookupByLibrary.simpleMessage("一步将杀"),
     "Mate_In_Two": MessageLookupByLibrary.simpleMessage("两步将杀"),
+    "Material_Advantage": m2,
     "Medium": MessageLookupByLibrary.simpleMessage("中等"),
     "Metronome_Go": MessageLookupByLibrary.simpleMessage("打拍节拍器"),
     "Minesweeper_Go": MessageLookupByLibrary.simpleMessage("经典扫雷"),
     "Mint_Translate": MessageLookupByLibrary.simpleMessage("薄荷翻译"),
-    "Minute_Count": m1,
+    "Minute_Count": m3,
     "Mistake": MessageLookupByLibrary.simpleMessage("失误"),
     "Mistake_Explanation": MessageLookupByLibrary.simpleMessage(
       "更强的走法可以保留明显更好的局面。",
     ),
     "Money_Tracker": MessageLookupByLibrary.simpleMessage("极简记账"),
     "More_Apps": MessageLookupByLibrary.simpleMessage("更多App"),
-    "Move_Count": m2,
-    "Move_Of": m3,
+    "Move_Count": m4,
+    "Move_Of": m5,
     "Next": MessageLookupByLibrary.simpleMessage("下一步"),
     "Next_Move": MessageLookupByLibrary.simpleMessage("下一步"),
     "Next_Puzzle": MessageLookupByLibrary.simpleMessage("下一题"),
@@ -255,7 +273,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Opening_London_Description": MessageLookupByLibrary.simpleMessage(
       "把黑格象放到兵链外，建立稳健的阵型。",
     ),
-    "Opening_Move_Prompt": m4,
+    "Opening_Move_Prompt": m6,
     "Opening_Queens_Gambit": MessageLookupByLibrary.simpleMessage("后翼弃兵"),
     "Opening_Queens_Gambit_Description": MessageLookupByLibrary.simpleMessage(
       "牺牲翼兵以建立持久的中心控制。",
@@ -273,12 +291,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "学习五种可靠开局的思路与前几步走法。",
     ),
     "Opening_Try_Again": MessageLookupByLibrary.simpleMessage("这步不在训练变化中，请重试。"),
-    "Openings_Completed_Count": m5,
+    "Openings_Completed_Count": m7,
     "PGN_Copied": MessageLookupByLibrary.simpleMessage("PGN 已复制到剪贴板。"),
     "PGN_Imported": MessageLookupByLibrary.simpleMessage("PGN 导入成功。"),
     "PGN_Invalid": MessageLookupByLibrary.simpleMessage("无法导入此 PGN。"),
     "Paste_PGN": MessageLookupByLibrary.simpleMessage("粘贴 PGN 对局"),
-    "Pawns_Lost": m6,
+    "Pawns_Lost": m8,
     "Pick_Your_Side": MessageLookupByLibrary.simpleMessage("选择棋子"),
     "Piece_Black_Bishop": MessageLookupByLibrary.simpleMessage("黑象"),
     "Piece_Black_King": MessageLookupByLibrary.simpleMessage("黑王"),
@@ -286,7 +304,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Piece_Black_Pawn": MessageLookupByLibrary.simpleMessage("黑兵"),
     "Piece_Black_Queen": MessageLookupByLibrary.simpleMessage("黑后"),
     "Piece_Black_Rook": MessageLookupByLibrary.simpleMessage("黑车"),
-    "Piece_On_Square": m7,
+    "Piece_On_Square": m9,
     "Piece_Set": MessageLookupByLibrary.simpleMessage("棋子样式"),
     "Piece_White_Bishop": MessageLookupByLibrary.simpleMessage("白象"),
     "Piece_White_King": MessageLookupByLibrary.simpleMessage("白王"),
@@ -320,25 +338,25 @@ class MessageLookup extends MessageLookupByLibrary {
     "Premium_Locked_Board_Theme": MessageLookupByLibrary.simpleMessage(
       "此棋盘主题属于高级版。",
     ),
-    "Premium_Locked_History": m8,
+    "Premium_Locked_History": m10,
     "Premium_Locked_Opening": MessageLookupByLibrary.simpleMessage(
       "此开局课程属于高级版。",
     ),
     "Premium_Locked_Piece_Theme": MessageLookupByLibrary.simpleMessage(
       "此棋子样式属于高级版。",
     ),
-    "Premium_Puzzles_Left": m9,
+    "Premium_Puzzles_Left": m11,
     "Premium_Puzzles_Spent": MessageLookupByLibrary.simpleMessage(
       "今日的免费题库习题已用完。",
     ),
-    "Premium_Reviews_Left": m10,
+    "Premium_Reviews_Left": m12,
     "Premium_Reviews_Spent": MessageLookupByLibrary.simpleMessage(
       "今日的免费复盘次数已用完。",
     ),
     "Premium_Unavailable": MessageLookupByLibrary.simpleMessage("高级版暂时不可用。"),
     "Premium_Unlimited": MessageLookupByLibrary.simpleMessage("高级版无限使用"),
     "Premium_Unlock": MessageLookupByLibrary.simpleMessage("解锁高级版"),
-    "Premium_Unlock_With_Price": m11,
+    "Premium_Unlock_With_Price": m13,
     "Previous": MessageLookupByLibrary.simpleMessage("上一步"),
     "Previous_Move": MessageLookupByLibrary.simpleMessage("上一步"),
     "Privacy_Choices": MessageLookupByLibrary.simpleMessage("隐私选项"),
@@ -385,27 +403,28 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Puzzle_Line_Progress": MessageLookupByLibrary.simpleMessage("继续组合战术"),
     "Puzzle_Medium": MessageLookupByLibrary.simpleMessage("中等"),
-    "Puzzle_Number": m12,
-    "Puzzle_Position_Escape": m13,
-    "Puzzle_Position_Fork": m14,
-    "Puzzle_Position_Line": m15,
-    "Puzzle_Position_Mate": m16,
-    "Puzzle_Position_Move": m17,
-    "Puzzle_Position_Pawns": m18,
-    "Puzzle_Position_Promotion": m19,
-    "Puzzle_Position_Reply": m20,
-    "Puzzle_Position_Support": m21,
+    "Puzzle_Number": m14,
+    "Puzzle_Position_Escape": m15,
+    "Puzzle_Position_Fork": m16,
+    "Puzzle_Position_Line": m17,
+    "Puzzle_Position_Mate": m18,
+    "Puzzle_Position_Move": m19,
+    "Puzzle_Position_Pawns": m20,
+    "Puzzle_Position_Promotion": m21,
+    "Puzzle_Position_Reply": m22,
+    "Puzzle_Position_Support": m23,
     "Puzzle_Practice_Next": MessageLookupByLibrary.simpleMessage("继续练习"),
     "Puzzle_Solved": MessageLookupByLibrary.simpleMessage("今天的棋题已完成。"),
-    "Puzzle_Streak": m22,
+    "Puzzle_Streak": m24,
     "Puzzle_Why_This_Works": MessageLookupByLibrary.simpleMessage("为什么这步有效"),
-    "Puzzles_Completed_Count": m23,
-    "Puzzles_Solved": m24,
+    "Puzzles_Completed_Count": m25,
+    "Puzzles_Solved": m26,
     "Quick_Play": MessageLookupByLibrary.simpleMessage("快速对局"),
     "Quick_Play_Description": MessageLookupByLibrary.simpleMessage(
       "使用上次的设置与 AI 对战",
     ),
     "Redo_Move": MessageLookupByLibrary.simpleMessage("重做走法"),
+    "Rematch": MessageLookupByLibrary.simpleMessage("再来一局"),
     "Remove_Ads": MessageLookupByLibrary.simpleMessage("移除广告"),
     "Replace_Unfinished_Game": MessageLookupByLibrary.simpleMessage("开始新对局？"),
     "Replace_Unfinished_Game_Description": MessageLookupByLibrary.simpleMessage(
@@ -418,8 +437,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "无法恢复此对局。你可以开始新对局。",
     ),
     "Retry": MessageLookupByLibrary.simpleMessage("重试"),
+    "Retry_Turning_Point": MessageLookupByLibrary.simpleMessage("重试关键局面"),
     "Review_Game": MessageLookupByLibrary.simpleMessage("复盘对局"),
-    "Review_Move_Title": m25,
+    "Review_Move_Title": m27,
     "Saving_Ambulance": MessageLookupByLibrary.simpleMessage("拯救救护车!"),
     "Settings": MessageLookupByLibrary.simpleMessage("设置"),
     "Share_Result": MessageLookupByLibrary.simpleMessage("分享赛果"),
@@ -458,6 +478,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "暂时无法读取进度，请重试。",
     ),
     "Try_Again": MessageLookupByLibrary.simpleMessage("还差一点，再试一次"),
+    "Turning_Point_Compare": MessageLookupByLibrary.simpleMessage(
+      "将你的走法与推荐走法进行比较。",
+    ),
+    "Turning_Point_Found": MessageLookupByLibrary.simpleMessage("你找到了一步好棋。"),
+    "Turning_Point_Prompt": MessageLookupByLibrary.simpleMessage(
+      "在这个局面中找出更强的走法。",
+    ),
     "Two_Players": MessageLookupByLibrary.simpleMessage("二人对战"),
     "Undo": MessageLookupByLibrary.simpleMessage("撤销/悔棋"),
     "Undo_Description": MessageLookupByLibrary.simpleMessage("允许悔棋和重做走法。"),
@@ -473,6 +500,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Yes_Habit": MessageLookupByLibrary.simpleMessage("签签习惯"),
     "You_Lose": MessageLookupByLibrary.simpleMessage("你输了"),
     "You_Win": MessageLookupByLibrary.simpleMessage("你赢了"),
+    "Your_Move": MessageLookupByLibrary.simpleMessage("你的走法"),
     "Your_Turn": MessageLookupByLibrary.simpleMessage("请下棋子"),
   };
 }

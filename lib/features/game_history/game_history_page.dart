@@ -281,6 +281,9 @@ class _GameHistoryPageState extends State<GameHistoryPage> {
                                   context,
                                   records: game.reviews,
                                   pieceTheme: widget.pieceTheme,
+                                  moves: game.moves,
+                                  initialFen: game.initialFen,
+                                  pgn: game.pgn,
                                 ),
                         onExport: () => _exportPgn(game),
                         onDelete: _deletePending || _importPending

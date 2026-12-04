@@ -82,8 +82,46 @@ void main() {
     model.dispose();
   });
 
+  testWidgets('AI opens on the reply beat after replacing a match', (
+    tester,
+  ) async {
+    await _preloadSprites(tester);
+    final model = AppModel(inProgressGameStore: _MemoryStore());
+    addTearDown(model.dispose);
+    await model.initialization;
+    model.setPlayerSide(Player.player2);
+    final context = await _context(tester);
+    model.newGame(context);
+    final replacedGame = model.game!;
+    await tester.pump(const Duration(milliseconds: 125));
+    model.newGame(context);
+    final game = model.game!;
+
+    await tester.pump(const Duration(milliseconds: 249));
+    expect(game.board.moveCount, 0);
+    expect(model.isAIsTurn, isTrue);
+
+    await tester.pump(const Duration(milliseconds: 1));
+    // Let the real opening-book isolate finish without advancing fake time
+    // beyond the reply beat for the replacement match.
+    final workerDeadline = DateTime.now().add(const Duration(seconds: 5));
+    while (game.board.moveCount == 0 &&
+        DateTime.now().isBefore(workerDeadline)) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump();
+    }
+
+    expect(replacedGame.board.moveCount, 0);
+    expect(game.board.moveCount, 1);
+    expect(model.turn, Player.player2);
+    expect(model.isAIsTurn, isFalse);
+    await model.saveInProgressGame();
+  });
+
   testWidgets(
-      'pause cancels delayed AI and exiting prevents foreground restart',
+      'pause cancels the pending AI reply and exiting prevents restart',
       (tester) async {
     await _preloadSprites(tester);
     final model = AppModel(inProgressGameStore: _MemoryStore());
@@ -229,6 +267,100 @@ void main() {
     model.dispose();
   });
 
+  testWidgets('opt-in low-time haptics warn each local player once', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'soundEnabled': false});
+    await _preloadSprites(tester);
+    final warnings = _recordLowTimeHaptics();
+    var now = DateTime(2026, 10, 16, 12);
+    final model = AppModel(inProgressGameStore: _MemoryStore(), now: () => now);
+    addTearDown(model.dispose);
+    await model.initialization;
+    final context = await _context(tester);
+    model.setPlayerCount(2);
+    model.setTimeLimit(1);
+    expect(model.lowTimeHaptics, isFalse);
+    await model.setLowTimeHaptics(true);
+    expect(
+      (await SharedPreferences.getInstance()).getBool('lowTimeHaptics'),
+      isTrue,
+    );
+    expect(model.soundEnabled, isFalse);
+    model.newGame(context);
+
+    Future<void> advance(Duration elapsed) async {
+      now = now.add(elapsed);
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    await advance(const Duration(seconds: 50));
+    expect(model.player1TimeLeft, const Duration(seconds: 10));
+    expect(warnings, isEmpty);
+    await advance(const Duration(milliseconds: 100));
+    await advance(const Duration(milliseconds: 100));
+    expect(model.player1TimeLeft, const Duration(milliseconds: 9800));
+    expect(warnings, hasLength(1));
+
+    model.changeTurn();
+    await advance(const Duration(milliseconds: 50100));
+    await advance(const Duration(milliseconds: 100));
+    expect(model.player2TimeLeft, const Duration(milliseconds: 9800));
+    expect(warnings, hasLength(2));
+
+    await model.setLowTimeHaptics(false);
+    model.newGame(context);
+    await advance(const Duration(milliseconds: 50100));
+    expect(warnings, hasLength(2));
+    model.exitChessView();
+    await model.saveInProgressGame();
+  });
+
+  testWidgets('AI, pause, resume and timeout skip the low-time warning', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'lowTimeHaptics': true,
+      'soundEnabled': false,
+    });
+    await _preloadSprites(tester);
+    final warnings = _recordLowTimeHaptics();
+    var now = DateTime(2026, 10, 16, 12);
+    final model = AppModel(inProgressGameStore: _MemoryStore(), now: () => now);
+    addTearDown(model.dispose);
+    await model.initialization;
+    expect(model.lowTimeHaptics, isTrue);
+    final context = await _context(tester);
+    model.setTimeLimit(1);
+    model.newGame(context);
+
+    model.changeTurn();
+    expect(model.isAIsTurn, isTrue);
+    now = now.add(const Duration(milliseconds: 50100));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(model.player2TimeLeft, const Duration(milliseconds: 9900));
+    expect(warnings, isEmpty);
+
+    model.changeTurn();
+    now = now.add(const Duration(milliseconds: 50100));
+    await model.pauseGame();
+    expect(model.player1TimeLeft, const Duration(milliseconds: 9900));
+    expect(warnings, isEmpty);
+    expect(await model.resumeGame(context), isTrue);
+    now = now.add(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(model.player1TimeLeft, const Duration(milliseconds: 9800));
+    expect(warnings, isEmpty);
+
+    model.newGame(context);
+    now = now.add(const Duration(minutes: 1));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(model.gameOver, isTrue);
+    expect(warnings, isEmpty);
+    model.exitChessView();
+    await model.saveInProgressGame();
+  });
+
   testWidgets('setup changes leave the paused match settings and clocks intact',
       (tester) async {
     await _preloadSprites(tester);
@@ -251,6 +383,23 @@ void main() {
     expect(store.game!.blackTimeMs, lessThanOrEqualTo(234000));
     model.dispose();
   });
+}
+
+List<MethodCall> _recordLowTimeHaptics() {
+  final calls = <MethodCall>[];
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+    if (call.method == 'HapticFeedback.vibrate' &&
+        call.arguments == 'HapticFeedbackType.mediumImpact') {
+      calls.add(call);
+    }
+    return null;
+  });
+  addTearDown(() {
+    messenger.setMockMethodCallHandler(SystemChannels.platform, null);
+  });
+  return calls;
 }
 
 Future<BuildContext> _context(WidgetTester tester) async {

@@ -8,6 +8,7 @@ import 'package:chess_room/logic/shared_functions.dart';
 import 'package:chess_room/model/game_review.dart';
 import 'package:chess_room/model/in_progress_game.dart';
 import 'package:chess_room/features/game_history/saved_game.dart';
+import 'package:chess_room/util/chess_clock.dart';
 import 'package:chess_room/util/premium.dart';
 import 'package:chess_room/util/premium_purchase_service.dart';
 import 'package:chess_room/util/in_app_reviewer_helper.dart';
@@ -66,6 +67,8 @@ class AppModel extends ChangeNotifier {
   bool showMoveHistory = true;
   bool allowUndoRedo = true;
   bool soundEnabled = true;
+  bool lowTimeHaptics = false;
+  bool highContrastBoardCues = false;
   bool showHints = true;
   bool showTipButton = true;
   bool tipInProgress = false;
@@ -206,18 +209,10 @@ class AppModel extends ChangeNotifier {
     };
   }
 
-  MoveReviewRecord? get biggestMistake {
-    final candidates = playingWithAI
-        ? moveReviewRecords.where((record) => record.player == playerSide)
-        : moveReviewRecords;
-    MoveReviewRecord? biggest;
-    for (final record in candidates) {
-      if (biggest == null || record.evaluationLoss > biggest.evaluationLoss) {
-        biggest = record;
-      }
-    }
-    return biggest?.evaluationLoss == 0 ? null : biggest;
-  }
+  MoveReviewRecord? get biggestMistake => MoveReviewRecord.biggestMistake(
+        moveReviewRecords,
+        player: playingWithAI ? playerSide : null,
+      );
 
   AppModel({
     PremiumPurchaseService? purchaseService,
@@ -283,6 +278,33 @@ class AppModel extends ChangeNotifier {
   }
 
   void newGame(BuildContext context, {bool notify = true}) {
+    _startNewGame(context, notify: notify);
+  }
+
+  bool rematch(BuildContext context, ChessGame finishedGame) {
+    if (_disposed ||
+        !context.mounted ||
+        !_gameSessionActive ||
+        !gameOver ||
+        !identical(game, finishedGame)) {
+      return false;
+    }
+
+    unawaited(_saveCurrentGame());
+    playerCount = _activePlayerCount;
+    aiDifficulty = _activeAIDifficulty;
+    selectedSide = _activeSelectedSide;
+    playerSide = _activePlayerSide;
+    timeLimit = _activeTimeLimit;
+    _startNewGame(context, keepAssignedSide: true);
+    return true;
+  }
+
+  void _startNewGame(
+    BuildContext context, {
+    bool notify = true,
+    bool keepAssignedSide = false,
+  }) {
     _gameRevision++;
     game?.cancelAIMove();
     timer?.cancel();
@@ -292,12 +314,11 @@ class AppModel extends ChangeNotifier {
         '${Random.secure().nextInt(1 << 32)}';
     gameOver = false;
     stalemate = false;
-    turn = Player.player1;
     moveMetaList = [];
     moveReviewRecords = [];
     player1TimeLeft = Duration(minutes: timeLimit);
     player2TimeLeft = Duration(minutes: timeLimit);
-    if (selectedSide == Player.random) {
+    if (!keepAssignedSide && selectedSide == Player.random) {
       playerSide =
           Random.secure().nextInt(2) == 0 ? Player.player1 : Player.player2;
     }
@@ -307,8 +328,10 @@ class AppModel extends ChangeNotifier {
     _gamePaused = false;
     _gameSessionActive = true;
     promotionRequested = false;
-    game = ChessGame(this, context);
+    final nextGame = ChessGame(this, context);
+    game = nextGame;
     _startTimer();
+    nextGame.startAIIfNeeded();
     unawaited(saveInProgressGame());
     if (notify) {
       notifyListeners();
@@ -359,8 +382,7 @@ class AppModel extends ChangeNotifier {
       promotionRequested = restored.promotionPending;
       _gamePaused = true;
       _gameSessionActive = true;
-      game = ChessGame(this, context,
-          restoredBoard: restored.board, startAI: false);
+      game = ChessGame(this, context, restoredBoard: restored.board);
       resumeGameSession();
       notifyListeners();
       return true;
@@ -375,7 +397,7 @@ class AppModel extends ChangeNotifier {
     final previouslySuppressed = _notificationsSuppressed;
     _notificationsSuppressed = previouslySuppressed || !notify;
     try {
-      if (!_gamePaused) _tickClock();
+      if (!_gamePaused) _tickClock(warnLowTime: false);
       _gamePaused = true;
       timer?.cancel();
       timer = null;
@@ -403,17 +425,31 @@ class AppModel extends ChangeNotifier {
         const Duration(milliseconds: TIMER_ACCURACY_MS), (_) => _tickClock());
   }
 
-  void _tickClock() {
+  void _tickClock({bool warnLowTime = true}) {
     if (_gamePaused || gameOver || _lastTick == null) return;
     final now = _now();
     final elapsedMs = now.difference(_lastTick!).inMilliseconds;
     _lastTick = now;
     if (elapsedMs <= 0 || _activeTimeLimit == 0) return;
-    turn == Player.player1
-        ? decrementPlayer1Timer(elapsedMs)
-        : decrementPlayer2Timer(elapsedMs);
+    final activePlayer = turn;
+    final isWhite = activePlayer == Player.player1;
+    final previousTime = isWhite ? player1TimeLeft : player2TimeLeft;
+    if (isWhite) {
+      decrementPlayer1Timer(elapsedMs);
+    } else {
+      decrementPlayer2Timer(elapsedMs);
+    }
     if (player1TimeLeft == Duration.zero || player2TimeLeft == Duration.zero) {
       endGame();
+      return;
+    }
+    final remainingTime = isWhite ? player1TimeLeft : player2TimeLeft;
+    if (warnLowTime &&
+        lowTimeHaptics &&
+        (_activePlayerCount != 1 || _activePlayerSide == activePlayer) &&
+        previousTime >= chessClockTenthsThreshold &&
+        remainingTime < chessClockTenthsThreshold) {
+      unawaited(HapticFeedback.mediumImpact());
     }
   }
 
@@ -501,9 +537,14 @@ class AppModel extends ChangeNotifier {
     timer?.cancel();
     _lastTick = null;
     game?.cancelAIMove();
+    final completedGameId = _currentGameId;
     unawaited(discardInProgressGame());
     notifyListeners();
-    Future<void>.microtask(_saveCurrentGame);
+    scheduleMicrotask(() {
+      if (gameOver && _currentGameId == completedGameId) {
+        unawaited(_saveCurrentGame());
+      }
+    });
   }
 
   Future<void> _saveCurrentGame() async {
@@ -515,10 +556,10 @@ class AppModel extends ChangeNotifier {
             ? SavedGameResult.whiteWin
             : SavedGameResult.blackWin;
     final playedAt = DateTime.now();
-    final white = playerCount == 1 && playerSide == Player.player2
+    final white = _activePlayerCount == 1 && _activePlayerSide == Player.player2
         ? 'Chess Room AI'
         : 'Player';
-    final black = playerCount == 1 && playerSide == Player.player1
+    final black = _activePlayerCount == 1 && _activePlayerSide == Player.player1
         ? 'Chess Room AI'
         : 'Player';
     final pgn = buildPgn(
@@ -534,8 +575,9 @@ class AppModel extends ChangeNotifier {
       result: result,
       pgn: pgn,
       initialFen: standardStartingFen,
-      moves: moveMetaList
-          .map((meta) => moveToUci(meta.move))
+      moves: (game?.board.moveStack.map(InProgressGame.copyStackMove) ??
+              moveMetaList.map((meta) => meta.move))
+          .map(moveToUci)
           .toList(growable: false),
       reviews: List<MoveReviewRecord>.unmodifiable(moveReviewRecords),
     );
@@ -543,7 +585,7 @@ class AppModel extends ChangeNotifier {
       await gameHistoryStore.saveGame(gameRecord);
       await InAppReviewHelper.shared.recordCompletedGame(gameRecord.id);
     } catch (_) {
-      _currentGameSaved = false;
+      if (_currentGameId == gameRecord.id) _currentGameSaved = false;
     }
   }
 
@@ -556,8 +598,22 @@ class AppModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void changeTurn() {
+  /// Settles the mover's clock before an input can change the position.
+  bool checkClockBeforeMove(ChessGame expectedGame) {
+    if (_disposed || _gamePaused || gameOver || !identical(game, expectedGame)) {
+      return false;
+    }
     _tickClock();
+    return !_disposed &&
+        !_gamePaused &&
+        !gameOver &&
+        identical(game, expectedGame);
+  }
+
+  void changeTurn({bool afterTerminalMove = false}) {
+    final advanceFromTerminalMove = gameOver && afterTerminalMove;
+    _tickClock();
+    if (gameOver && !advanceFromTerminalMove) return;
     turn = oppositePlayer(turn);
     notifyListeners();
   }
@@ -652,6 +708,22 @@ class AppModel extends ChangeNotifier {
     await prefs.setBool('soundEnabled', enabled);
   }
 
+  Future<void> setLowTimeHaptics(bool enabled) async {
+    if (_disposed) return;
+    lowTimeHaptics = enabled;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('lowTimeHaptics', enabled);
+  }
+
+  Future<void> setHighContrastBoardCues(bool enabled) async {
+    if (_disposed) return;
+    highContrastBoardCues = enabled;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('highContrastBoardCues', enabled);
+  }
+
   void playUiSound([UiSound sound = UiSound.tap]) {
     if (!_disposed && _soundSettingsLoaded && soundEnabled) {
       _uiSoundPlayer?.play(sound);
@@ -705,6 +777,8 @@ class AppModel extends ChangeNotifier {
     pieceTheme = prefs.getString('pieceTheme') ?? 'Classic';
     showMoveHistory = prefs.getBool('showMoveHistory') ?? true;
     soundEnabled = prefs.getBool('soundEnabled') ?? true;
+    lowTimeHaptics = prefs.getBool('lowTimeHaptics') ?? false;
+    highContrastBoardCues = prefs.getBool('highContrastBoardCues') ?? false;
     showHints = prefs.getBool('showHints') ?? true;
     showTipButton = prefs.getBool('showTipButton') ?? true;
     flip = prefs.getBool('flip') ?? true;
