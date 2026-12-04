@@ -1,0 +1,4 @@
+- Mueve las piezas con mayor fluidez al arrastrarlas y distingue mejor el jaque y el jaque mate.
+- Juega la revancha con un solo toque y mira las piezas capturadas junto a los relojes.
+- Vuelve a jugar el momento clave de la partida y compara tu jugada con la sugerida.
+- Activa los marcadores de alto contraste para las jugadas legales, las capturas y el jaque.

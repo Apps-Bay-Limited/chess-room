@@ -1,3 +1,4 @@
-- Nuevos tableros realistas de Nogal, Esmeralda y Mármol, además de piezas de Madera Tallada y Mármol Pulido para Premium.
-- Interfaz y tipografía mejoradas con animaciones más fluidas para una experiencia de juego más ágil.
-- Previsualiza y personaliza temas de tablero y piezas directamente en Configuración, con más beneficios de Premium.
+- Mueve las piezas con mayor fluidez al arrastrarlas y distingue mejor el jaque y el jaque mate.
+- Juega la revancha con un solo toque y mira las piezas capturadas junto a los relojes.
+- Vuelve a jugar el momento clave de la partida y compara tu jugada con la sugerida.
+- Activa los marcadores de alto contraste para las jugadas legales, las capturas y el jaque.

@@ -1,0 +1,4 @@
+- Smoother piece dragging and clearer feedback for check and checkmate.
+- Start a rematch in one tap and see captured pieces next to the clocks.
+- Replay a turning point and compare your move with the suggested move.
+- Turn on high-contrast markers for legal moves, captures, and check.

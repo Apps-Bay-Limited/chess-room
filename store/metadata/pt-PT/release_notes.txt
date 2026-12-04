@@ -1,3 +1,4 @@
-- Novos tabuleiros realistas Nogueira, Esmeralda e Mármore, além dos conjuntos de peças Madeira Esculpida e Mármore Polido no Premium.
-- Interface e tipografia aperfeiçoadas, com animações mais fluidas para uma sensação de jogo mais responsiva.
-- Pré-visualize e personalize temas de tabuleiro e peças diretamente nas Definições, com benefícios Premium alargados.
+- Arrasta as peças com maior fluidez e identifica mais facilmente o xeque e o xeque-mate.
+- Inicia uma desforra com um toque e vê as peças capturadas junto aos relógios.
+- Volta a jogar a posição decisiva e compara o teu lance com o sugerido.
+- Ativa os marcadores de alto contraste para lances legais, capturas e xeques.

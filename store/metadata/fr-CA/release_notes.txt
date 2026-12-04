@@ -1,3 +1,4 @@
-- Nouveaux échiquiers réalistes Noyer, Émeraude et Marbre, ainsi que des pièces Bois Sculpté et Marbre Poli pour Premium.
-- Interface peaufinée, typographie soignée et animations plus fluides pour une expérience de jeu plus agréable.
-- Prévisualisez et personnalisez vos échiquiers et pièces directement dans les Réglages, avec des avantages Premium bonifiés.
+- Faites glisser les pièces plus facilement et repérez mieux les mises en échec et les mats.
+- Rejouez une partie d’un seul toucher et voyez les pièces prises à côté des horloges.
+- Rejouez le moment décisif et comparez votre coup à la suggestion.
+- Activez les repères à fort contraste pour les coups légaux, les prises et les échecs.

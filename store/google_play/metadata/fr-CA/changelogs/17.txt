@@ -1,0 +1,4 @@
+- Faites glisser les pièces plus facilement et repérez mieux les mises en échec et les mats.
+- Rejouez une partie d’un seul toucher et voyez les pièces prises à côté des horloges.
+- Rejouez le moment décisif et comparez votre coup à la suggestion.
+- Activez les repères à fort contraste pour les coups légaux, les prises et les échecs.

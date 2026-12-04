@@ -1,0 +1,4 @@
+- Ziehe Figuren flüssiger und erkenne Schach und Schachmatt leichter.
+- Starte mit einem Tipp eine Revanche und sieh die geschlagenen Figuren neben den Uhren.
+- Spiele eine entscheidende Stellung erneut und vergleiche deinen Zug mit dem vorgeschlagenen Zug.
+- Aktiviere kontrastreiche Markierungen für erlaubte Züge, Schlagzüge und Schach.

@@ -1,0 +1,4 @@
+- Trascina i pezzi con più fluidità e riconosci più facilmente scacco e scacco matto.
+- Avvia una rivincita con un tocco e guarda i pezzi catturati accanto agli orologi.
+- Rigioca una posizione decisiva e confronta la tua mossa con quella suggerita.
+- Attiva gli indicatori ad alto contrasto per mosse legali, catture e scacco.
