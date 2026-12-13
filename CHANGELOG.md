@@ -1,5 +1,40 @@
 # Changelog
 
+## 1.9.0+18
+
+### Added
+- Automatic FIDE draw detection for insufficient material, threefold repetition,
+  and the 50-move rule, with specific draw reasons shown at match end and
+  recorded in PGN `[Termination]` headers.
+- In-game **Resign** (1-player and 2-player) and **Offer Draw** (2-player)
+  actions with clock-pausing confirmations so finished matches save cleanly to
+  Game History and Game Review.
+- Fischer clock increments (`+2s`, `+3s`, `+5s`, `+10s`, `+15s`) in match setup,
+  persisted across restarts and unfinished-game resumes.
+- Deeper post-game tactical analysis in Game Review with **White & Black
+  Accuracy %**, move-quality sparkline, mistake/blunder summary pills, and SAN
+  notation alongside square coordinates.
+- Persisted **Board coordinates** toggle and a live auto-scrolling **SAN move
+  list** strip during matches, both configurable in Settings.
+- **Game Replay** upgrades: First/Previous/Auto-Play/Next/Last controls,
+  tappable auto-scrolling SAN move strip, accurate castling highlights, and
+  **Play vs AI from here** (with custom-FEN save/resume support).
+- Distinct acoustic chess cues for castling, check, promotion, and game over.
+- Desktop / macOS keyboard shortcuts across Match (`⌘Z`/`⇧⌘Z`, `H`, `C`),
+  Replay (`←`/`→`, `Home`/`End`, `Space`, `F`), and Game Review (`←`/`→`).
+- Localized all new strings across all seven supported languages (`en`, `es`,
+  `fr`, `ja`, `ar`, `zh`, `zh_HK`), with LTR-safe algebraic notation in Arabic
+  RTL layouts.
+
+### Changed
+- Upgraded the AI search engine with lightweight MVV-LVA move ordering,
+  quiescence search on captures/promotions, mate-distance scoring, and
+  iterative deepening with per-move time budgets on Medium, Hard, and Extreme.
+- Refined UI/UX hierarchy across the Match toolbar and clocks, unified the
+  Full Game Review overview card so the board sits above the fold, streamlined
+  the Time Limit sheet header, and grouped Settings into **Assists & feedback**
+  and **Board display** above **Appearance**.
+
 ## Unreleased
 
 ### Added

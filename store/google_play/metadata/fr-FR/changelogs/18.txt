@@ -1,0 +1,4 @@
+- Ajout des incréments Fischer, d'Abandonner, de Proposer nulle et de la détection automatique des nulles FIDE.
+- Analyse enrichie avec le % de précision et la courbe de qualité des coups, plus lecture auto et Jouer contre l'IA d'ici.
+- IA renforcée en Moyen, Difficile et Extrême, avec nouveaux sons pour roque, échec, promotion et fin de partie.
+- Barre de coups SAN en direct, coordonnées mémorisées et raccourcis clavier.

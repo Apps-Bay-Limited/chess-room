@@ -7,7 +7,11 @@ enum UiSound {
   tap('audio/ui_tap.wav'),
   selection('audio/ui_select.wav'),
   pieceMove('audio/piece_moved.mp3', volume: 0.45),
-  pieceCapture('audio/piece_capture.wav');
+  pieceCapture('audio/piece_capture.wav'),
+  pieceCastle('audio/piece_castle.wav', volume: 0.7),
+  pieceCheck('audio/piece_check.wav', volume: 0.7),
+  piecePromote('audio/piece_promote.wav', volume: 0.7),
+  gameOver('audio/game_over.wav', volume: 0.75);
 
   const UiSound(this.asset, {this.volume = 1.0});
 

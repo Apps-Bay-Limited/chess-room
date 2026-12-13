@@ -12,6 +12,23 @@ class Toggles extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return Column(
+      children: [
+        BoardDisplayToggles(appModel),
+        const GameDivider(indent: 14),
+        AssistsAndFeedbackToggles(appModel),
+      ],
+    );
+  }
+}
+
+class BoardDisplayToggles extends StatelessWidget {
+  final AppModel appModel;
+
+  const BoardDisplayToggles(this.appModel, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
     final strings = S.of(context);
     return Column(
       children: [
@@ -32,6 +49,44 @@ class Toggles extends StatelessWidget {
         ),
         const GameDivider(indent: 14),
         Toggle(
+          key: const ValueKey('settings-board-coordinates-toggle'),
+          label: strings.Board_Coordinates,
+          description: strings.Board_Coordinates_Description,
+          toggle: appModel.showBoardCoordinates,
+          setFunc: appModel.setShowBoardCoordinates,
+        ),
+        const GameDivider(indent: 14),
+        Toggle(
+          key: const ValueKey('settings-move-history-toggle'),
+          label: strings.Move_History,
+          description: strings.Move_History_Description,
+          toggle: appModel.showMoveHistory,
+          setFunc: appModel.setShowMoveHistory,
+        ),
+      ],
+    );
+  }
+}
+
+class AssistsAndFeedbackToggles extends StatelessWidget {
+  final AppModel appModel;
+
+  const AssistsAndFeedbackToggles(this.appModel, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = S.of(context);
+    return Column(
+      children: [
+        Toggle(
+          key: const ValueKey('settings-sound-toggle'),
+          label: strings.Sound,
+          description: strings.Sound_Description,
+          toggle: appModel.soundEnabled,
+          setFunc: appModel.setSoundEnabled,
+        ),
+        const GameDivider(indent: 14),
+        Toggle(
           key: const ValueKey('settings-tip-toggle'),
           label: strings.Tip_Button,
           description: strings.Tip_Button_Description,
@@ -45,14 +100,6 @@ class Toggles extends StatelessWidget {
           description: strings.Undo_Description,
           toggle: appModel.allowUndoRedo,
           setFunc: appModel.setAllowUndoRedo,
-        ),
-        const GameDivider(indent: 14),
-        Toggle(
-          key: const ValueKey('settings-sound-toggle'),
-          label: strings.Sound,
-          description: strings.Sound_Description,
-          toggle: appModel.soundEnabled,
-          setFunc: appModel.setSoundEnabled,
         ),
         const GameDivider(indent: 14),
         Toggle(

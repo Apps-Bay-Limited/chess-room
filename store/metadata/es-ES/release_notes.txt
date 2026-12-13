@@ -1,4 +1,4 @@
-- Arrastra las piezas con más fluidez y distingue mejor el jaque y el jaque mate.
-- Inicia una revancha con un toque y consulta las piezas capturadas junto a los relojes.
-- Vuelve a jugar el momento clave de la partida y compara tu jugada con la sugerida.
-- Activa los marcadores de alto contraste para las jugadas legales, las capturas y el jaque.
+- Añadidos incrementos de reloj Fischer, Rendirse, Ofrecer tablas y detección automática de tablas FIDE.
+- Análisis de partida mejorado con % de precisión y gráfico de jugadas, además de reproducción automática y Jugar contra la IA desde aquí.
+- IA más fuerte en Medio, Difícil y Extremo, con nuevos sonidos para enroque, jaque, coronación y fin de partida.
+- Nueva barra de jugadas SAN en vivo, coordenadas guardadas y atajos de teclado.

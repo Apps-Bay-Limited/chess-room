@@ -1,4 +1,4 @@
-- Déplacez les pièces d’un geste plus fluide et repérez mieux les mises en échec et les mats.
-- Relancez une partie d’un seul geste et retrouvez les pièces prises à côté des pendules.
-- Rejouez le moment décisif d’une partie et comparez votre coup à celui qui vous est proposé.
-- Activez les repères à fort contraste pour les coups légaux, les prises et les échecs.
+- Ajout des incréments Fischer, d'Abandonner, de Proposer nulle et de la détection automatique des nulles FIDE.
+- Analyse enrichie avec le % de précision et la courbe de qualité des coups, plus lecture auto et Jouer contre l'IA d'ici.
+- IA renforcée en Moyen, Difficile et Extrême, avec nouveaux sons pour roque, échec, promotion et fin de partie.
+- Barre de coups SAN en direct, coordonnées mémorisées et raccourcis clavier.

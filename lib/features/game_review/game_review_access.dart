@@ -44,6 +44,7 @@ Future<void> openGameReview(
         initialFen: initialFen,
         pgn: pgn,
         reviewPlayer: reviewPlayer ?? _humanPlayer(pgn),
+        enableDeepAnalysis: true,
       ),
     ),
   );

@@ -6,15 +6,20 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
 const timeLimitOptions = <int>[0, 1, 2, 3, 5, 10, 15, 20, 30, 45, 60, 90];
+const timeIncrementOptions = <int>[0, 2, 3, 5, 10, 15];
 
 class TimeLimitPicker extends StatelessWidget {
   final int selectedTime;
   final ValueChanged<int?> setFunc;
+  final int selectedIncrement;
+  final ValueChanged<int>? onIncrementChanged;
 
   const TimeLimitPicker({
     super.key,
     required this.selectedTime,
     required this.setFunc,
+    this.selectedIncrement = 0,
+    this.onIncrementChanged,
   });
 
   @override
@@ -30,7 +35,11 @@ class TimeLimitPicker extends StatelessWidget {
           children: [
             Flexible(
               child: Text(
-                timeLimitLabel(strings, selectedTime),
+                timeLimitLabel(
+                  strings,
+                  selectedTime,
+                  incrementSeconds: selectedIncrement,
+                ),
                 style: AppTypography.cardTitle.copyWith(
                   color: AppColors.accentBright,
                   fontSize: 14,
@@ -98,123 +107,192 @@ class TimeLimitPicker extends StatelessWidget {
     final strings = S.of(context);
     final initialIndex = timeLimitOptions.indexOf(selectedTime);
     var pendingTime = initialIndex < 0 ? 0 : selectedTime;
+    var pendingIncrement = pendingTime == 0 ? 0 : selectedIncrement;
+    final supportsIncrement = onIncrementChanged != null;
     HapticFeedback.selectionClick();
 
     await showCupertinoModalPopup<void>(
       context: context,
       builder: (popupContext) {
-        return Container(
-          height: 340,
-          decoration: const BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(AppRadius.lg),
+        return StatefulBuilder(
+          builder: (popupContext, setModalState) => Container(
+            height: supportsIncrement ? 390 : 316,
+            decoration: const BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(AppRadius.lg),
+              ),
+              border: Border(
+                top: BorderSide(color: AppColors.divider, width: 0.8),
+              ),
             ),
-            border: Border(
-              top: BorderSide(color: AppColors.divider, width: 0.8),
-            ),
-          ),
-          child: SafeArea(
-            top: false,
-            child: Column(
-              children: [
-                const SizedBox(height: 8),
-                Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.divider,
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
+            child: SafeArea(
+              top: false,
+              child: Column(
+                children: [
+                  const SizedBox(height: 8),
+                  Container(
+                    width: 36,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.divider,
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                    ),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    child: Row(
+                      children: [
+                        CupertinoButton(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 8,
+                          ),
+                          onPressed: withUiSound(
+                            popupContext,
+                            () => Navigator.pop(popupContext),
+                          ),
+                          child: Text(
+                            strings.Cancel,
+                            style: const TextStyle(
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: Text(
+                            strings.Time_Limit,
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.cardTitle,
+                          ),
+                        ),
+                        CupertinoButton(
+                          key: const ValueKey('time-limit-done-button'),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 8,
+                          ),
+                          onPressed: withUiSound(popupContext, () {
+                            setFunc(pendingTime);
+                            onIncrementChanged?.call(
+                              pendingTime == 0 ? 0 : pendingIncrement,
+                            );
+                            Navigator.pop(popupContext);
+                          }),
+                          child: Text(
+                            strings.Done,
+                            style: const TextStyle(
+                              color: AppColors.accent,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  child: Column(
-                    children: [
-                      Text(
-                        strings.Time_Limit,
-                        textAlign: TextAlign.center,
-                        style: AppTypography.cardTitle,
+                  const GameDivider(indent: 0),
+                  Expanded(
+                    child: CupertinoPicker(
+                      key: const ValueKey('time-limit-wheel'),
+                      scrollController: FixedExtentScrollController(
+                        initialItem: initialIndex < 0 ? 0 : initialIndex,
                       ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Flexible(
-                            child: CupertinoButton(
-                              onPressed: withUiSound(
-                                popupContext,
-                                () => Navigator.pop(popupContext),
-                              ),
-                              child: Text(
-                                strings.Cancel,
-                                style: const TextStyle(
-                                  color: AppColors.textSecondary,
-                                ),
+                      itemExtent:
+                          (MediaQuery.textScalerOf(popupContext).scale(19) *
+                                      1.35 +
+                                  12)
+                              .clamp(44, 100),
+                      useMagnifier: true,
+                      magnification: 1.08,
+                      onSelectedItemChanged: (index) {
+                        final minutes = timeLimitOptions[index];
+                        if (minutes != pendingTime) {
+                          setModalState(() {
+                            pendingTime = minutes;
+                            if (minutes == 0) pendingIncrement = 0;
+                          });
+                          playUiSound(popupContext, sound: UiSound.selection);
+                        }
+                        HapticFeedback.selectionClick();
+                      },
+                      children: [
+                        for (final minutes in timeLimitOptions)
+                          Center(
+                            child: Text(
+                              timeLimitLabel(strings, minutes),
+                              style: const TextStyle(
+                                fontFamily: AppTypography.fontFamily,
+                                color: AppColors.textPrimary,
+                                fontSize: 18,
                               ),
                             ),
                           ),
-                          Flexible(
-                            child: CupertinoButton(
-                              key: const ValueKey('time-limit-done-button'),
-                              onPressed: withUiSound(popupContext, () {
-                                setFunc(pendingTime);
-                                Navigator.pop(popupContext);
-                              }),
-                              child: Text(
-                                strings.Done,
-                                style: const TextStyle(
-                                  color: AppColors.accent,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
+                      ],
+                    ),
+                  ),
+                  if (supportsIncrement) ...[
+                    const GameDivider(indent: 0),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.lg,
+                        AppSpacing.sm,
+                        AppSpacing.lg,
+                        AppSpacing.md,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            strings.Time_Increment,
+                            style: AppTypography.caption.copyWith(
+                              color: pendingTime == 0
+                                  ? AppColors.disabled
+                                  : AppColors.textSecondary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: [
+                                for (final seconds in timeIncrementOptions) ...[
+                                  _IncrementChip(
+                                    key: ValueKey('time-increment-$seconds'),
+                                    label: seconds == 0
+                                        ? strings.No_Increment
+                                        : strings.Increment_Seconds(seconds),
+                                    selected:
+                                        pendingTime > 0 &&
+                                        pendingIncrement == seconds,
+                                    enabled: pendingTime > 0,
+                                    onTap: () {
+                                      setModalState(
+                                        () => pendingIncrement = seconds,
+                                      );
+                                      playUiSound(
+                                        popupContext,
+                                        sound: UiSound.selection,
+                                      );
+                                      HapticFeedback.selectionClick();
+                                    },
+                                  ),
+                                  const SizedBox(width: AppSpacing.xs),
+                                ],
+                              ],
                             ),
                           ),
                         ],
                       ),
-                    ],
-                  ),
-                ),
-                const GameDivider(indent: 0),
-                Expanded(
-                  child: CupertinoPicker(
-                    key: const ValueKey('time-limit-wheel'),
-                    scrollController: FixedExtentScrollController(
-                      initialItem: initialIndex < 0 ? 0 : initialIndex,
                     ),
-                    itemExtent:
-                        (MediaQuery.textScalerOf(popupContext).scale(19) *
-                                    1.35 +
-                                12)
-                            .clamp(44, 100),
-                    useMagnifier: true,
-                    magnification: 1.08,
-                    onSelectedItemChanged: (index) {
-                      final minutes = timeLimitOptions[index];
-                      if (minutes != pendingTime) {
-                        pendingTime = minutes;
-                        playUiSound(popupContext, sound: UiSound.selection);
-                      }
-                      HapticFeedback.selectionClick();
-                    },
-                    children: [
-                      for (final minutes in timeLimitOptions)
-                        Center(
-                          child: Text(
-                            timeLimitLabel(strings, minutes),
-                            style: const TextStyle(
-                              fontFamily: AppTypography.fontFamily,
-                              color: AppColors.textPrimary,
-                              fontSize: 18,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
+                  ],
+                ],
+              ),
             ),
           ),
         );
@@ -223,6 +301,67 @@ class TimeLimitPicker extends StatelessWidget {
   }
 }
 
-String timeLimitLabel(S strings, int minutes) {
-  return minutes == 0 ? strings.No_Limit : strings.Minute_Count(minutes);
+class _IncrementChip extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  const _IncrementChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      selected: selected,
+      enabled: enabled,
+      button: true,
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(kMinTouchTarget, 36),
+        onPressed: enabled ? onTap : null,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          decoration: BoxDecoration(
+            color: selected
+                ? AppColors.accent
+                : enabled
+                ? AppColors.surfaceElevated
+                : AppColors.surfaceDeep,
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            border: Border.all(
+              color: selected
+                  ? AppColors.accentBright
+                  : enabled
+                  ? AppColors.divider
+                  : AppColors.dividerSoft,
+            ),
+          ),
+          child: Text(
+            label,
+            style: AppTypography.caption.copyWith(
+              color: selected
+                  ? AppColors.onAccent
+                  : enabled
+                  ? AppColors.textPrimary
+                  : AppColors.disabled,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+String timeLimitLabel(S strings, int minutes, {int incrementSeconds = 0}) {
+  if (minutes == 0) return strings.No_Limit;
+  final base = strings.Minute_Count(minutes);
+  if (incrementSeconds <= 0) return base;
+  return '$base · ${strings.Increment_Seconds(incrementSeconds)}';
 }

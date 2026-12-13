@@ -11,7 +11,14 @@ class MoveStackObject {
   late ChessPieceType promotionType;
   bool enPassant = false;
   List<List<Move>> possibleOpenings;
+  int previousHalfmoveClock;
 
-  MoveStackObject(this.move, this.movedPiece, this.takenPiece,
-      this.enPassantPiece, this.possibleOpenings);
+  MoveStackObject(
+    this.move,
+    this.movedPiece,
+    this.takenPiece,
+    this.enPassantPiece,
+    this.possibleOpenings, {
+    this.previousHalfmoveClock = 0,
+  });
 }

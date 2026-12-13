@@ -25,34 +25,90 @@ const ROOK_MOVES = [UP, RIGHT, DOWN, LEFT];
 const KING_QUEEN_MOVES = [UP, UP_RIGHT, RIGHT, DOWN_RIGHT, DOWN, DOWN_LEFT, LEFT, UP_LEFT];
 
 List<Move> allMoves(Player player, ChessBoard board, int aiDifficulty) {
-  List<MoveAndValue> moves = [];
-  var pieces = List.from(piecesForPlayer(player, board));
-  for (var piece in pieces) {
-    var tiles = movesForPiece(piece, board);
-    for (var tile in tiles) {
-      if (piece.type == ChessPieceType.pawn && (tileToRow(tile) == 0 || tileToRow(tile) == 7)) {
-        for (var promotion in PROMOTIONS) {
-          var move = MoveAndValue(Move(piece.tile, tile, promotionType: promotion), 0);
-          push(move.move!, board, promotionType: promotion);
-          move.value = boardValue(board);
-          pop(board);
-          moves.add(move);
+  final moves = <MoveAndValue>[];
+  final pieces = List<ChessPiece>.from(piecesForPlayer(player, board));
+  for (final piece in pieces) {
+    final tiles = movesForPiece(piece, board);
+    for (final tile in tiles) {
+      if (piece.type == ChessPieceType.pawn &&
+          (tileToRow(tile) == 0 || tileToRow(tile) == 7)) {
+        for (final promotion in PROMOTIONS) {
+          final move = Move(piece.tile, tile, promotionType: promotion);
+          moves.add(MoveAndValue(move, _moveOrderScore(piece, move, board)));
         }
       } else {
-        var move = MoveAndValue(Move(piece.tile, tile), 0);
-        push(move.move!, board);
-        move.value = boardValue(board);
-        pop(board);
-        moves.add(move);
+        final move = Move(piece.tile, tile);
+        moves.add(MoveAndValue(move, _moveOrderScore(piece, move, board)));
       }
     }
   }
-  moves.sort((a, b) => _compareMoves(a, b, player, board));
-  return moves.map((move) => move.move!).toList();
+  moves.sort((a, b) => b.value.compareTo(a.value));
+  return moves.map((move) => move.move!).toList(growable: false);
 }
 
-int _compareMoves(MoveAndValue a, MoveAndValue b, Player player, ChessBoard board) {
-  return player == Player.player1 ? b.value.compareTo(a.value) : a.value.compareTo(b.value);
+/// Generates only tactical moves (captures, en passant, queen promotions),
+/// ordered by MVV-LVA for quiescence search.
+List<Move> tacticalMoves(Player player, ChessBoard board) {
+  final moves = <MoveAndValue>[];
+  final pieces = List<ChessPiece>.from(piecesForPlayer(player, board));
+  for (final piece in pieces) {
+    final tiles = movesForPiece(piece, board);
+    for (final tile in tiles) {
+      final target = board.tiles[tile];
+      final isCapture = target != null && target.player != piece.player;
+      final isEnPassant =
+          target == null &&
+          piece.type == ChessPieceType.pawn &&
+          tileToCol(tile) != tileToCol(piece.tile);
+      final isPromotion =
+          piece.type == ChessPieceType.pawn &&
+          (tileToRow(tile) == 0 || tileToRow(tile) == 7);
+      if (!isCapture && !isEnPassant && !isPromotion) continue;
+      final move = isPromotion
+          ? Move(piece.tile, tile, promotionType: ChessPieceType.queen)
+          : Move(piece.tile, tile);
+      moves.add(MoveAndValue(move, _moveOrderScore(piece, move, board)));
+    }
+  }
+  moves.sort((a, b) => b.value.compareTo(a.value));
+  return moves.map((move) => move.move!).toList(growable: false);
+}
+
+int _moveOrderScore(ChessPiece piece, Move move, ChessBoard board) {
+  var score = 0;
+  final target = board.tiles[move.to];
+  if (target != null && target.player != piece.player) {
+    // MVV-LVA: prioritize capturing valuable pieces with less valuable attackers.
+    score += 10000 + target.value.abs() * 10 - piece.value.abs();
+  } else if (target == null &&
+      piece.type == ChessPieceType.pawn &&
+      tileToCol(move.to) != tileToCol(piece.tile)) {
+    score += 10900; // En passant capture.
+  } else if (target != null && target.player == piece.player) {
+    score += 60; // Castling.
+  }
+
+  switch (move.promotionType) {
+    case ChessPieceType.queen:
+      score += 9000;
+      break;
+    case ChessPieceType.rook:
+      score += 4000;
+      break;
+    case ChessPieceType.knight:
+    case ChessPieceType.bishop:
+      score += 3000;
+      break;
+    default:
+      break;
+  }
+
+  // Slight tie-breaker favoring central squares.
+  final row = tileToRow(move.to);
+  final col = tileToCol(move.to);
+  final centerDist = (row - 3.5).abs() + (col - 3.5).abs();
+  score += (8 - centerDist.round()) * 4;
+  return score;
 }
 
 List<int> movesForPiece(ChessPiece piece, ChessBoard board, {bool legal = true}) {

@@ -20,72 +20,76 @@ typedef String MessageIfAbsent(String messageStr, List<dynamic> args);
 class MessageLookup extends MessageLookupByLibrary {
   String get localeName => 'ar';
 
-  static String m0(player) => "القطع التي أخذها ${player}";
+  static String m0(percent) => "${percent}%";
 
-  static String m1(square) => "مربع فارغ ${square}";
+  static String m1(player) => "القطع التي أخذها ${player}";
 
-  static String m2(points) =>
+  static String m2(square) => "مربع فارغ ${square}";
+
+  static String m3(seconds) => "+${seconds}ث";
+
+  static String m4(points) =>
       "${Intl.plural(points, one: 'أفضلية مادية بنقطة واحدة', two: 'أفضلية مادية بنقطتين', few: 'أفضلية مادية بـ${points} نقاط', many: 'أفضلية مادية بـ${points} نقطة', other: 'أفضلية مادية بـ${points} نقطة')}";
 
-  static String m3(count) => "${count} د";
+  static String m5(count) => "${count} د";
 
-  static String m4(count) => "${count} نقلة";
+  static String m6(count) => "${count} نقلة";
 
-  static String m5(current, total) => "النقلة ${current} من ${total}";
+  static String m7(current, total) => "النقلة ${current} من ${total}";
 
-  static String m6(current, total, side) =>
+  static String m8(current, total, side) =>
       "النقلة ${current} من ${total}: العب بـ${side}";
 
-  static String m7(completed, total) =>
+  static String m9(completed, total) =>
       "اكتمل ${completed} من ${total} افتتاحية";
 
-  static String m8(value) => "خسرت ما يعادل ${value} بيادق من التقييم";
+  static String m10(value) => "خسرت ما يعادل ${value} بيادق من التقييم";
 
-  static String m9(piece, square) => "${piece} على ${square}";
+  static String m11(piece, square) => "${piece} على ${square}";
 
-  static String m10(count) =>
+  static String m12(count) =>
       "يتم الاحتفاظ بـ ${count} مباريات أقدم مع النسخة المميزة.";
 
-  static String m11(count) => "بقي لك ${count} ألغاز مجانية اليوم";
+  static String m13(count) => "بقي لك ${count} ألغاز مجانية اليوم";
 
-  static String m12(count) => "بقي لك ${count} مراجعات مجانية اليوم";
+  static String m14(count) => "بقي لك ${count} مراجعات مجانية اليوم";
 
-  static String m13(price) => "فتح النسخة المميزة ${price}";
+  static String m15(price) => "فتح النسخة المميزة ${price}";
 
-  static String m14(current, total) => "اللغز ${current} من ${total}";
+  static String m16(current, total) => "اللغز ${current} من ${total}";
 
-  static String m15(piece, support, square) =>
+  static String m17(piece, support, square) =>
       "إغلاق الهروب: ${piece} على ${support} يسيطر على ${square}.";
 
-  static String m16(from, king, target) =>
+  static String m18(from, king, target) =>
       "من ${from}، يهدد الحصان الملك على ${king} بالكش ويهاجم أيضًا ${target}.";
 
-  static String m17(line) => "أحد الحلول: ${line}.";
+  static String m19(line) => "أحد الحلول: ${line}.";
 
-  static String m18(square) =>
+  static String m20(square) =>
       "كش مات للملك على ${square}: لا توجد نقلة قانونية للهروب أو الأخذ أو الحجب.";
 
-  static String m19(piece, from, to) => "${piece}: ${from} → ${to}.";
+  static String m21(piece, from, to) => "${piece}: ${from} → ${to}.";
 
-  static String m20(squares) =>
+  static String m22(squares) =>
       "بيادق الطرف المدافع على ${squares} تسدّ طريق هروب ملكها.";
 
-  static String m21(square, piece) =>
+  static String m23(square, piece) =>
       "يصل البيدق إلى ${square} ويترقّى إلى ${piece}.";
 
-  static String m22(reply, finish) =>
+  static String m24(reply, finish) =>
       "بعد ${reply}، تحقق النقلة ${finish} كش مات.";
 
-  static String m23(piece, support, square) =>
+  static String m25(piece, support, square) =>
       "الدعم: ${piece} على ${support} يحمي ${square}.";
 
-  static String m24(count) => "السلسلة: ${count}";
+  static String m26(count) => "السلسلة: ${count}";
 
-  static String m25(completed, total) => "اكتمل ${completed} من ${total} لغزًا";
+  static String m27(completed, total) => "اكتمل ${completed} من ${total} لغزًا";
 
-  static String m26(solved, total) => "تم حل ${solved} من ${total}";
+  static String m28(solved, total) => "تم حل ${solved} من ${total}";
 
-  static String m27(current, total, classification) =>
+  static String m29(current, total, classification) =>
       "النقلة ${current} من ${total}: ${classification}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -96,12 +100,25 @@ class MessageLookup extends MessageLookupByLibrary {
     "AI_is_thinking": MessageLookupByLibrary.simpleMessage(
       "الذكاء الاصطناعي يفكر",
     ),
+    "Accuracy": MessageLookupByLibrary.simpleMessage("الدقة"),
+    "Accuracy_Percent": m0,
+    "Agree_Draw": MessageLookupByLibrary.simpleMessage("موافق"),
+    "Analyzing_Game": MessageLookupByLibrary.simpleMessage(
+      "جارٍ التحليل الأعمق...",
+    ),
     "Appearance": MessageLookupByLibrary.simpleMessage("المظهر"),
+    "Assists_And_Feedback": MessageLookupByLibrary.simpleMessage(
+      "المساعدة والصوت",
+    ),
+    "Auto_Play": MessageLookupByLibrary.simpleMessage("تشغيل تلقائي"),
     "Back": MessageLookupByLibrary.simpleMessage("رجوع"),
     "Best_Move": MessageLookupByLibrary.simpleMessage("أفضل نقلة"),
     "Biggest_Mistake": MessageLookupByLibrary.simpleMessage("أكبر خطأ"),
     "Black": MessageLookupByLibrary.simpleMessage("الأسود"),
     "Black_In_Check": MessageLookupByLibrary.simpleMessage("الأسود في كش"),
+    "Black_Resigned": MessageLookupByLibrary.simpleMessage(
+      "فاز الأبيض · استسلم الأسود",
+    ),
     "Black_Wins": MessageLookupByLibrary.simpleMessage("فاز الأسود!"),
     "Blacks_Turn": MessageLookupByLibrary.simpleMessage("دور الأسود"),
     "Blunder": MessageLookupByLibrary.simpleMessage("خطأ فادح"),
@@ -119,9 +136,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "Board_Cue_Legal_Move": MessageLookupByLibrary.simpleMessage(
       "نقلة قانونية",
     ),
+    "Board_Display": MessageLookupByLibrary.simpleMessage("عرض الرقعة"),
     "Board_Theme": MessageLookupByLibrary.simpleMessage("سمة الرقعة"),
     "Cancel": MessageLookupByLibrary.simpleMessage("إلغاء"),
-    "Captured_By_Player": m0,
+    "Captured_By_Player": m1,
     "Chess_Bishop_Rule": MessageLookupByLibrary.simpleMessage(
       "الفيل — يتحرك أي عدد من المربعات قطريًا.",
     ),
@@ -207,9 +225,21 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Done": MessageLookupByLibrary.simpleMessage("تم"),
     "Draw": MessageLookupByLibrary.simpleMessage("تعادل"),
+    "Draw_By_Agreement": MessageLookupByLibrary.simpleMessage(
+      "تعادل · بالاتفاق",
+    ),
+    "Draw_Fifty_Move_Rule": MessageLookupByLibrary.simpleMessage(
+      "تعادل · قاعدة 50 نقلة",
+    ),
+    "Draw_Insufficient_Material": MessageLookupByLibrary.simpleMessage(
+      "تعادل · قطع غير كافية",
+    ),
+    "Draw_Threefold_Repetition": MessageLookupByLibrary.simpleMessage(
+      "تعادل · تكرار الموقف ثلاث مرات",
+    ),
     "Easy": MessageLookupByLibrary.simpleMessage("سهل"),
     "Easy_Unit": MessageLookupByLibrary.simpleMessage("وحدات سهلة"),
-    "Empty_Square": m1,
+    "Empty_Square": m2,
     "Export_PGN": MessageLookupByLibrary.simpleMessage("نسخ PGN"),
     "Extreme": MessageLookupByLibrary.simpleMessage("فائق"),
     "Falling_Block_Puzzle": MessageLookupByLibrary.simpleMessage(
@@ -274,6 +304,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Inaccuracy_Explanation": MessageLookupByLibrary.simpleMessage(
       "تتنازل هذه النقلة عن جزء صغير من أفضلية الوضع.",
     ),
+    "Increment_Seconds": m3,
     "Instant_Face": MessageLookupByLibrary.simpleMessage("الوجه الفوري"),
     "Last_Move": MessageLookupByLibrary.simpleMessage("النقلة الأخيرة"),
     "Local_Data_Unavailable": MessageLookupByLibrary.simpleMessage(
@@ -287,29 +318,41 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Mate_In_One": MessageLookupByLibrary.simpleMessage("كش مات في نقلة واحدة"),
     "Mate_In_Two": MessageLookupByLibrary.simpleMessage("مات في نقلتين"),
-    "Material_Advantage": m2,
+    "Material_Advantage": m4,
     "Medium": MessageLookupByLibrary.simpleMessage("متوسط"),
     "Metronome_Go": MessageLookupByLibrary.simpleMessage("بندول الإيقاع Go"),
     "Minesweeper_Go": MessageLookupByLibrary.simpleMessage("كاسحة الألغام Go"),
     "Mint_Translate": MessageLookupByLibrary.simpleMessage("ترجمة Mint"),
-    "Minute_Count": m3,
+    "Minute_Count": m5,
     "Mistake": MessageLookupByLibrary.simpleMessage("خطأ"),
     "Mistake_Explanation": MessageLookupByLibrary.simpleMessage(
       "كان من الممكن لنقلة أقوى أن تحافظ على وضع أفضل بكثير.",
     ),
     "Money_Tracker": MessageLookupByLibrary.simpleMessage("متتبع الأموال"),
     "More_Apps": MessageLookupByLibrary.simpleMessage("المزيد من التطبيقات"),
-    "Move_Count": m4,
-    "Move_Of": m5,
+    "Move_Count": m6,
+    "Move_History": MessageLookupByLibrary.simpleMessage("قائمة النقلات"),
+    "Move_History_Description": MessageLookupByLibrary.simpleMessage(
+      "عرض النقلات الملعوبة في شريط أثناء المباراة.",
+    ),
+    "Move_Of": m7,
     "Next": MessageLookupByLibrary.simpleMessage("التالي"),
     "Next_Move": MessageLookupByLibrary.simpleMessage("النقلة التالية"),
     "Next_Puzzle": MessageLookupByLibrary.simpleMessage("اللغز التالي"),
+    "No_Increment": MessageLookupByLibrary.simpleMessage("بدون"),
     "No_Limit": MessageLookupByLibrary.simpleMessage("بلا حد"),
     "No_Saved_Games": MessageLookupByLibrary.simpleMessage(
       "ستظهر المباريات المكتملة والمستوردة هنا.",
     ),
     "Not_Now": MessageLookupByLibrary.simpleMessage("ليس الآن"),
     "Novels_Hub": MessageLookupByLibrary.simpleMessage("مكتبة الروايات"),
+    "Offer_Draw": MessageLookupByLibrary.simpleMessage("عرض التعادل"),
+    "Offer_Draw_Message": MessageLookupByLibrary.simpleMessage(
+      "إنهاء المباراة الحالية بالتعادل.",
+    ),
+    "Offer_Draw_Title": MessageLookupByLibrary.simpleMessage(
+      "هل تتفقان على التعادل؟",
+    ),
     "Onlynote": MessageLookupByLibrary.simpleMessage("Onlynote"),
     "Opening_Complete": MessageLookupByLibrary.simpleMessage(
       "اكتمل الخط! لعبت جميع النقلات بشكل صحيح.",
@@ -324,7 +367,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Opening_London_Description": MessageLookupByLibrary.simpleMessage(
       "ابنِ وضعًا موثوقًا مع إخراج فيل المربعات السوداء خارج سلسلة البيادق.",
     ),
-    "Opening_Move_Prompt": m6,
+    "Opening_Move_Prompt": m8,
     "Opening_Queens_Gambit": MessageLookupByLibrary.simpleMessage(
       "جامبيت الملكة",
     ),
@@ -346,7 +389,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Opening_Try_Again": MessageLookupByLibrary.simpleMessage(
       "هذه النقلة خارج خط التدريب. حاول مجددًا.",
     ),
-    "Openings_Completed_Count": m7,
+    "Openings_Completed_Count": m9,
     "PGN_Copied": MessageLookupByLibrary.simpleMessage(
       "تم نسخ PGN إلى الحافظة.",
     ),
@@ -357,7 +400,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "تعذر استيراد ملف PGN هذا.",
     ),
     "Paste_PGN": MessageLookupByLibrary.simpleMessage("الصق مباراة بصيغة PGN"),
-    "Pawns_Lost": m8,
+    "Pause_Replay": MessageLookupByLibrary.simpleMessage("إيقاف مؤقت"),
+    "Pawns_Lost": m10,
     "Pick_Your_Side": MessageLookupByLibrary.simpleMessage("اختر جانبك"),
     "Piece_Black_Bishop": MessageLookupByLibrary.simpleMessage("فيل أسود"),
     "Piece_Black_King": MessageLookupByLibrary.simpleMessage("ملك أسود"),
@@ -365,7 +409,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Piece_Black_Pawn": MessageLookupByLibrary.simpleMessage("بيدق أسود"),
     "Piece_Black_Queen": MessageLookupByLibrary.simpleMessage("ملكة سوداء"),
     "Piece_Black_Rook": MessageLookupByLibrary.simpleMessage("رخ أسود"),
-    "Piece_On_Square": m9,
+    "Piece_On_Square": m11,
     "Piece_Set": MessageLookupByLibrary.simpleMessage("طقم القطع"),
     "Piece_White_Bishop": MessageLookupByLibrary.simpleMessage("فيل أبيض"),
     "Piece_White_King": MessageLookupByLibrary.simpleMessage("ملك أبيض"),
@@ -373,6 +417,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "Piece_White_Pawn": MessageLookupByLibrary.simpleMessage("بيدق أبيض"),
     "Piece_White_Queen": MessageLookupByLibrary.simpleMessage("ملكة بيضاء"),
     "Piece_White_Rook": MessageLookupByLibrary.simpleMessage("رخ أبيض"),
+    "Play_Vs_AI_From_Here": MessageLookupByLibrary.simpleMessage(
+      "العب ضد الذكاء الاصطناعي من هنا",
+    ),
     "Played_Move": MessageLookupByLibrary.simpleMessage("النقلة الملعوبة"),
     "Practice_Again": MessageLookupByLibrary.simpleMessage("تدرّب مجددًا"),
     "Premium": MessageLookupByLibrary.simpleMessage("النسخة المميزة"),
@@ -409,18 +456,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "Premium_Locked_Board_Theme": MessageLookupByLibrary.simpleMessage(
       "سمة الرقعة هذه جزء من النسخة المميزة.",
     ),
-    "Premium_Locked_History": m10,
+    "Premium_Locked_History": m12,
     "Premium_Locked_Opening": MessageLookupByLibrary.simpleMessage(
       "دورة الافتتاحية هذه جزء من النسخة المميزة.",
     ),
     "Premium_Locked_Piece_Theme": MessageLookupByLibrary.simpleMessage(
       "طقم القطع هذا جزء من النسخة المميزة.",
     ),
-    "Premium_Puzzles_Left": m11,
+    "Premium_Puzzles_Left": m13,
     "Premium_Puzzles_Spent": MessageLookupByLibrary.simpleMessage(
       "لقد استخدمت ألغاز اليوم المجانية.",
     ),
-    "Premium_Reviews_Left": m12,
+    "Premium_Reviews_Left": m14,
     "Premium_Reviews_Spent": MessageLookupByLibrary.simpleMessage(
       "لقد استخدمت مراجعات اليوم المجانية.",
     ),
@@ -433,7 +480,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Premium_Unlock": MessageLookupByLibrary.simpleMessage(
       "فتح النسخة المميزة",
     ),
-    "Premium_Unlock_With_Price": m13,
+    "Premium_Unlock_With_Price": m15,
     "Previous": MessageLookupByLibrary.simpleMessage("السابق"),
     "Previous_Move": MessageLookupByLibrary.simpleMessage("النقلة السابقة"),
     "Privacy_Choices": MessageLookupByLibrary.simpleMessage("خيارات الخصوصية"),
@@ -494,26 +541,26 @@ class MessageLookup extends MessageLookupByLibrary {
       "أكمل التسلسل التكتيكي",
     ),
     "Puzzle_Medium": MessageLookupByLibrary.simpleMessage("متوسط"),
-    "Puzzle_Number": m14,
-    "Puzzle_Position_Escape": m15,
-    "Puzzle_Position_Fork": m16,
-    "Puzzle_Position_Line": m17,
-    "Puzzle_Position_Mate": m18,
-    "Puzzle_Position_Move": m19,
-    "Puzzle_Position_Pawns": m20,
-    "Puzzle_Position_Promotion": m21,
-    "Puzzle_Position_Reply": m22,
-    "Puzzle_Position_Support": m23,
+    "Puzzle_Number": m16,
+    "Puzzle_Position_Escape": m17,
+    "Puzzle_Position_Fork": m18,
+    "Puzzle_Position_Line": m19,
+    "Puzzle_Position_Mate": m20,
+    "Puzzle_Position_Move": m21,
+    "Puzzle_Position_Pawns": m22,
+    "Puzzle_Position_Promotion": m23,
+    "Puzzle_Position_Reply": m24,
+    "Puzzle_Position_Support": m25,
     "Puzzle_Practice_Next": MessageLookupByLibrary.simpleMessage(
       "واصل التمرين",
     ),
     "Puzzle_Solved": MessageLookupByLibrary.simpleMessage("اكتمل لغز اليوم."),
-    "Puzzle_Streak": m24,
+    "Puzzle_Streak": m26,
     "Puzzle_Why_This_Works": MessageLookupByLibrary.simpleMessage(
       "لماذا تنجح هذه الخطة",
     ),
-    "Puzzles_Completed_Count": m25,
-    "Puzzles_Solved": m26,
+    "Puzzles_Completed_Count": m27,
+    "Puzzles_Solved": m28,
     "Quick_Play": MessageLookupByLibrary.simpleMessage("لعب سريع"),
     "Quick_Play_Description": MessageLookupByLibrary.simpleMessage(
       "واجه الذكاء الاصطناعي بآخر إعداداتك",
@@ -528,6 +575,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "ستُستبدل مباراتك غير المكتملة.",
     ),
     "Replay": MessageLookupByLibrary.simpleMessage("إعادة اللعب"),
+    "Resign": MessageLookupByLibrary.simpleMessage("استسلام"),
+    "Resign_Game_Message": MessageLookupByLibrary.simpleMessage(
+      "سيؤدي هذا إلى إنهاء المباراة وحفظها كخسارة.",
+    ),
+    "Resign_Game_Title": MessageLookupByLibrary.simpleMessage(
+      "هل تريد الاستسلام في هذه المباراة؟",
+    ),
     "Restore_Not_Found": MessageLookupByLibrary.simpleMessage(
       "لم يتم العثور على عملية شراء سابقة للنسخة المميزة.",
     ),
@@ -542,7 +596,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "أعد المحاولة في اللحظة الحاسمة",
     ),
     "Review_Game": MessageLookupByLibrary.simpleMessage("مراجعة المباراة"),
-    "Review_Move_Title": m27,
+    "Review_Move_Title": m29,
     "Saving_Ambulance": MessageLookupByLibrary.simpleMessage(
       "إنقاذ سيارة الإسعاف",
     ),
@@ -574,6 +628,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Theme_Promotion": MessageLookupByLibrary.simpleMessage("ترقية البيدق"),
     "Theme_Queen_Net": MessageLookupByLibrary.simpleMessage("مات بالملكة"),
     "Theme_Rook_Mate": MessageLookupByLibrary.simpleMessage("مات بالرخ"),
+    "Time_Increment": MessageLookupByLibrary.simpleMessage("الزيادة الزمنية"),
     "Time_Limit": MessageLookupByLibrary.simpleMessage("الحد الزمني"),
     "Tip": MessageLookupByLibrary.simpleMessage("اقتراح نقلة"),
     "Tip_Button": MessageLookupByLibrary.simpleMessage("زر اقتراح النقلة"),
@@ -613,6 +668,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "We_Play_Piano": MessageLookupByLibrary.simpleMessage("نعزف البيانو"),
     "White": MessageLookupByLibrary.simpleMessage("الأبيض"),
     "White_In_Check": MessageLookupByLibrary.simpleMessage("الأبيض في كش"),
+    "White_Resigned": MessageLookupByLibrary.simpleMessage(
+      "فاز الأسود · استسلم الأبيض",
+    ),
     "White_Wins": MessageLookupByLibrary.simpleMessage("فاز الأبيض!"),
     "Whites_Turn": MessageLookupByLibrary.simpleMessage("دور الأبيض"),
     "World_Weather_Live": MessageLookupByLibrary.simpleMessage(
@@ -620,6 +678,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Yes_Habit": MessageLookupByLibrary.simpleMessage("عادة Yes"),
     "You_Lose": MessageLookupByLibrary.simpleMessage("لقد خسرت"),
+    "You_Resigned": MessageLookupByLibrary.simpleMessage("لقد استسلمت"),
     "You_Win": MessageLookupByLibrary.simpleMessage("لقد فزت"),
     "Your_Move": MessageLookupByLibrary.simpleMessage("نقلتك"),
     "Your_Turn": MessageLookupByLibrary.simpleMessage("دورك"),

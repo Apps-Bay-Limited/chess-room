@@ -48,9 +48,13 @@ class SettingsView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      GameSectionLabel(strings.Gameplay_Settings),
+                      GameSectionLabel(strings.Assists_And_Feedback),
                       const SizedBox(height: 8),
-                      GameCard(child: Toggles(appModel)),
+                      GameCard(child: AssistsAndFeedbackToggles(appModel)),
+                      const SizedBox(height: 18),
+                      GameSectionLabel(strings.Board_Display),
+                      const SizedBox(height: 8),
+                      GameCard(child: BoardDisplayToggles(appModel)),
                       const SizedBox(height: 18),
                       GameSectionLabel(strings.Appearance),
                       const SizedBox(height: 8),

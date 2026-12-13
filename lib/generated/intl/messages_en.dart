@@ -20,84 +20,101 @@ typedef String MessageIfAbsent(String messageStr, List<dynamic> args);
 class MessageLookup extends MessageLookupByLibrary {
   String get localeName => 'en';
 
-  static String m0(player) => "${player} captures";
+  static String m0(percent) => "${percent}%";
 
-  static String m1(square) => "Empty square ${square}";
+  static String m1(player) => "${player} captures";
 
-  static String m2(points) =>
+  static String m2(square) => "Empty square ${square}";
+
+  static String m3(seconds) => "+${seconds}s";
+
+  static String m4(points) =>
       "${Intl.plural(points, one: '1 point ahead in material', other: '${points} points ahead in material')}";
 
-  static String m3(count) => "${count} min";
+  static String m5(count) => "${count} min";
 
-  static String m4(count) => "${count} moves";
+  static String m6(count) => "${count} moves";
 
-  static String m5(current, total) => "Move ${current} of ${total}";
+  static String m7(current, total) => "Move ${current} of ${total}";
 
-  static String m6(current, total, side) =>
+  static String m8(current, total, side) =>
       "Move ${current} of ${total}: play for ${side}";
 
-  static String m7(completed, total) =>
+  static String m9(completed, total) =>
       "${completed} of ${total} openings completed";
 
-  static String m8(value) => "Lost ${value} pawns of evaluation";
+  static String m10(value) => "Lost ${value} pawns of evaluation";
 
-  static String m9(piece, square) => "${piece} on ${square}";
+  static String m11(piece, square) => "${piece} on ${square}";
 
-  static String m10(count) => "${count} older games are kept with Premium.";
+  static String m12(count) => "${count} older games are kept with Premium.";
 
-  static String m11(count) => "${count} free puzzles left today";
+  static String m13(count) => "${count} free puzzles left today";
 
-  static String m12(count) => "${count} free game reviews left today";
+  static String m14(count) => "${count} free game reviews left today";
 
-  static String m13(price) => "Unlock Premium ${price}";
+  static String m15(price) => "Unlock Premium ${price}";
 
-  static String m14(current, total) => "Puzzle ${current} of ${total}";
+  static String m16(current, total) => "Puzzle ${current} of ${total}";
 
-  static String m15(piece, support, square) =>
+  static String m17(piece, support, square) =>
       "Escape denied: ${piece} on ${support} covers ${square}.";
 
-  static String m16(from, king, target) =>
+  static String m18(from, king, target) =>
       "From ${from}, the knight checks the king on ${king} and also attacks ${target}.";
 
-  static String m17(line) => "One solution: ${line}.";
+  static String m19(line) => "One solution: ${line}.";
 
-  static String m18(square) =>
+  static String m20(square) =>
       "Checkmate against the king on ${square}: there is no legal escape, capture or block.";
 
-  static String m19(piece, from, to) => "${piece}: ${from} → ${to}.";
+  static String m21(piece, from, to) => "${piece}: ${from} → ${to}.";
 
-  static String m20(squares) =>
+  static String m22(squares) =>
       "The defending pawns on ${squares} block their own king’s escape.";
 
-  static String m21(square, piece) =>
+  static String m23(square, piece) =>
       "The pawn reaches ${square} and becomes ${piece}.";
 
-  static String m22(reply, finish) =>
+  static String m24(reply, finish) =>
       "After ${reply}, ${finish} delivers checkmate.";
 
-  static String m23(piece, support, square) =>
+  static String m25(piece, support, square) =>
       "Support: ${piece} on ${support} protects ${square}.";
 
-  static String m24(count) => "Streak: ${count}";
+  static String m26(count) => "Streak: ${count}";
 
-  static String m25(completed, total) =>
+  static String m27(completed, total) =>
       "${completed} of ${total} puzzles completed";
 
-  static String m26(solved, total) => "${solved} of ${total} solved";
+  static String m28(solved, total) => "${solved} of ${total} solved";
 
-  static String m27(current, total, classification) =>
+  static String m29(current, total, classification) =>
       "Move ${current} of ${total}: ${classification}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "AI_Difficulty": MessageLookupByLibrary.simpleMessage("AI Difficulty"),
     "AI_is_thinking": MessageLookupByLibrary.simpleMessage("AI is thinking"),
+    "Accuracy": MessageLookupByLibrary.simpleMessage("Accuracy"),
+    "Accuracy_Percent": m0,
+    "Agree_Draw": MessageLookupByLibrary.simpleMessage("Agree"),
+    "Analyzing_Game": MessageLookupByLibrary.simpleMessage(
+      "Analyzing deeper...",
+    ),
     "Appearance": MessageLookupByLibrary.simpleMessage("Appearance"),
+    "Assists_And_Feedback": MessageLookupByLibrary.simpleMessage(
+      "Assists & feedback",
+    ),
+    "Auto_Play": MessageLookupByLibrary.simpleMessage("Auto-play"),
     "Back": MessageLookupByLibrary.simpleMessage("Back"),
     "Best_Move": MessageLookupByLibrary.simpleMessage("Best move"),
     "Biggest_Mistake": MessageLookupByLibrary.simpleMessage("Biggest Mistake"),
     "Black": MessageLookupByLibrary.simpleMessage("Black"),
     "Black_In_Check": MessageLookupByLibrary.simpleMessage("Black is in check"),
+    "Black_Resigned": MessageLookupByLibrary.simpleMessage(
+      "White wins · Black resigned",
+    ),
     "Black_Wins": MessageLookupByLibrary.simpleMessage("Black wins!"),
     "Blacks_Turn": MessageLookupByLibrary.simpleMessage("Black\'s turn"),
     "Blunder": MessageLookupByLibrary.simpleMessage("Blunder"),
@@ -113,9 +130,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "Board_Cue_Capture": MessageLookupByLibrary.simpleMessage("Capture"),
     "Board_Cue_Check": MessageLookupByLibrary.simpleMessage("In check"),
     "Board_Cue_Legal_Move": MessageLookupByLibrary.simpleMessage("Legal move"),
+    "Board_Display": MessageLookupByLibrary.simpleMessage("Board display"),
     "Board_Theme": MessageLookupByLibrary.simpleMessage("Board theme"),
     "Cancel": MessageLookupByLibrary.simpleMessage("Cancel"),
-    "Captured_By_Player": m0,
+    "Captured_By_Player": m1,
     "Chess_Bishop_Rule": MessageLookupByLibrary.simpleMessage(
       "Bishop — moves any number of squares diagonally.",
     ),
@@ -205,9 +223,21 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Done": MessageLookupByLibrary.simpleMessage("Done"),
     "Draw": MessageLookupByLibrary.simpleMessage("Draw"),
+    "Draw_By_Agreement": MessageLookupByLibrary.simpleMessage(
+      "Draw · By agreement",
+    ),
+    "Draw_Fifty_Move_Rule": MessageLookupByLibrary.simpleMessage(
+      "Draw · 50-move rule",
+    ),
+    "Draw_Insufficient_Material": MessageLookupByLibrary.simpleMessage(
+      "Draw · Insufficient material",
+    ),
+    "Draw_Threefold_Repetition": MessageLookupByLibrary.simpleMessage(
+      "Draw · Threefold repetition",
+    ),
     "Easy": MessageLookupByLibrary.simpleMessage("Easy"),
     "Easy_Unit": MessageLookupByLibrary.simpleMessage("Easy Unit"),
-    "Empty_Square": m1,
+    "Empty_Square": m2,
     "Export_PGN": MessageLookupByLibrary.simpleMessage("Copy PGN"),
     "Extreme": MessageLookupByLibrary.simpleMessage("Extreme"),
     "Falling_Block_Puzzle": MessageLookupByLibrary.simpleMessage(
@@ -274,6 +304,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Inaccuracy_Explanation": MessageLookupByLibrary.simpleMessage(
       "This move gives away a small part of the position\'s advantage.",
     ),
+    "Increment_Seconds": m3,
     "Instant_Face": MessageLookupByLibrary.simpleMessage("Instant Face"),
     "Last_Move": MessageLookupByLibrary.simpleMessage("Last move"),
     "Local_Data_Unavailable": MessageLookupByLibrary.simpleMessage(
@@ -287,29 +318,41 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Mate_In_One": MessageLookupByLibrary.simpleMessage("Mate in One"),
     "Mate_In_Two": MessageLookupByLibrary.simpleMessage("Mate in two"),
-    "Material_Advantage": m2,
+    "Material_Advantage": m4,
     "Medium": MessageLookupByLibrary.simpleMessage("Medium"),
     "Metronome_Go": MessageLookupByLibrary.simpleMessage("Metronome Go"),
     "Minesweeper_Go": MessageLookupByLibrary.simpleMessage("Minesweeper Go"),
     "Mint_Translate": MessageLookupByLibrary.simpleMessage("Mint Translate"),
-    "Minute_Count": m3,
+    "Minute_Count": m5,
     "Mistake": MessageLookupByLibrary.simpleMessage("Mistake"),
     "Mistake_Explanation": MessageLookupByLibrary.simpleMessage(
       "A stronger move would have preserved a much better position.",
     ),
     "Money_Tracker": MessageLookupByLibrary.simpleMessage("Money Tracker"),
     "More_Apps": MessageLookupByLibrary.simpleMessage("More Apps"),
-    "Move_Count": m4,
-    "Move_Of": m5,
+    "Move_Count": m6,
+    "Move_History": MessageLookupByLibrary.simpleMessage("Move list"),
+    "Move_History_Description": MessageLookupByLibrary.simpleMessage(
+      "Show played moves in a strip during a match.",
+    ),
+    "Move_Of": m7,
     "Next": MessageLookupByLibrary.simpleMessage("Next"),
     "Next_Move": MessageLookupByLibrary.simpleMessage("Next move"),
     "Next_Puzzle": MessageLookupByLibrary.simpleMessage("Next Puzzle"),
+    "No_Increment": MessageLookupByLibrary.simpleMessage("None"),
     "No_Limit": MessageLookupByLibrary.simpleMessage("No limit"),
     "No_Saved_Games": MessageLookupByLibrary.simpleMessage(
       "Completed and imported games will appear here.",
     ),
     "Not_Now": MessageLookupByLibrary.simpleMessage("Not now"),
     "Novels_Hub": MessageLookupByLibrary.simpleMessage("Novels Hub"),
+    "Offer_Draw": MessageLookupByLibrary.simpleMessage("Offer draw"),
+    "Offer_Draw_Message": MessageLookupByLibrary.simpleMessage(
+      "End the current match as a draw.",
+    ),
+    "Offer_Draw_Title": MessageLookupByLibrary.simpleMessage(
+      "Agree to a draw?",
+    ),
     "Onlynote": MessageLookupByLibrary.simpleMessage("Onlynote"),
     "Opening_Complete": MessageLookupByLibrary.simpleMessage(
       "Line complete! You played every move correctly.",
@@ -322,7 +365,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Opening_London_Description": MessageLookupByLibrary.simpleMessage(
       "Build a reliable setup with the dark-squared bishop outside the pawn chain.",
     ),
-    "Opening_Move_Prompt": m6,
+    "Opening_Move_Prompt": m8,
     "Opening_Queens_Gambit": MessageLookupByLibrary.simpleMessage(
       "Queen\'s Gambit",
     ),
@@ -346,7 +389,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Opening_Try_Again": MessageLookupByLibrary.simpleMessage(
       "That move is outside this training line. Try again.",
     ),
-    "Openings_Completed_Count": m7,
+    "Openings_Completed_Count": m9,
     "PGN_Copied": MessageLookupByLibrary.simpleMessage(
       "PGN copied to the clipboard.",
     ),
@@ -357,7 +400,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "This PGN could not be imported.",
     ),
     "Paste_PGN": MessageLookupByLibrary.simpleMessage("Paste a PGN game"),
-    "Pawns_Lost": m8,
+    "Pause_Replay": MessageLookupByLibrary.simpleMessage("Pause"),
+    "Pawns_Lost": m10,
     "Pick_Your_Side": MessageLookupByLibrary.simpleMessage("Pick Your Side"),
     "Piece_Black_Bishop": MessageLookupByLibrary.simpleMessage("Black bishop"),
     "Piece_Black_King": MessageLookupByLibrary.simpleMessage("Black king"),
@@ -365,7 +409,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Piece_Black_Pawn": MessageLookupByLibrary.simpleMessage("Black pawn"),
     "Piece_Black_Queen": MessageLookupByLibrary.simpleMessage("Black queen"),
     "Piece_Black_Rook": MessageLookupByLibrary.simpleMessage("Black rook"),
-    "Piece_On_Square": m9,
+    "Piece_On_Square": m11,
     "Piece_Set": MessageLookupByLibrary.simpleMessage("Piece set"),
     "Piece_White_Bishop": MessageLookupByLibrary.simpleMessage("White bishop"),
     "Piece_White_King": MessageLookupByLibrary.simpleMessage("White king"),
@@ -373,6 +417,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "Piece_White_Pawn": MessageLookupByLibrary.simpleMessage("White pawn"),
     "Piece_White_Queen": MessageLookupByLibrary.simpleMessage("White queen"),
     "Piece_White_Rook": MessageLookupByLibrary.simpleMessage("White rook"),
+    "Play_Vs_AI_From_Here": MessageLookupByLibrary.simpleMessage(
+      "Play vs AI from here",
+    ),
     "Played_Move": MessageLookupByLibrary.simpleMessage("Played"),
     "Practice_Again": MessageLookupByLibrary.simpleMessage("Practice Again"),
     "Premium": MessageLookupByLibrary.simpleMessage("Premium"),
@@ -407,18 +454,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "Premium_Locked_Board_Theme": MessageLookupByLibrary.simpleMessage(
       "This board theme is part of Premium.",
     ),
-    "Premium_Locked_History": m10,
+    "Premium_Locked_History": m12,
     "Premium_Locked_Opening": MessageLookupByLibrary.simpleMessage(
       "This opening course is part of Premium.",
     ),
     "Premium_Locked_Piece_Theme": MessageLookupByLibrary.simpleMessage(
       "This piece set is part of Premium.",
     ),
-    "Premium_Puzzles_Left": m11,
+    "Premium_Puzzles_Left": m13,
     "Premium_Puzzles_Spent": MessageLookupByLibrary.simpleMessage(
       "You have used today’s free library puzzles.",
     ),
-    "Premium_Reviews_Left": m12,
+    "Premium_Reviews_Left": m14,
     "Premium_Reviews_Spent": MessageLookupByLibrary.simpleMessage(
       "You have used today’s free game reviews.",
     ),
@@ -429,7 +476,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Unlimited with Premium",
     ),
     "Premium_Unlock": MessageLookupByLibrary.simpleMessage("Unlock Premium"),
-    "Premium_Unlock_With_Price": m13,
+    "Premium_Unlock_With_Price": m15,
     "Previous": MessageLookupByLibrary.simpleMessage("Previous"),
     "Previous_Move": MessageLookupByLibrary.simpleMessage("Previous move"),
     "Privacy_Choices": MessageLookupByLibrary.simpleMessage("Privacy Choices"),
@@ -490,28 +537,28 @@ class MessageLookup extends MessageLookupByLibrary {
       "Continue the combination",
     ),
     "Puzzle_Medium": MessageLookupByLibrary.simpleMessage("Medium"),
-    "Puzzle_Number": m14,
-    "Puzzle_Position_Escape": m15,
-    "Puzzle_Position_Fork": m16,
-    "Puzzle_Position_Line": m17,
-    "Puzzle_Position_Mate": m18,
-    "Puzzle_Position_Move": m19,
-    "Puzzle_Position_Pawns": m20,
-    "Puzzle_Position_Promotion": m21,
-    "Puzzle_Position_Reply": m22,
-    "Puzzle_Position_Support": m23,
+    "Puzzle_Number": m16,
+    "Puzzle_Position_Escape": m17,
+    "Puzzle_Position_Fork": m18,
+    "Puzzle_Position_Line": m19,
+    "Puzzle_Position_Mate": m20,
+    "Puzzle_Position_Move": m21,
+    "Puzzle_Position_Pawns": m22,
+    "Puzzle_Position_Promotion": m23,
+    "Puzzle_Position_Reply": m24,
+    "Puzzle_Position_Support": m25,
     "Puzzle_Practice_Next": MessageLookupByLibrary.simpleMessage(
       "Keep practicing",
     ),
     "Puzzle_Solved": MessageLookupByLibrary.simpleMessage(
       "Today\'s puzzle is complete.",
     ),
-    "Puzzle_Streak": m24,
+    "Puzzle_Streak": m26,
     "Puzzle_Why_This_Works": MessageLookupByLibrary.simpleMessage(
       "Why this works",
     ),
-    "Puzzles_Completed_Count": m25,
-    "Puzzles_Solved": m26,
+    "Puzzles_Completed_Count": m27,
+    "Puzzles_Solved": m28,
     "Quick_Play": MessageLookupByLibrary.simpleMessage("Quick Play"),
     "Quick_Play_Description": MessageLookupByLibrary.simpleMessage(
       "Play AI with your last settings",
@@ -526,6 +573,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "Your unfinished game will be replaced.",
     ),
     "Replay": MessageLookupByLibrary.simpleMessage("Replay"),
+    "Resign": MessageLookupByLibrary.simpleMessage("Resign"),
+    "Resign_Game_Message": MessageLookupByLibrary.simpleMessage(
+      "This ends the match and saves it as a loss.",
+    ),
+    "Resign_Game_Title": MessageLookupByLibrary.simpleMessage(
+      "Resign this game?",
+    ),
     "Restore_Not_Found": MessageLookupByLibrary.simpleMessage(
       "No previous Premium purchase was found.",
     ),
@@ -540,7 +594,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Retry the turning point",
     ),
     "Review_Game": MessageLookupByLibrary.simpleMessage("Review Game"),
-    "Review_Move_Title": m27,
+    "Review_Move_Title": m29,
     "Saving_Ambulance": MessageLookupByLibrary.simpleMessage(
       "Saving Ambulance",
     ),
@@ -572,6 +626,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Theme_Promotion": MessageLookupByLibrary.simpleMessage("Pawn Promotion"),
     "Theme_Queen_Net": MessageLookupByLibrary.simpleMessage("Queen mate"),
     "Theme_Rook_Mate": MessageLookupByLibrary.simpleMessage("Rook mate"),
+    "Time_Increment": MessageLookupByLibrary.simpleMessage("Increment"),
     "Time_Limit": MessageLookupByLibrary.simpleMessage("Time Limit"),
     "Tip": MessageLookupByLibrary.simpleMessage("Suggest a move"),
     "Tip_Button": MessageLookupByLibrary.simpleMessage(
@@ -609,6 +664,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "We_Play_Piano": MessageLookupByLibrary.simpleMessage("We Play Piano"),
     "White": MessageLookupByLibrary.simpleMessage("White"),
     "White_In_Check": MessageLookupByLibrary.simpleMessage("White is in check"),
+    "White_Resigned": MessageLookupByLibrary.simpleMessage(
+      "Black wins · White resigned",
+    ),
     "White_Wins": MessageLookupByLibrary.simpleMessage("White wins!"),
     "Whites_Turn": MessageLookupByLibrary.simpleMessage("White\'s turn"),
     "World_Weather_Live": MessageLookupByLibrary.simpleMessage(
@@ -616,6 +674,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Yes_Habit": MessageLookupByLibrary.simpleMessage("Yes Habit"),
     "You_Lose": MessageLookupByLibrary.simpleMessage("You Lose"),
+    "You_Resigned": MessageLookupByLibrary.simpleMessage("You resigned"),
     "You_Win": MessageLookupByLibrary.simpleMessage("You Win"),
     "Your_Move": MessageLookupByLibrary.simpleMessage("Your move"),
     "Your_Turn": MessageLookupByLibrary.simpleMessage("Your Turn"),

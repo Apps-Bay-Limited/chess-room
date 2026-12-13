@@ -17,6 +17,7 @@ import 'package:provider/provider.dart';
 
 import '../generated/l10n.dart';
 import 'components/chess_view/game_info_and_controls/game_status.dart';
+import 'components/chess_view/game_info_and_controls/moves_undo_redo_row/move_list.dart';
 import 'components/chess_view/game_info_and_controls/timers.dart';
 import 'components/shared/app_page.dart';
 import 'components/shared/banner_ad_slot.dart';
@@ -38,7 +39,6 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
   ChessGame? _routeGame;
   bool _didLeave = false;
   Widget? _lastRenderedView;
-  bool _showCoordinates = false;
 
   _ChessViewState(this.appModel);
 
@@ -81,6 +81,50 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
     }
   }
 
+  void _triggerUndoShortcut(AppModel appModel) {
+    final game = appModel.game;
+    if (!appModel.allowUndoRedo ||
+        game == null ||
+        (appModel.playingWithAI && appModel.isAIsTurn)) {
+      return;
+    }
+    final requiredMoves = appModel.playingWithAI ? 2 : 1;
+    if (game.board.moveStack.length < requiredMoves) return;
+    if (appModel.playingWithAI) {
+      game.undoTwoMoves();
+    } else {
+      game.undoMove();
+    }
+  }
+
+  void _triggerRedoShortcut(AppModel appModel) {
+    final game = appModel.game;
+    if (!appModel.allowUndoRedo ||
+        game == null ||
+        (appModel.playingWithAI && appModel.isAIsTurn)) {
+      return;
+    }
+    final requiredMoves = appModel.playingWithAI ? 2 : 1;
+    if (game.board.redoStack.length < requiredMoves) return;
+    if (appModel.playingWithAI) {
+      game.redoTwoMoves();
+    } else {
+      game.redoMove();
+    }
+  }
+
+  void _triggerTipShortcut(AppModel appModel) {
+    final game = appModel.game;
+    if (game == null ||
+        appModel.gameOver ||
+        !appModel.showTipButton ||
+        appModel.isAIsTurn ||
+        appModel.tipInProgress) {
+      return;
+    }
+    unawaited(game.showTip());
+  }
+
   @override
   Widget build(BuildContext context) {
     final match = Consumer<AppModel>(
@@ -102,30 +146,53 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
           });
         }
         final strings = S.of(context);
-        return _lastRenderedView = PopScope(
-          onPopInvokedWithResult: (didPop, result) {
-            if (didPop) _leaveGame();
-          },
-          child: AppPage(
-            title: appModel.playingWithAI
-                ? strings.Chess_Room
-                : strings.Two_Players,
-            leading: CupertinoNavigationBarBackButton(
-              onPressed: withUiSound(context, () => Navigator.pop(context)),
+        return _lastRenderedView = CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.keyZ, meta: true): () =>
+                _triggerUndoShortcut(appModel),
+            const SingleActivator(LogicalKeyboardKey.keyZ, control: true): () =>
+                _triggerUndoShortcut(appModel),
+            const SingleActivator(
+              LogicalKeyboardKey.keyZ,
+              meta: true,
+              shift: true,
+            ): () => _triggerRedoShortcut(appModel),
+            const SingleActivator(LogicalKeyboardKey.keyY, control: true): () =>
+                _triggerRedoShortcut(appModel),
+            const SingleActivator(LogicalKeyboardKey.keyH): () =>
+                _triggerTipShortcut(appModel),
+            const SingleActivator(LogicalKeyboardKey.keyC): () => unawaited(
+              appModel.setShowBoardCoordinates(!appModel.showBoardCoordinates),
             ),
-            child: Column(
-              children: [
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) => _buildMatchContent(
-                      context,
-                      appModel,
-                      constraints.maxHeight,
-                    ),
-                  ),
+          },
+          child: Focus(
+            autofocus: true,
+            child: PopScope(
+              onPopInvokedWithResult: (didPop, result) {
+                if (didPop) _leaveGame();
+              },
+              child: AppPage(
+                title: appModel.playingWithAI
+                    ? strings.Chess_Room
+                    : strings.Two_Players,
+                leading: CupertinoNavigationBarBackButton(
+                  onPressed: withUiSound(context, () => Navigator.pop(context)),
                 ),
-                const BannerAdSlot(),
-              ],
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, constraints) => _buildMatchContent(
+                          context,
+                          appModel,
+                          constraints.maxHeight,
+                        ),
+                      ),
+                    ),
+                    const BannerAdSlot(),
+                  ],
+                ),
+              ),
             ),
           ),
         );
@@ -176,7 +243,7 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
         child: Column(
           children: [
             GameControls(appModel: appModel),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.sm),
             Timers(appModel),
             const SizedBox(height: AppSpacing.xs),
             LayoutBuilder(
@@ -187,14 +254,18 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
                       GameStatus(showResult: !pending || reduceMotion),
                 );
                 final coordinates = _BoardCoordinatesButton(
-                  isSelected: _showCoordinates,
+                  isSelected: appModel.showBoardCoordinates,
                   onPressed: () {
                     HapticFeedback.selectionClick();
-                    setState(() => _showCoordinates = !_showCoordinates);
+                    unawaited(
+                      appModel.setShowBoardCoordinates(
+                        !appModel.showBoardCoordinates,
+                      ),
+                    );
                   },
                 );
                 final captionSize = MediaQuery.textScalerOf(context).scale(12);
-                if (constraints.maxWidth < 440 && captionSize > 18) {
+                if (constraints.maxWidth < 340 || captionSize > 16) {
                   return Wrap(
                     alignment: WrapAlignment.spaceBetween,
                     crossAxisAlignment: WrapCrossAlignment.center,
@@ -205,20 +276,22 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
                 }
                 return Row(
                   children: [
-                    Expanded(flex: 3, child: status),
+                    Expanded(child: status),
                     const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      flex: 2,
-                      child: Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: coordinates,
-                      ),
-                    ),
+                    coordinates,
                   ],
                 );
               },
             ),
-            ChessBoardWidget(appModel, showCoordinates: _showCoordinates),
+            ChessBoardWidget(
+              appModel,
+              showCoordinates: appModel.showBoardCoordinates,
+            ),
+            if (appModel.showMoveHistory &&
+                appModel.moveMetaList.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.md),
+              MoveList(appModel),
+            ],
             if (appModel.gameOver)
               ValueListenableBuilder<bool>(
                 valueListenable: checkmateRevealPending,
@@ -362,11 +435,14 @@ class _BoardCoordinatesButton extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(CupertinoIcons.number, size: 14, color: color),
-                  const SizedBox(width: AppSpacing.xs),
+                  Icon(CupertinoIcons.number, size: 13, color: color),
+                  const SizedBox(width: 5),
                   Flexible(
                     child: Text(
                       S.of(context).Board_Coordinates,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
                       style: AppTypography.caption.copyWith(
                         color: color,
                         fontWeight: FontWeight.w600,

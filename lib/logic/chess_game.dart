@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:async/async.dart';
+import 'package:chess_room/logic/chess_notation.dart';
 import 'package:chess_room/logic/chess_piece_sprite.dart';
 import 'package:chess_room/logic/chess_tip.dart';
 import 'package:chess_room/logic/move_calculation/ai_move_calculation.dart';
@@ -47,6 +48,8 @@ class _MoveArrival {
   bool endsGame;
   bool promoted = false;
   double? impactAge;
+
+  bool get castled => castlePartner != null;
 
   _MoveArrival({
     required this.piece,
@@ -109,6 +112,7 @@ class ChessGame extends Game {
   _PieceDrag? _drag;
   final List<_MoveArrival> _arrivals = [];
   final List<_BoardRipple> _ripples = [];
+  final List<String> _positionHistory = [];
   final Paint _restingShadow = Paint()
     ..color = const Color(0x33000000)
     ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5);
@@ -145,6 +149,45 @@ class ChessGame extends Game {
         ? null
         : _displayMove(board.moveStack.last);
     _updateCheckHint(appModel.turn);
+    _rebuildPositionHistory();
+  }
+
+  void _rebuildPositionHistory() {
+    _positionHistory.clear();
+    if (board.moveStack.isEmpty) {
+      _positionHistory.add(positionRepetitionKey(board, appModel.turn));
+      return;
+    }
+    try {
+      final start = appModel.activeInitialFen == standardStartingFen
+          ? ChessPosition(ChessBoard(), Player.player1)
+          : chessPositionFromFen(appModel.activeInitialFen);
+      final replay = start.board;
+      var side = start.activePlayer;
+      _positionHistory.add(positionRepetitionKey(replay, side));
+      for (final entry in board.moveStack) {
+        final piece = replay.tiles[entry.move.from];
+        if (piece == null) {
+          _positionHistory
+            ..clear()
+            ..add(positionRepetitionKey(board, appModel.turn));
+          return;
+        }
+        push(
+          entry.move,
+          replay,
+          promotionType: entry.promotion
+              ? entry.promotionType
+              : ChessPieceType.promotion,
+        );
+        side = oppositePlayer(side);
+        _positionHistory.add(positionRepetitionKey(replay, side));
+      }
+    } catch (_) {
+      _positionHistory
+        ..clear()
+        ..add(positionRepetitionKey(board, appModel.turn));
+    }
   }
 
   void setReducedMotion(bool value) {
@@ -570,6 +613,7 @@ class ChessGame extends Game {
     _updateCheckHint(Player.player1);
     appModel.popMoveMeta();
     appModel.undoEndGame();
+    _rebuildPositionHistory();
   }
 
   void redoMove() {
@@ -667,9 +711,12 @@ class ChessGame extends Game {
     } else {
       _updateCheckHint(nextPlayer);
     }
+    var endedByAutoDraw = false;
     if (undoing) {
       _revealCheckmate();
+      _rebuildPositionHistory();
     } else if (!choosingPromotion) {
+      _positionHistory.add(positionRepetitionKey(board, nextPlayer));
       final inCheck = checkHintTile != null;
       final noLegalMoves = hasNoLegalMoves(nextPlayer, board);
       meta
@@ -678,6 +725,7 @@ class ChessGame extends Game {
         ..isStalemate = noLegalMoves && !inCheck;
       if (noLegalMoves) {
         appModel.stalemate = meta.isStalemate;
+        appModel.drawReason = meta.isStalemate ? DrawReason.stalemate : null;
         if (inCheck && !_reduceMotion) {
           _checkmateFinish = _CheckmateFinish(
             entry.movedPiece,
@@ -685,7 +733,22 @@ class ChessGame extends Game {
           );
           _checkmateRevealPending.value = true;
         }
-        appModel.endGame(playHaptic: _checkmateFinish == null);
+        appModel.endGame(
+          playHaptic: _checkmateFinish == null,
+          playSound: false,
+        );
+      } else {
+        final autoDraw = detectAutomaticDraw(
+          board,
+          nextPlayer,
+          positionHistory: _positionHistory,
+        );
+        if (autoDraw != null) {
+          endedByAutoDraw = true;
+          appModel.stalemate = false;
+          appModel.drawReason = autoDraw;
+          appModel.endGame(playSound: false);
+        }
       }
     }
 
@@ -693,9 +756,9 @@ class ChessGame extends Game {
     if (undoing || !clearRedo) {
       _clearMoveFeedback();
     } else if (updateMetaList) {
-      _queueArrival(entry, meta);
+      _queueArrival(entry, meta, endedByAutoDraw: endedByAutoDraw);
     } else {
-      _finishPromotion(entry, meta);
+      _finishPromotion(entry, meta, endedByAutoDraw: endedByAutoDraw);
     }
 
     if (undoing) {
@@ -705,7 +768,10 @@ class ChessGame extends Game {
       appModel.pushMoveMeta(meta);
     }
     if (changeTurn) {
-      appModel.changeTurn(afterTerminalMove: !undoing && meta.isCheckmate);
+      appModel.changeTurn(
+        afterTerminalMove: !undoing && (meta.isCheckmate || endedByAutoDraw),
+        addIncrement: !undoing && !meta.isCheckmate && !endedByAutoDraw,
+      );
     }
     selectedPiece = null;
     if (appModel.isAIsTurn && clearRedo && changeTurn) {
@@ -759,7 +825,11 @@ class ChessGame extends Game {
   Move _displayMove(MoveStackObject entry) =>
       entry.castled ? Move(entry.move.from, entry.movedPiece.tile) : entry.move;
 
-  void _queueArrival(MoveStackObject entry, MoveMeta meta) {
+  void _queueArrival(
+    MoveStackObject entry,
+    MoveMeta meta, {
+    bool endedByAutoDraw = false,
+  }) {
     final capturedPiece = entry.castled
         ? null
         : entry.enPassant
@@ -770,7 +840,7 @@ class ChessGame extends Game {
       castlePartner: entry.castled ? entry.takenPiece : null,
       capturedPiece: capturedPiece,
       checkedKingTile: checkHintTile,
-      endsGame: meta.isCheckmate,
+      endsGame: meta.isCheckmate || endedByAutoDraw,
     );
     if (_reduceMotion) {
       _landMove(arrival);
@@ -788,15 +858,29 @@ class ChessGame extends Game {
     _arrivals.add(arrival);
   }
 
-  void _finishPromotion(MoveStackObject entry, MoveMeta meta) {
+  void _finishPromotion(
+    MoveStackObject entry,
+    MoveMeta meta, {
+    bool endedByAutoDraw = false,
+  }) {
+    final endsGame = meta.isCheckmate || endedByAutoDraw;
     for (final arrival in _arrivals) {
       if (arrival.piece == entry.movedPiece && arrival.impactAge == null) {
         arrival
           ..promoted = true
-          ..endsGame = meta.isCheckmate
+          ..endsGame = endsGame
           ..checkedKingTile = checkHintTile;
         return;
       }
+    }
+    if (!appModel.isGamePaused && identical(appModel.game, this)) {
+      appModel.playUiSound(
+        endsGame
+            ? UiSound.gameOver
+            : checkHintTile != null
+            ? UiSound.pieceCheck
+            : UiSound.piecePromote,
+      );
     }
     if (_reduceMotion) return;
     spriteMap[entry.movedPiece]?.emphasizeLanding();
@@ -823,7 +907,18 @@ class ChessGame extends Game {
       }
     }
     if (appModel.isGamePaused || !identical(appModel.game, this)) return;
-    appModel.playUiSound(capture ? UiSound.pieceCapture : UiSound.pieceMove);
+    final sound = arrival.endsGame
+        ? UiSound.gameOver
+        : arrival.checkedKingTile != null
+        ? UiSound.pieceCheck
+        : arrival.promoted
+        ? UiSound.piecePromote
+        : arrival.castled
+        ? UiSound.pieceCastle
+        : capture
+        ? UiSound.pieceCapture
+        : UiSound.pieceMove;
+    appModel.playUiSound(sound);
     // Match completion already has its own tactile cue.
     if (arrival.endsGame) return;
     if (capture) {

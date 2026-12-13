@@ -1,3 +1,4 @@
+import 'package:chess_room/logic/chess_board.dart';
 import 'package:chess_room/model/app_model.dart';
 import 'package:chess_room/util/app_design.dart';
 import 'package:chess_room/views/components/main_menu_view/game_options/side_picker.dart';
@@ -24,11 +25,11 @@ class GameStatus extends StatelessWidget {
             appModel.isAIsTurn;
         final isWin =
             resultVisible &&
-            !appModel.stalemate &&
+            !appModel.isDraw &&
             (appModel.playerCount == 2 || appModel.isAIsTurn);
         final isLoss =
             resultVisible &&
-            !appModel.stalemate &&
+            !appModel.isDraw &&
             appModel.playerCount == 1 &&
             !appModel.isAIsTurn;
         final status = _getStatus(appModel, strings);
@@ -105,7 +106,21 @@ class GameStatus extends StatelessWidget {
   String _getStatus(AppModel appModel, S strings) {
     if (appModel.gameOver) {
       if (!showResult) return strings.Theme_Checkmate;
-      if (appModel.stalemate) return strings.Stalemate;
+      if (appModel.isDraw) {
+        return switch (appModel.drawReason) {
+          DrawReason.insufficientMaterial => strings.Draw_Insufficient_Material,
+          DrawReason.threefoldRepetition => strings.Draw_Threefold_Repetition,
+          DrawReason.fiftyMoveRule => strings.Draw_Fifty_Move_Rule,
+          DrawReason.agreement => strings.Draw_By_Agreement,
+          DrawReason.stalemate || null => strings.Stalemate,
+        };
+      }
+      if (appModel.resigned) {
+        if (appModel.playingWithAI) return strings.You_Resigned;
+        return appModel.turn == Player.player1
+            ? strings.White_Resigned
+            : strings.Black_Resigned;
+      }
       if (appModel.playingWithAI) {
         return appModel.isAIsTurn ? '${strings.You_Win}!' : strings.You_Lose;
       }

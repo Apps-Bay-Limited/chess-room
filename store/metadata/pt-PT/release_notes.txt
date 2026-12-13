@@ -1,4 +1,4 @@
-- Arrasta as peças com maior fluidez e identifica mais facilmente o xeque e o xeque-mate.
-- Inicia uma desforra com um toque e vê as peças capturadas junto aos relógios.
-- Volta a jogar a posição decisiva e compara o teu lance com o sugerido.
-- Ativa os marcadores de alto contraste para lances legais, capturas e xeques.
+- Adicionados incrementos Fischer, Desistir, Propor empate e deteção automática de empate FIDE.
+- Análise de partida melhorada com % de precisão e gráfico de lances, além de Auto-Play e Jogar contra IA daqui.
+- IA mais forte em Médio, Difícil e Extremo, com novos sons para roque, xeque, promoção e fim de jogo.
+- Nova barra de lances SAN em direto, coordenadas guardadas e atalhos de teclado.

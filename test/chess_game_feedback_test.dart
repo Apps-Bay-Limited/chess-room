@@ -53,7 +53,7 @@ void main() {
       );
       expect(sounds.played, isEmpty);
       await _finishGlides(tester);
-      expect(sounds.played, [UiSound.pieceMove, UiSound.pieceMove]);
+      expect(sounds.played, [UiSound.pieceCastle, UiSound.pieceMove]);
     },
   );
 

@@ -33,6 +33,9 @@ class Timers extends StatelessWidget {
     if (game == null) return const SizedBox.shrink();
     final material = MatchMaterial.fromBoard(game.board);
     final showTime = appModel.timeLimit != 0;
+    final hasAnyMaterial =
+        material.hasDetailsFor(Player.player1) ||
+        material.hasDetailsFor(Player.player2);
 
     Widget playerCard(Player side, Duration timeLeft, Color color) {
       return TimerWidget(
@@ -42,7 +45,7 @@ class Timers extends StatelessWidget {
         isActive: !appModel.gameOver && appModel.turn == side,
         activeLabel: strings.Clock_Active,
         showTime: showTime,
-        materialLineHeight: CapturedMaterial.lineHeight,
+        materialLineHeight: hasAnyMaterial ? CapturedMaterial.lineHeight : 0,
         material: material.hasDetailsFor(side)
             ? CapturedMaterial(
                 material: material,

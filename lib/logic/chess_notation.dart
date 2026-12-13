@@ -67,6 +67,44 @@ String moveMetaToSan(MoveMeta meta) {
       '${_checkSuffix(meta)}';
 }
 
+/// Formats [move] in Standard Algebraic Notation (e.g. `Nf3`, `O-O`, `Qxh7#`)
+/// against [board] without mutating the board state.
+String? sanForMove(ChessBoard board, Move move, Player player) {
+  if (move.from < 0 ||
+      move.from >= board.tiles.length ||
+      move.to < 0 ||
+      move.to >= board.tiles.length) {
+    return null;
+  }
+  final piece = board.tiles[move.from];
+  if (piece == null || piece.player != player) return null;
+  final promotion = piece.type == ChessPieceType.pawn &&
+          (tileToRow(move.to) == 0 || tileToRow(move.to) == 7) &&
+          move.promotionType == ChessPieceType.promotion
+      ? ChessPieceType.queen
+      : move.promotionType;
+  final normalized = Move(move.from, move.to, promotionType: promotion);
+  if (!movesForPiece(piece, board).contains(normalized.to)) return null;
+  final meta = push(
+    normalized,
+    board,
+    getMeta: true,
+    promotionType: normalized.promotionType,
+  );
+  try {
+    final defender = oppositePlayer(player);
+    final inCheck = kingInCheck(defender, board);
+    final noLegalMoves = hasNoLegalMoves(defender, board);
+    meta
+      ..isCheck = inCheck && !noLegalMoves
+      ..isCheckmate = noLegalMoves
+      ..isStalemate = noLegalMoves && !inCheck;
+    return moveMetaToSan(meta);
+  } finally {
+    pop(board);
+  }
+}
+
 String buildPgn({
   required List<MoveMeta> moves,
   required DateTime playedAt,
@@ -74,6 +112,7 @@ String buildPgn({
   String white = 'White',
   String black = 'Black',
   String initialFen = standardStartingFen,
+  String? termination,
 }) {
   final date = '${playedAt.year.toString().padLeft(4, '0')}.'
       '${playedAt.month.toString().padLeft(2, '0')}.'
@@ -85,6 +124,8 @@ String buildPgn({
     '[White "${_escapeTag(white)}"]',
     '[Black "${_escapeTag(black)}"]',
     '[Result "$result"]',
+    if (termination != null && termination.isNotEmpty)
+      '[Termination "${_escapeTag(termination)}"]',
     if (initialFen != standardStartingFen) '[SetUp "1"]',
     if (initialFen != standardStartingFen) '[FEN "${_escapeTag(initialFen)}"]',
   ];

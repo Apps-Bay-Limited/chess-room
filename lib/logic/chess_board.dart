@@ -37,6 +37,8 @@ class ChessBoard {
   bool player2KingInCheck = false;
   List<List<Move>> possibleOpenings = List.from(openings);
   int moveCount = 0;
+  int halfmoveClock = 0;
+  int initialFullmoveNumber = 1;
 
   ChessBoard() {
     _addPiecesForPlayer(Player.player1);
@@ -67,6 +69,14 @@ class ChessBoard {
       index++;
     }
   }
+}
+
+enum DrawReason {
+  stalemate,
+  insufficientMaterial,
+  threefoldRepetition,
+  fiftyMoveRule,
+  agreement,
 }
 
 class ChessPosition {
@@ -142,6 +152,16 @@ ChessPosition chessPositionFromFen(String fen) {
   final activePlayer = fields[1] == 'b' ? Player.player2 : Player.player1;
   if (fields.length > 2) _restoreCastlingRights(board, fields[2]);
   if (fields.length > 3) _restoreEnPassant(board, activePlayer, fields[3]);
+  if (fields.length > 4) {
+    final halfmove = int.tryParse(fields[4]);
+    if (halfmove != null && halfmove >= 0) board.halfmoveClock = halfmove;
+  }
+  if (fields.length > 5) {
+    final fullmove = int.tryParse(fields[5]);
+    if (fullmove != null && fullmove >= 1) {
+      board.initialFullmoveNumber = fullmove;
+    }
+  }
   return ChessPosition(board, activePlayer);
 }
 
@@ -177,6 +197,13 @@ void _restoreEnPassant(ChessBoard board, Player player, String square) {
 }
 
 String chessPositionToFen(ChessBoard board, Player activePlayer) {
+  return '${positionRepetitionKey(board, activePlayer)} '
+      '${board.halfmoveClock} 1';
+}
+
+/// Returns the first four FEN fields (placement, active side, castling rights,
+/// en passant target), which uniquely identify a position for repetition rules.
+String positionRepetitionKey(ChessBoard board, Player activePlayer) {
   final ranks = <String>[];
   for (var row = 0; row < 8; row++) {
     final rank = StringBuffer();
@@ -222,7 +249,68 @@ String chessPositionToFen(ChessBoard board, Player activePlayer) {
       ? '${String.fromCharCode(97 + tileToCol(pawn.tile))}'
           '${pawn.player == Player.player1 ? 3 : 6}'
       : '-';
-  return '${ranks.join('/')} $activeColor $rights $enPassant 0 1';
+  return '${ranks.join('/')} $activeColor $rights $enPassant';
+}
+
+/// True when neither side has sufficient material to deliver checkmate:
+/// K vs K, K+B vs K, K+N vs K, or K+B vs K+B with same-colored bishops.
+bool hasInsufficientMaterial(ChessBoard board) {
+  final whiteNonKings = board.player1Pieces
+      .where((piece) => piece.type != ChessPieceType.king)
+      .toList(growable: false);
+  final blackNonKings = board.player2Pieces
+      .where((piece) => piece.type != ChessPieceType.king)
+      .toList(growable: false);
+
+  final totalOther = whiteNonKings.length + blackNonKings.length;
+  if (totalOther == 0) return true;
+  if (totalOther == 1) {
+    final only = whiteNonKings.isNotEmpty
+        ? whiteNonKings.single
+        : blackNonKings.single;
+    return only.type == ChessPieceType.bishop ||
+        only.type == ChessPieceType.knight;
+  }
+  if (whiteNonKings.length == 1 &&
+      blackNonKings.length == 1 &&
+      whiteNonKings.single.type == ChessPieceType.bishop &&
+      blackNonKings.single.type == ChessPieceType.bishop) {
+    final whiteColor =
+        (tileToRow(whiteNonKings.single.tile) +
+            tileToCol(whiteNonKings.single.tile)) %
+        2;
+    final blackColor =
+        (tileToRow(blackNonKings.single.tile) +
+            tileToCol(blackNonKings.single.tile)) %
+        2;
+    return whiteColor == blackColor;
+  }
+  return false;
+}
+
+/// Checks automatic FIDE draw conditions other than stalemate.
+DrawReason? detectAutomaticDraw(
+  ChessBoard board,
+  Player activePlayer, {
+  Iterable<String>? positionHistory,
+}) {
+  if (hasInsufficientMaterial(board)) {
+    return DrawReason.insufficientMaterial;
+  }
+  if (board.halfmoveClock >= 100) {
+    return DrawReason.fiftyMoveRule;
+  }
+  if (positionHistory != null) {
+    final currentKey = positionRepetitionKey(board, activePlayer);
+    var count = 0;
+    for (final key in positionHistory) {
+      if (key == currentKey) {
+        count++;
+        if (count >= 3) return DrawReason.threefoldRepetition;
+      }
+    }
+  }
+  return null;
 }
 
 ChessPieceType _pieceTypeFromFen(String symbol) {
@@ -276,8 +364,15 @@ MoveMeta push(Move move, ChessBoard board,
   var movedPiece =
       board.tiles[move.from]!; // We know this exists when making a move
   var takenPiece = board.tiles[move.to]; // This can be null
-  var mso = MoveStackObject(move, movedPiece, takenPiece, board.enPassantPiece,
-      List.from(board.possibleOpenings));
+  var mso = MoveStackObject(
+    move,
+    movedPiece,
+    takenPiece,
+    board.enPassantPiece,
+    List.from(board.possibleOpenings),
+    previousHalfmoveClock: board.halfmoveClock,
+  );
+  final wasPawnMove = movedPiece.type == ChessPieceType.pawn;
   var meta = MoveMeta(move, mso.movedPiece.player, mso.movedPiece.type);
   if (board.possibleOpenings.isNotEmpty) {
     _filterPossibleOpenings(board, move);
@@ -306,6 +401,11 @@ MoveMeta push(Move move, ChessBoard board,
   if (meta.type == ChessPieceType.pawn && meta.took) {
     meta.rowIsAmbiguous = true;
   }
+  if (wasPawnMove || meta.took || (!mso.castled && mso.takenPiece != null)) {
+    board.halfmoveClock = 0;
+  } else {
+    board.halfmoveClock++;
+  }
   board.moveStack.add(mso);
   board.moveCount++;
   return meta;
@@ -333,6 +433,7 @@ MoveStackObject pop(ChessBoard board) {
       _setTile(mso.enPassantPiece!.tile, mso.enPassantPiece!, board);
     }
   }
+  board.halfmoveClock = mso.previousHalfmoveClock;
   board.moveCount--;
   return mso;
 }

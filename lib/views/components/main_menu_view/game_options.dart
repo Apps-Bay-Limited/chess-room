@@ -31,6 +31,8 @@ class GameOptions extends StatelessWidget {
         TimeLimitPicker(
           selectedTime: appModel.timeLimit,
           setFunc: (value) => appModel.setTimeLimit(value ?? 0),
+          selectedIncrement: appModel.timeIncrement,
+          onIncrementChanged: appModel.setTimeIncrement,
         ),
       ],
     );

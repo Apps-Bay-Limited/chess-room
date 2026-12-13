@@ -1,0 +1,4 @@
+- Aggiunti incrementi Fischer, Abbandona, Offri patta e rilevamento automatico della patta FIDE.
+- Analisi partita potenziata con % di precisione e grafico delle mosse, più Auto-Play e Gioca contro IA da qui.
+- IA più forte su Medio, Difficile ed Estremo, con nuovi suoni per arrocco, scacco, promozione e fine partita.
+- Aggiunti barra mosse SAN dal vivo, coordinate salvate e scorciatoie da tastiera.

@@ -20,82 +20,96 @@ typedef String MessageIfAbsent(String messageStr, List<dynamic> args);
 class MessageLookup extends MessageLookupByLibrary {
   String get localeName => 'fr';
 
-  static String m0(player) => "Pièces prises par les ${player}";
+  static String m0(percent) => "${percent}%";
 
-  static String m1(square) => "Case vide ${square}";
+  static String m1(player) => "Pièces prises par les ${player}";
 
-  static String m2(points) =>
+  static String m2(square) => "Case vide ${square}";
+
+  static String m3(seconds) => "+${seconds}s";
+
+  static String m4(points) =>
       "${Intl.plural(points, one: 'Avance matérielle de 1 point', other: 'Avance matérielle de ${points} points')}";
 
-  static String m3(count) => "${count} min";
+  static String m5(count) => "${count} min";
 
-  static String m4(count) => "${count} coups";
+  static String m6(count) => "${count} coups";
 
-  static String m5(current, total) => "Coup ${current} sur ${total}";
+  static String m7(current, total) => "Coup ${current} sur ${total}";
 
-  static String m6(current, total, side) =>
+  static String m8(current, total, side) =>
       "Coup ${current} sur ${total} : jouez pour les ${side}";
 
-  static String m7(completed, total) =>
+  static String m9(completed, total) =>
       "${completed} ouvertures sur ${total} terminées";
 
-  static String m8(value) => "Perte d’évaluation : ${value} pions";
+  static String m10(value) => "Perte d’évaluation : ${value} pions";
 
-  static String m9(piece, square) => "${piece} en ${square}";
-
-  static String m10(count) =>
-      "${count} parties plus anciennes sont conservées avec Premium.";
-
-  static String m11(count) =>
-      "Il vous reste ${count} exercices gratuits aujourd’hui";
+  static String m11(piece, square) => "${piece} en ${square}";
 
   static String m12(count) =>
+      "${count} parties plus anciennes sont conservées avec Premium.";
+
+  static String m13(count) =>
+      "Il vous reste ${count} exercices gratuits aujourd’hui";
+
+  static String m14(count) =>
       "Il vous reste ${count} analyses gratuites aujourd’hui";
 
-  static String m13(price) => "Débloquer Premium ${price}";
+  static String m15(price) => "Débloquer Premium ${price}";
 
-  static String m14(current, total) => "Problème ${current} sur ${total}";
+  static String m16(current, total) => "Problème ${current} sur ${total}";
 
-  static String m15(piece, support, square) =>
+  static String m17(piece, support, square) =>
       "Fuite empêchée : ${piece} en ${support} contrôle ${square}.";
 
-  static String m16(from, king, target) =>
+  static String m18(from, king, target) =>
       "Depuis ${from}, le cavalier fait échec au roi en ${king} et attaque aussi ${target}.";
 
-  static String m17(line) => "Une solution : ${line}.";
+  static String m19(line) => "Une solution : ${line}.";
 
-  static String m18(square) =>
+  static String m20(square) =>
       "Échec et mat au roi en ${square} : aucune fuite, capture ou interposition légale.";
 
-  static String m19(piece, from, to) => "${piece} : ${from} → ${to}.";
+  static String m21(piece, from, to) => "${piece} : ${from} → ${to}.";
 
-  static String m20(squares) =>
+  static String m22(squares) =>
       "Les pions de la défense en ${squares} bloquent la fuite de leur propre roi.";
 
-  static String m21(square, piece) =>
+  static String m23(square, piece) =>
       "Le pion atteint ${square} et devient ${piece}.";
 
-  static String m22(reply, finish) =>
+  static String m24(reply, finish) =>
       "Après ${reply}, ${finish} fait échec et mat.";
 
-  static String m23(piece, support, square) =>
+  static String m25(piece, support, square) =>
       "Soutien : ${piece} en ${support} protège ${square}.";
 
-  static String m24(count) => "Série : ${count}";
+  static String m26(count) => "Série : ${count}";
 
-  static String m25(completed, total) =>
+  static String m27(completed, total) =>
       "${completed} problèmes sur ${total} terminés";
 
-  static String m26(solved, total) => "${solved} sur ${total} résolus";
+  static String m28(solved, total) => "${solved} sur ${total} résolus";
 
-  static String m27(current, total, classification) =>
+  static String m29(current, total, classification) =>
       "Coup ${current} sur ${total} : ${classification}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "AI_Difficulty": MessageLookupByLibrary.simpleMessage("Difficulté de l’IA"),
     "AI_is_thinking": MessageLookupByLibrary.simpleMessage("L’IA réfléchit"),
+    "Accuracy": MessageLookupByLibrary.simpleMessage("Précision"),
+    "Accuracy_Percent": m0,
+    "Agree_Draw": MessageLookupByLibrary.simpleMessage("Accepter"),
+    "Analyzing_Game": MessageLookupByLibrary.simpleMessage(
+      "Analyse approfondie...",
+    ),
     "Appearance": MessageLookupByLibrary.simpleMessage("Apparence"),
+    "Assists_And_Feedback": MessageLookupByLibrary.simpleMessage(
+      "Aides et retours",
+    ),
+    "Auto_Play": MessageLookupByLibrary.simpleMessage("Lecture auto"),
     "Back": MessageLookupByLibrary.simpleMessage("Retour"),
     "Best_Move": MessageLookupByLibrary.simpleMessage("Meilleur coup"),
     "Biggest_Mistake": MessageLookupByLibrary.simpleMessage(
@@ -104,6 +118,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "Black": MessageLookupByLibrary.simpleMessage("Noirs"),
     "Black_In_Check": MessageLookupByLibrary.simpleMessage(
       "Les Noirs sont en échec",
+    ),
+    "Black_Resigned": MessageLookupByLibrary.simpleMessage(
+      "Les Blancs gagnent · Les Noirs abandonnent",
     ),
     "Black_Wins": MessageLookupByLibrary.simpleMessage("Les Noirs gagnent !"),
     "Blacks_Turn": MessageLookupByLibrary.simpleMessage("Au tour des Noirs"),
@@ -120,9 +137,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "Board_Cue_Capture": MessageLookupByLibrary.simpleMessage("Prise"),
     "Board_Cue_Check": MessageLookupByLibrary.simpleMessage("En échec"),
     "Board_Cue_Legal_Move": MessageLookupByLibrary.simpleMessage("Coup légal"),
+    "Board_Display": MessageLookupByLibrary.simpleMessage(
+      "Affichage du plateau",
+    ),
     "Board_Theme": MessageLookupByLibrary.simpleMessage("Thème du plateau"),
     "Cancel": MessageLookupByLibrary.simpleMessage("Annuler"),
-    "Captured_By_Player": m0,
+    "Captured_By_Player": m1,
     "Chess_Bishop_Rule": MessageLookupByLibrary.simpleMessage(
       "Fou — se déplace d’autant de cases que souhaité en diagonale.",
     ),
@@ -216,9 +236,21 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Done": MessageLookupByLibrary.simpleMessage("Terminé"),
     "Draw": MessageLookupByLibrary.simpleMessage("Partie nulle"),
+    "Draw_By_Agreement": MessageLookupByLibrary.simpleMessage(
+      "Nulle · Accord mutuel",
+    ),
+    "Draw_Fifty_Move_Rule": MessageLookupByLibrary.simpleMessage(
+      "Nulle · Règle des 50 coups",
+    ),
+    "Draw_Insufficient_Material": MessageLookupByLibrary.simpleMessage(
+      "Nulle · Matériel insuffisant",
+    ),
+    "Draw_Threefold_Repetition": MessageLookupByLibrary.simpleMessage(
+      "Nulle · Triple répétition",
+    ),
     "Easy": MessageLookupByLibrary.simpleMessage("Facile"),
     "Easy_Unit": MessageLookupByLibrary.simpleMessage("Easy Unit"),
-    "Empty_Square": m1,
+    "Empty_Square": m2,
     "Export_PGN": MessageLookupByLibrary.simpleMessage("Copier le PGN"),
     "Extreme": MessageLookupByLibrary.simpleMessage("Extrême"),
     "Falling_Block_Puzzle": MessageLookupByLibrary.simpleMessage(
@@ -291,6 +323,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Inaccuracy_Explanation": MessageLookupByLibrary.simpleMessage(
       "Ce coup cède une petite partie de l’avantage de la position.",
     ),
+    "Increment_Seconds": m3,
     "Instant_Face": MessageLookupByLibrary.simpleMessage("Instant Face"),
     "Last_Move": MessageLookupByLibrary.simpleMessage("Dernier coup"),
     "Local_Data_Unavailable": MessageLookupByLibrary.simpleMessage(
@@ -304,23 +337,28 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Mate_In_One": MessageLookupByLibrary.simpleMessage("Mat en un"),
     "Mate_In_Two": MessageLookupByLibrary.simpleMessage("Mat en deux coups"),
-    "Material_Advantage": m2,
+    "Material_Advantage": m4,
     "Medium": MessageLookupByLibrary.simpleMessage("Moyen"),
     "Metronome_Go": MessageLookupByLibrary.simpleMessage("Metronome Go"),
     "Minesweeper_Go": MessageLookupByLibrary.simpleMessage("Minesweeper Go"),
     "Mint_Translate": MessageLookupByLibrary.simpleMessage("Mint Translate"),
-    "Minute_Count": m3,
+    "Minute_Count": m5,
     "Mistake": MessageLookupByLibrary.simpleMessage("Erreur"),
     "Mistake_Explanation": MessageLookupByLibrary.simpleMessage(
       "Un coup plus fort aurait conservé une position nettement meilleure.",
     ),
     "Money_Tracker": MessageLookupByLibrary.simpleMessage("Suivi des dépenses"),
     "More_Apps": MessageLookupByLibrary.simpleMessage("Plus d’applications"),
-    "Move_Count": m4,
-    "Move_Of": m5,
+    "Move_Count": m6,
+    "Move_History": MessageLookupByLibrary.simpleMessage("Liste des coups"),
+    "Move_History_Description": MessageLookupByLibrary.simpleMessage(
+      "Afficher les coups joués en bandeau pendant la partie.",
+    ),
+    "Move_Of": m7,
     "Next": MessageLookupByLibrary.simpleMessage("Suivant"),
     "Next_Move": MessageLookupByLibrary.simpleMessage("Coup suivant"),
     "Next_Puzzle": MessageLookupByLibrary.simpleMessage("Problème suivant"),
+    "No_Increment": MessageLookupByLibrary.simpleMessage("Aucun"),
     "No_Limit": MessageLookupByLibrary.simpleMessage("Aucune limite"),
     "No_Saved_Games": MessageLookupByLibrary.simpleMessage(
       "Les parties terminées et importées apparaîtront ici.",
@@ -328,6 +366,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "Not_Now": MessageLookupByLibrary.simpleMessage("Pas maintenant"),
     "Novels_Hub": MessageLookupByLibrary.simpleMessage(
       "Bibliothèque de romans",
+    ),
+    "Offer_Draw": MessageLookupByLibrary.simpleMessage("Proposer nulle"),
+    "Offer_Draw_Message": MessageLookupByLibrary.simpleMessage(
+      "Met fin à la partie en cours par une nulle.",
+    ),
+    "Offer_Draw_Title": MessageLookupByLibrary.simpleMessage(
+      "Conclure une partie nulle ?",
     ),
     "Onlynote": MessageLookupByLibrary.simpleMessage("Onlynote"),
     "Opening_Complete": MessageLookupByLibrary.simpleMessage(
@@ -343,7 +388,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Opening_London_Description": MessageLookupByLibrary.simpleMessage(
       "Construisez une position solide avec le fou de cases noires hors de la chaîne de pions.",
     ),
-    "Opening_Move_Prompt": m6,
+    "Opening_Move_Prompt": m8,
     "Opening_Queens_Gambit": MessageLookupByLibrary.simpleMessage(
       "Gambit dame",
     ),
@@ -371,7 +416,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Opening_Try_Again": MessageLookupByLibrary.simpleMessage(
       "Ce coup ne fait pas partie de cette variante. Réessayez.",
     ),
-    "Openings_Completed_Count": m7,
+    "Openings_Completed_Count": m9,
     "PGN_Copied": MessageLookupByLibrary.simpleMessage(
       "PGN copié dans le presse-papiers.",
     ),
@@ -382,7 +427,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Ce PGN n’a pas pu être importé.",
     ),
     "Paste_PGN": MessageLookupByLibrary.simpleMessage("Collez une partie PGN"),
-    "Pawns_Lost": m8,
+    "Pause_Replay": MessageLookupByLibrary.simpleMessage("Pause"),
+    "Pawns_Lost": m10,
     "Pick_Your_Side": MessageLookupByLibrary.simpleMessage(
       "Choisissez votre camp",
     ),
@@ -392,7 +438,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Piece_Black_Pawn": MessageLookupByLibrary.simpleMessage("Pion noir"),
     "Piece_Black_Queen": MessageLookupByLibrary.simpleMessage("Dame noire"),
     "Piece_Black_Rook": MessageLookupByLibrary.simpleMessage("Tour noire"),
-    "Piece_On_Square": m9,
+    "Piece_On_Square": m11,
     "Piece_Set": MessageLookupByLibrary.simpleMessage("Jeu de pièces"),
     "Piece_White_Bishop": MessageLookupByLibrary.simpleMessage("Fou blanc"),
     "Piece_White_King": MessageLookupByLibrary.simpleMessage("Roi blanc"),
@@ -402,6 +448,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "Piece_White_Pawn": MessageLookupByLibrary.simpleMessage("Pion blanc"),
     "Piece_White_Queen": MessageLookupByLibrary.simpleMessage("Dame blanche"),
     "Piece_White_Rook": MessageLookupByLibrary.simpleMessage("Tour blanche"),
+    "Play_Vs_AI_From_Here": MessageLookupByLibrary.simpleMessage(
+      "Jouer contre l’IA à partir d’ici",
+    ),
     "Played_Move": MessageLookupByLibrary.simpleMessage("Coup joué"),
     "Practice_Again": MessageLookupByLibrary.simpleMessage("Recommencer"),
     "Premium": MessageLookupByLibrary.simpleMessage("Premium"),
@@ -438,18 +487,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "Premium_Locked_Board_Theme": MessageLookupByLibrary.simpleMessage(
       "Ce thème de plateau fait partie de Premium.",
     ),
-    "Premium_Locked_History": m10,
+    "Premium_Locked_History": m12,
     "Premium_Locked_Opening": MessageLookupByLibrary.simpleMessage(
       "Ce cours d’ouverture fait partie de Premium.",
     ),
     "Premium_Locked_Piece_Theme": MessageLookupByLibrary.simpleMessage(
       "Ce jeu de pièces fait partie de Premium.",
     ),
-    "Premium_Puzzles_Left": m11,
+    "Premium_Puzzles_Left": m13,
     "Premium_Puzzles_Spent": MessageLookupByLibrary.simpleMessage(
       "Vous avez utilisé les exercices gratuits du jour.",
     ),
-    "Premium_Reviews_Left": m12,
+    "Premium_Reviews_Left": m14,
     "Premium_Reviews_Spent": MessageLookupByLibrary.simpleMessage(
       "Vous avez utilisé les analyses gratuites du jour.",
     ),
@@ -460,7 +509,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Illimité avec Premium",
     ),
     "Premium_Unlock": MessageLookupByLibrary.simpleMessage("Débloquer Premium"),
-    "Premium_Unlock_With_Price": m13,
+    "Premium_Unlock_With_Price": m15,
     "Previous": MessageLookupByLibrary.simpleMessage("Précédent"),
     "Previous_Move": MessageLookupByLibrary.simpleMessage("Coup précédent"),
     "Privacy_Choices": MessageLookupByLibrary.simpleMessage(
@@ -525,28 +574,28 @@ class MessageLookup extends MessageLookupByLibrary {
       "Poursuivez la combinaison",
     ),
     "Puzzle_Medium": MessageLookupByLibrary.simpleMessage("Moyen"),
-    "Puzzle_Number": m14,
-    "Puzzle_Position_Escape": m15,
-    "Puzzle_Position_Fork": m16,
-    "Puzzle_Position_Line": m17,
-    "Puzzle_Position_Mate": m18,
-    "Puzzle_Position_Move": m19,
-    "Puzzle_Position_Pawns": m20,
-    "Puzzle_Position_Promotion": m21,
-    "Puzzle_Position_Reply": m22,
-    "Puzzle_Position_Support": m23,
+    "Puzzle_Number": m16,
+    "Puzzle_Position_Escape": m17,
+    "Puzzle_Position_Fork": m18,
+    "Puzzle_Position_Line": m19,
+    "Puzzle_Position_Mate": m20,
+    "Puzzle_Position_Move": m21,
+    "Puzzle_Position_Pawns": m22,
+    "Puzzle_Position_Promotion": m23,
+    "Puzzle_Position_Reply": m24,
+    "Puzzle_Position_Support": m25,
     "Puzzle_Practice_Next": MessageLookupByLibrary.simpleMessage(
       "Continuer à s’entraîner",
     ),
     "Puzzle_Solved": MessageLookupByLibrary.simpleMessage(
       "Le problème du jour est terminé.",
     ),
-    "Puzzle_Streak": m24,
+    "Puzzle_Streak": m26,
     "Puzzle_Why_This_Works": MessageLookupByLibrary.simpleMessage(
       "Pourquoi cela fonctionne",
     ),
-    "Puzzles_Completed_Count": m25,
-    "Puzzles_Solved": m26,
+    "Puzzles_Completed_Count": m27,
+    "Puzzles_Solved": m28,
     "Quick_Play": MessageLookupByLibrary.simpleMessage("Partie rapide"),
     "Quick_Play_Description": MessageLookupByLibrary.simpleMessage(
       "Affrontez l’IA avec vos derniers réglages",
@@ -563,6 +612,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "Votre partie inachevée sera remplacée.",
     ),
     "Replay": MessageLookupByLibrary.simpleMessage("Rejouer"),
+    "Resign": MessageLookupByLibrary.simpleMessage("Abandonner"),
+    "Resign_Game_Message": MessageLookupByLibrary.simpleMessage(
+      "Cela met fin à la partie et l’enregistre comme une défaite.",
+    ),
+    "Resign_Game_Title": MessageLookupByLibrary.simpleMessage(
+      "Abandonner cette partie ?",
+    ),
     "Restore_Not_Found": MessageLookupByLibrary.simpleMessage(
       "Aucun achat Premium antérieur n’a été trouvé.",
     ),
@@ -577,7 +633,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Rejouer le moment décisif",
     ),
     "Review_Game": MessageLookupByLibrary.simpleMessage("Analyser la partie"),
-    "Review_Move_Title": m27,
+    "Review_Move_Title": m29,
     "Saving_Ambulance": MessageLookupByLibrary.simpleMessage(
       "Sauver l’ambulance",
     ),
@@ -617,6 +673,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Theme_Queen_Net": MessageLookupByLibrary.simpleMessage("Mat à la dame"),
     "Theme_Rook_Mate": MessageLookupByLibrary.simpleMessage("Mat à la tour"),
+    "Time_Increment": MessageLookupByLibrary.simpleMessage("Incrément"),
     "Time_Limit": MessageLookupByLibrary.simpleMessage("Limite de temps"),
     "Tip": MessageLookupByLibrary.simpleMessage("Suggérer un coup"),
     "Tip_Button": MessageLookupByLibrary.simpleMessage("Bouton de suggestion"),
@@ -660,6 +717,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "White_In_Check": MessageLookupByLibrary.simpleMessage(
       "Les Blancs sont en échec",
     ),
+    "White_Resigned": MessageLookupByLibrary.simpleMessage(
+      "Les Noirs gagnent · Les Blancs abandonnent",
+    ),
     "White_Wins": MessageLookupByLibrary.simpleMessage("Les Blancs gagnent !"),
     "Whites_Turn": MessageLookupByLibrary.simpleMessage("Au tour des Blancs"),
     "World_Weather_Live": MessageLookupByLibrary.simpleMessage(
@@ -667,6 +727,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Yes_Habit": MessageLookupByLibrary.simpleMessage("Yes Habit"),
     "You_Lose": MessageLookupByLibrary.simpleMessage("Vous avez perdu"),
+    "You_Resigned": MessageLookupByLibrary.simpleMessage("Vous avez abandonné"),
     "You_Win": MessageLookupByLibrary.simpleMessage("Vous avez gagné"),
     "Your_Move": MessageLookupByLibrary.simpleMessage("Votre coup"),
     "Your_Turn": MessageLookupByLibrary.simpleMessage("À vous de jouer"),

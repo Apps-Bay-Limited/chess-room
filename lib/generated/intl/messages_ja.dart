@@ -20,78 +20,89 @@ typedef String MessageIfAbsent(String messageStr, List<dynamic> args);
 class MessageLookup extends MessageLookupByLibrary {
   String get localeName => 'ja';
 
-  static String m0(player) => "${player}が取った駒";
+  static String m0(percent) => "${percent}%";
 
-  static String m1(square) => "空きマス ${square}";
+  static String m1(player) => "${player}が取った駒";
 
-  static String m2(points) => "駒得 ${points} 点";
+  static String m2(square) => "空きマス ${square}";
 
-  static String m3(count) => "${count}分";
+  static String m3(seconds) => "+${seconds}秒";
 
-  static String m4(count) => "${count}手";
+  static String m4(points) => "駒得 ${points} 点";
 
-  static String m5(current, total) => "${total}手中${current}手目";
+  static String m5(count) => "${count}分";
 
-  static String m6(current, total, side) =>
+  static String m6(count) => "${count}手";
+
+  static String m7(current, total) => "${total}手中${current}手目";
+
+  static String m8(current, total, side) =>
       "${total}手中${current}手目：${side}を指してください";
 
-  static String m7(completed, total) => "オープニング ${total} 件中 ${completed} 件完了";
+  static String m9(completed, total) => "オープニング ${total} 件中 ${completed} 件完了";
 
-  static String m8(value) => "${value}ポーン分の評価値を失いました";
+  static String m10(value) => "${value}ポーン分の評価値を失いました";
 
-  static String m9(piece, square) => "${square}の${piece}";
+  static String m11(piece, square) => "${square}の${piece}";
 
-  static String m10(count) => "過去の対局 ${count} 件はプレミアムで表示できます。";
+  static String m12(count) => "過去の対局 ${count} 件はプレミアムで表示できます。";
 
-  static String m11(count) => "今日の無料問題は残り ${count} 問";
+  static String m13(count) => "今日の無料問題は残り ${count} 問";
 
-  static String m12(count) => "今日の無料レビューは残り ${count} 回";
+  static String m14(count) => "今日の無料レビューは残り ${count} 回";
 
-  static String m13(price) => "プレミアムを解除 ${price}";
+  static String m15(price) => "プレミアムを解除 ${price}";
 
-  static String m14(current, total) => "${total}問中${current}問目";
+  static String m16(current, total) => "${total}問中${current}問目";
 
-  static String m15(piece, support, square) =>
+  static String m17(piece, support, square) =>
       "逃げ道を封鎖：${support}の${piece}が${square}を押さえています。";
 
-  static String m16(from, king, target) =>
+  static String m18(from, king, target) =>
       "${from}のナイトが${king}のキングにチェックし、同時に${target}も攻撃します。";
 
-  static String m17(line) => "解答例：${line}。";
+  static String m19(line) => "解答例：${line}。";
 
-  static String m18(square) =>
+  static String m20(square) =>
       "${square}のキングはチェックメイトです。逃げる、取る、間に駒を置く、いずれの合法手もありません。";
 
-  static String m19(piece, from, to) => "${piece}：${from} → ${to}。";
+  static String m21(piece, from, to) => "${piece}：${from} → ${to}。";
 
-  static String m20(squares) => "守る側の${squares}のポーンが、自分のキングの逃げ道をふさいでいます。";
+  static String m22(squares) => "守る側の${squares}のポーンが、自分のキングの逃げ道をふさいでいます。";
 
-  static String m21(square, piece) => "ポーンが${square}に到達し、${piece}に昇格します。";
+  static String m23(square, piece) => "ポーンが${square}に到達し、${piece}に昇格します。";
 
-  static String m22(reply, finish) => "${reply}に対し、${finish}でチェックメイトです。";
+  static String m24(reply, finish) => "${reply}に対し、${finish}でチェックメイトです。";
 
-  static String m23(piece, support, square) =>
+  static String m25(piece, support, square) =>
       "支え：${support}の${piece}が${square}を守っています。";
 
-  static String m24(count) => "連続正解：${count}";
+  static String m26(count) => "連続正解：${count}";
 
-  static String m25(completed, total) => "パズル ${total} 問中 ${completed} 問完了";
+  static String m27(completed, total) => "パズル ${total} 問中 ${completed} 問完了";
 
-  static String m26(solved, total) => "${total}問中${solved}問クリア";
+  static String m28(solved, total) => "${total}問中${solved}問クリア";
 
-  static String m27(current, total, classification) =>
+  static String m29(current, total, classification) =>
       "${total}手中${current}手目：${classification}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "AI_Difficulty": MessageLookupByLibrary.simpleMessage("AIの強さ"),
     "AI_is_thinking": MessageLookupByLibrary.simpleMessage("AIが考えています"),
+    "Accuracy": MessageLookupByLibrary.simpleMessage("精度"),
+    "Accuracy_Percent": m0,
+    "Agree_Draw": MessageLookupByLibrary.simpleMessage("合意する"),
+    "Analyzing_Game": MessageLookupByLibrary.simpleMessage("詳しく解析中..."),
     "Appearance": MessageLookupByLibrary.simpleMessage("外観"),
+    "Assists_And_Feedback": MessageLookupByLibrary.simpleMessage("アシスト・サウンド"),
+    "Auto_Play": MessageLookupByLibrary.simpleMessage("自動再生"),
     "Back": MessageLookupByLibrary.simpleMessage("戻る"),
     "Best_Move": MessageLookupByLibrary.simpleMessage("最善手"),
     "Biggest_Mistake": MessageLookupByLibrary.simpleMessage("最大のミス"),
     "Black": MessageLookupByLibrary.simpleMessage("黒"),
     "Black_In_Check": MessageLookupByLibrary.simpleMessage("黒のキングにチェック"),
+    "Black_Resigned": MessageLookupByLibrary.simpleMessage("白の勝ち · 黒が投了"),
     "Black_Wins": MessageLookupByLibrary.simpleMessage("黒の勝ち！"),
     "Blacks_Turn": MessageLookupByLibrary.simpleMessage("黒の番"),
     "Blunder": MessageLookupByLibrary.simpleMessage("大悪手"),
@@ -105,9 +116,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "Board_Cue_Capture": MessageLookupByLibrary.simpleMessage("駒取り"),
     "Board_Cue_Check": MessageLookupByLibrary.simpleMessage("チェック中"),
     "Board_Cue_Legal_Move": MessageLookupByLibrary.simpleMessage("合法手"),
+    "Board_Display": MessageLookupByLibrary.simpleMessage("盤面表示"),
     "Board_Theme": MessageLookupByLibrary.simpleMessage("盤テーマ"),
     "Cancel": MessageLookupByLibrary.simpleMessage("キャンセル"),
-    "Captured_By_Player": m0,
+    "Captured_By_Player": m1,
     "Chess_Bishop_Rule": MessageLookupByLibrary.simpleMessage(
       "ビショップ — 斜めに好きなだけ動けます。",
     ),
@@ -185,9 +197,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "Delete_Game_Title": MessageLookupByLibrary.simpleMessage("この対局を削除しますか？"),
     "Done": MessageLookupByLibrary.simpleMessage("完了"),
     "Draw": MessageLookupByLibrary.simpleMessage("引き分け"),
+    "Draw_By_Agreement": MessageLookupByLibrary.simpleMessage("引き分け · 合意"),
+    "Draw_Fifty_Move_Rule": MessageLookupByLibrary.simpleMessage(
+      "引き分け · 50手ルール",
+    ),
+    "Draw_Insufficient_Material": MessageLookupByLibrary.simpleMessage(
+      "引き分け · 戦力不足",
+    ),
+    "Draw_Threefold_Repetition": MessageLookupByLibrary.simpleMessage(
+      "引き分け · 同形三復",
+    ),
     "Easy": MessageLookupByLibrary.simpleMessage("かんたん"),
     "Easy_Unit": MessageLookupByLibrary.simpleMessage("Easy Unit"),
-    "Empty_Square": m1,
+    "Empty_Square": m2,
     "Export_PGN": MessageLookupByLibrary.simpleMessage("PGNをコピー"),
     "Extreme": MessageLookupByLibrary.simpleMessage("最強"),
     "Falling_Block_Puzzle": MessageLookupByLibrary.simpleMessage("落ちものブロックパズル"),
@@ -240,6 +262,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Inaccuracy_Explanation": MessageLookupByLibrary.simpleMessage(
       "この手は局面の優位性を少し失います。",
     ),
+    "Increment_Seconds": m3,
     "Instant_Face": MessageLookupByLibrary.simpleMessage("Instant Face"),
     "Last_Move": MessageLookupByLibrary.simpleMessage("最後の手"),
     "Local_Data_Unavailable": MessageLookupByLibrary.simpleMessage(
@@ -251,29 +274,39 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Mate_In_One": MessageLookupByLibrary.simpleMessage("1手詰め"),
     "Mate_In_Two": MessageLookupByLibrary.simpleMessage("2手でメイト"),
-    "Material_Advantage": m2,
+    "Material_Advantage": m4,
     "Medium": MessageLookupByLibrary.simpleMessage("ふつう"),
     "Metronome_Go": MessageLookupByLibrary.simpleMessage("Metronome Go"),
     "Minesweeper_Go": MessageLookupByLibrary.simpleMessage("Minesweeper Go"),
     "Mint_Translate": MessageLookupByLibrary.simpleMessage("Mint Translate"),
-    "Minute_Count": m3,
+    "Minute_Count": m5,
     "Mistake": MessageLookupByLibrary.simpleMessage("ミス"),
     "Mistake_Explanation": MessageLookupByLibrary.simpleMessage(
       "より強い手なら、はるかに良い局面を維持できました。",
     ),
     "Money_Tracker": MessageLookupByLibrary.simpleMessage("家計簿"),
     "More_Apps": MessageLookupByLibrary.simpleMessage("その他のアプリ"),
-    "Move_Count": m4,
-    "Move_Of": m5,
+    "Move_Count": m6,
+    "Move_History": MessageLookupByLibrary.simpleMessage("棋譜リスト"),
+    "Move_History_Description": MessageLookupByLibrary.simpleMessage(
+      "対局中に指し手の履歴をバーで表示します。",
+    ),
+    "Move_Of": m7,
     "Next": MessageLookupByLibrary.simpleMessage("次へ"),
     "Next_Move": MessageLookupByLibrary.simpleMessage("次の手"),
     "Next_Puzzle": MessageLookupByLibrary.simpleMessage("次のパズル"),
+    "No_Increment": MessageLookupByLibrary.simpleMessage("なし"),
     "No_Limit": MessageLookupByLibrary.simpleMessage("無制限"),
     "No_Saved_Games": MessageLookupByLibrary.simpleMessage(
       "完了またはインポートした対局がここに表示されます。",
     ),
     "Not_Now": MessageLookupByLibrary.simpleMessage("今はしない"),
     "Novels_Hub": MessageLookupByLibrary.simpleMessage("小説ライブラリ"),
+    "Offer_Draw": MessageLookupByLibrary.simpleMessage("引き分けを提案"),
+    "Offer_Draw_Message": MessageLookupByLibrary.simpleMessage(
+      "現在の対局を引き分けで終了します。",
+    ),
+    "Offer_Draw_Title": MessageLookupByLibrary.simpleMessage("引き分けに合意しますか？"),
     "Onlynote": MessageLookupByLibrary.simpleMessage("Onlynote"),
     "Opening_Complete": MessageLookupByLibrary.simpleMessage(
       "ライン完了！すべて正しく指せました。",
@@ -286,7 +319,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Opening_London_Description": MessageLookupByLibrary.simpleMessage(
       "黒マスのビショップをポーンチェーンの外に出し、堅実な形を築きます。",
     ),
-    "Opening_Move_Prompt": m6,
+    "Opening_Move_Prompt": m8,
     "Opening_Queens_Gambit": MessageLookupByLibrary.simpleMessage(
       "クイーンズ・ギャンビット",
     ),
@@ -308,12 +341,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "Opening_Try_Again": MessageLookupByLibrary.simpleMessage(
       "この手はトレーニングラインにありません。もう一度お試しください。",
     ),
-    "Openings_Completed_Count": m7,
+    "Openings_Completed_Count": m9,
     "PGN_Copied": MessageLookupByLibrary.simpleMessage("PGNをクリップボードにコピーしました。"),
     "PGN_Imported": MessageLookupByLibrary.simpleMessage("PGNをインポートしました。"),
     "PGN_Invalid": MessageLookupByLibrary.simpleMessage("このPGNはインポートできませんでした。"),
     "Paste_PGN": MessageLookupByLibrary.simpleMessage("PGNの対局を貼り付け"),
-    "Pawns_Lost": m8,
+    "Pause_Replay": MessageLookupByLibrary.simpleMessage("一時停止"),
+    "Pawns_Lost": m10,
     "Pick_Your_Side": MessageLookupByLibrary.simpleMessage("陣営を選択"),
     "Piece_Black_Bishop": MessageLookupByLibrary.simpleMessage("黒のビショップ"),
     "Piece_Black_King": MessageLookupByLibrary.simpleMessage("黒のキング"),
@@ -321,7 +355,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Piece_Black_Pawn": MessageLookupByLibrary.simpleMessage("黒のポーン"),
     "Piece_Black_Queen": MessageLookupByLibrary.simpleMessage("黒のクイーン"),
     "Piece_Black_Rook": MessageLookupByLibrary.simpleMessage("黒のルーク"),
-    "Piece_On_Square": m9,
+    "Piece_On_Square": m11,
     "Piece_Set": MessageLookupByLibrary.simpleMessage("駒デザイン"),
     "Piece_White_Bishop": MessageLookupByLibrary.simpleMessage("白のビショップ"),
     "Piece_White_King": MessageLookupByLibrary.simpleMessage("白のキング"),
@@ -329,6 +363,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Piece_White_Pawn": MessageLookupByLibrary.simpleMessage("白のポーン"),
     "Piece_White_Queen": MessageLookupByLibrary.simpleMessage("白のクイーン"),
     "Piece_White_Rook": MessageLookupByLibrary.simpleMessage("白のルーク"),
+    "Play_Vs_AI_From_Here": MessageLookupByLibrary.simpleMessage("この局面からAIと対局"),
     "Played_Move": MessageLookupByLibrary.simpleMessage("実戦の手"),
     "Practice_Again": MessageLookupByLibrary.simpleMessage("もう一度練習"),
     "Premium": MessageLookupByLibrary.simpleMessage("プレミアム"),
@@ -357,18 +392,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "Premium_Locked_Board_Theme": MessageLookupByLibrary.simpleMessage(
       "この盤テーマはプレミアムの機能です。",
     ),
-    "Premium_Locked_History": m10,
+    "Premium_Locked_History": m12,
     "Premium_Locked_Opening": MessageLookupByLibrary.simpleMessage(
       "この定跡コースはプレミアムの機能です。",
     ),
     "Premium_Locked_Piece_Theme": MessageLookupByLibrary.simpleMessage(
       "この駒デザインはプレミアムの機能です。",
     ),
-    "Premium_Puzzles_Left": m11,
+    "Premium_Puzzles_Left": m13,
     "Premium_Puzzles_Spent": MessageLookupByLibrary.simpleMessage(
       "今日の無料問題を使い切りました。",
     ),
-    "Premium_Reviews_Left": m12,
+    "Premium_Reviews_Left": m14,
     "Premium_Reviews_Spent": MessageLookupByLibrary.simpleMessage(
       "今日の無料レビューを使い切りました。",
     ),
@@ -377,7 +412,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Premium_Unlimited": MessageLookupByLibrary.simpleMessage("プレミアムなら無制限"),
     "Premium_Unlock": MessageLookupByLibrary.simpleMessage("プレミアムを解除"),
-    "Premium_Unlock_With_Price": m13,
+    "Premium_Unlock_With_Price": m15,
     "Previous": MessageLookupByLibrary.simpleMessage("前へ"),
     "Previous_Move": MessageLookupByLibrary.simpleMessage("前の手"),
     "Privacy_Choices": MessageLookupByLibrary.simpleMessage("プライバシー設定"),
@@ -432,22 +467,22 @@ class MessageLookup extends MessageLookupByLibrary {
       "コンビネーションを続けよう",
     ),
     "Puzzle_Medium": MessageLookupByLibrary.simpleMessage("ふつう"),
-    "Puzzle_Number": m14,
-    "Puzzle_Position_Escape": m15,
-    "Puzzle_Position_Fork": m16,
-    "Puzzle_Position_Line": m17,
-    "Puzzle_Position_Mate": m18,
-    "Puzzle_Position_Move": m19,
-    "Puzzle_Position_Pawns": m20,
-    "Puzzle_Position_Promotion": m21,
-    "Puzzle_Position_Reply": m22,
-    "Puzzle_Position_Support": m23,
+    "Puzzle_Number": m16,
+    "Puzzle_Position_Escape": m17,
+    "Puzzle_Position_Fork": m18,
+    "Puzzle_Position_Line": m19,
+    "Puzzle_Position_Mate": m20,
+    "Puzzle_Position_Move": m21,
+    "Puzzle_Position_Pawns": m22,
+    "Puzzle_Position_Promotion": m23,
+    "Puzzle_Position_Reply": m24,
+    "Puzzle_Position_Support": m25,
     "Puzzle_Practice_Next": MessageLookupByLibrary.simpleMessage("練習を続ける"),
     "Puzzle_Solved": MessageLookupByLibrary.simpleMessage("本日のパズルは完了しています。"),
-    "Puzzle_Streak": m24,
+    "Puzzle_Streak": m26,
     "Puzzle_Why_This_Works": MessageLookupByLibrary.simpleMessage("この手が有効な理由"),
-    "Puzzles_Completed_Count": m25,
-    "Puzzles_Solved": m26,
+    "Puzzles_Completed_Count": m27,
+    "Puzzles_Solved": m28,
     "Quick_Play": MessageLookupByLibrary.simpleMessage("クイック対局"),
     "Quick_Play_Description": MessageLookupByLibrary.simpleMessage(
       "前回の設定でAIと対戦",
@@ -462,6 +497,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "中断中の対局は新しい対局に置き換わります。",
     ),
     "Replay": MessageLookupByLibrary.simpleMessage("再生"),
+    "Resign": MessageLookupByLibrary.simpleMessage("投了"),
+    "Resign_Game_Message": MessageLookupByLibrary.simpleMessage(
+      "対局を終了し、敗戦として保存します。",
+    ),
+    "Resign_Game_Title": MessageLookupByLibrary.simpleMessage("この対局を投了しますか？"),
     "Restore_Not_Found": MessageLookupByLibrary.simpleMessage(
       "以前のプレミアムの購入が見つかりませんでした。",
     ),
@@ -472,7 +512,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Retry": MessageLookupByLibrary.simpleMessage("再試行"),
     "Retry_Turning_Point": MessageLookupByLibrary.simpleMessage("分岐点を指し直す"),
     "Review_Game": MessageLookupByLibrary.simpleMessage("対局を振り返る"),
-    "Review_Move_Title": m27,
+    "Review_Move_Title": m29,
     "Saving_Ambulance": MessageLookupByLibrary.simpleMessage("救急車を救え"),
     "Settings": MessageLookupByLibrary.simpleMessage("設定"),
     "Share_Result": MessageLookupByLibrary.simpleMessage("結果を共有"),
@@ -496,6 +536,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Theme_Promotion": MessageLookupByLibrary.simpleMessage("ポーンの昇格"),
     "Theme_Queen_Net": MessageLookupByLibrary.simpleMessage("クイーンでメイト"),
     "Theme_Rook_Mate": MessageLookupByLibrary.simpleMessage("ルークでメイト"),
+    "Time_Increment": MessageLookupByLibrary.simpleMessage("加算秒"),
     "Time_Limit": MessageLookupByLibrary.simpleMessage("制限時間"),
     "Tip": MessageLookupByLibrary.simpleMessage("手を提案"),
     "Tip_Button": MessageLookupByLibrary.simpleMessage("指し手の提案ボタン"),
@@ -529,11 +570,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "We_Play_Piano": MessageLookupByLibrary.simpleMessage("We Play Piano"),
     "White": MessageLookupByLibrary.simpleMessage("白"),
     "White_In_Check": MessageLookupByLibrary.simpleMessage("白のキングにチェック"),
+    "White_Resigned": MessageLookupByLibrary.simpleMessage("黒の勝ち · 白が投了"),
     "White_Wins": MessageLookupByLibrary.simpleMessage("白の勝ち！"),
     "Whites_Turn": MessageLookupByLibrary.simpleMessage("白の番"),
     "World_Weather_Live": MessageLookupByLibrary.simpleMessage("世界の天気ライブ"),
     "Yes_Habit": MessageLookupByLibrary.simpleMessage("Yes Habit"),
     "You_Lose": MessageLookupByLibrary.simpleMessage("あなたの負けです"),
+    "You_Resigned": MessageLookupByLibrary.simpleMessage("投了しました"),
     "You_Win": MessageLookupByLibrary.simpleMessage("あなたの勝ちです"),
     "Your_Move": MessageLookupByLibrary.simpleMessage("あなたの手"),
     "Your_Turn": MessageLookupByLibrary.simpleMessage("あなたの番です"),

@@ -51,6 +51,8 @@ class GameTipButton extends StatelessWidget {
             Flexible(
               child: Text(
                 label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: AppTypography.caption.copyWith(
                   color: color,
                   fontWeight: FontWeight.w600,

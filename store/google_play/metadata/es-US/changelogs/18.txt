@@ -1,0 +1,4 @@
+- Se agregaron incrementos de reloj Fischer, Rendirse, Ofrecer tablas y detección automática de tablas FIDE.
+- Análisis de partida mejorado con % de precisión y gráfica de jugadas, además de reproducción automática y Jugar vs IA desde aquí.
+- IA más fuerte en Medio, Difícil y Extremo, con nuevos sonidos para enroque, jaque, coronación y fin de partida.
+- Nueva barra de jugadas SAN en vivo, coordenadas guardadas y atajos de teclado.

@@ -2575,6 +2575,236 @@ class S {
   String get Piece_Set {
     return Intl.message('Piece set', name: 'Piece_Set', desc: '', args: []);
   }
+
+  /// `Draw · Insufficient material`
+  String get Draw_Insufficient_Material {
+    return Intl.message(
+      'Draw · Insufficient material',
+      name: 'Draw_Insufficient_Material',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Draw · Threefold repetition`
+  String get Draw_Threefold_Repetition {
+    return Intl.message(
+      'Draw · Threefold repetition',
+      name: 'Draw_Threefold_Repetition',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Draw · 50-move rule`
+  String get Draw_Fifty_Move_Rule {
+    return Intl.message(
+      'Draw · 50-move rule',
+      name: 'Draw_Fifty_Move_Rule',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Draw · By agreement`
+  String get Draw_By_Agreement {
+    return Intl.message(
+      'Draw · By agreement',
+      name: 'Draw_By_Agreement',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Resign`
+  String get Resign {
+    return Intl.message('Resign', name: 'Resign', desc: '', args: []);
+  }
+
+  /// `Resign this game?`
+  String get Resign_Game_Title {
+    return Intl.message(
+      'Resign this game?',
+      name: 'Resign_Game_Title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This ends the match and saves it as a loss.`
+  String get Resign_Game_Message {
+    return Intl.message(
+      'This ends the match and saves it as a loss.',
+      name: 'Resign_Game_Message',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `You resigned`
+  String get You_Resigned {
+    return Intl.message(
+      'You resigned',
+      name: 'You_Resigned',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Black wins · White resigned`
+  String get White_Resigned {
+    return Intl.message(
+      'Black wins · White resigned',
+      name: 'White_Resigned',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `White wins · Black resigned`
+  String get Black_Resigned {
+    return Intl.message(
+      'White wins · Black resigned',
+      name: 'Black_Resigned',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Offer draw`
+  String get Offer_Draw {
+    return Intl.message('Offer draw', name: 'Offer_Draw', desc: '', args: []);
+  }
+
+  /// `Agree to a draw?`
+  String get Offer_Draw_Title {
+    return Intl.message(
+      'Agree to a draw?',
+      name: 'Offer_Draw_Title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `End the current match as a draw.`
+  String get Offer_Draw_Message {
+    return Intl.message(
+      'End the current match as a draw.',
+      name: 'Offer_Draw_Message',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Agree`
+  String get Agree_Draw {
+    return Intl.message('Agree', name: 'Agree_Draw', desc: '', args: []);
+  }
+
+  /// `Increment`
+  String get Time_Increment {
+    return Intl.message(
+      'Increment',
+      name: 'Time_Increment',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `+{seconds}s`
+  String Increment_Seconds(Object seconds) {
+    return Intl.message(
+      '+${seconds}s',
+      name: 'Increment_Seconds',
+      desc: '',
+      args: [seconds],
+    );
+  }
+
+  /// `None`
+  String get No_Increment {
+    return Intl.message('None', name: 'No_Increment', desc: '', args: []);
+  }
+
+  /// `Accuracy`
+  String get Accuracy {
+    return Intl.message('Accuracy', name: 'Accuracy', desc: '', args: []);
+  }
+
+  /// `{percent}%`
+  String Accuracy_Percent(Object percent) {
+    return Intl.message(
+      '$percent%',
+      name: 'Accuracy_Percent',
+      desc: '',
+      args: [percent],
+    );
+  }
+
+  /// `Analyzing deeper...`
+  String get Analyzing_Game {
+    return Intl.message(
+      'Analyzing deeper...',
+      name: 'Analyzing_Game',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Move list`
+  String get Move_History {
+    return Intl.message('Move list', name: 'Move_History', desc: '', args: []);
+  }
+
+  /// `Show played moves in a strip during a match.`
+  String get Move_History_Description {
+    return Intl.message(
+      'Show played moves in a strip during a match.',
+      name: 'Move_History_Description',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Auto-play`
+  String get Auto_Play {
+    return Intl.message('Auto-play', name: 'Auto_Play', desc: '', args: []);
+  }
+
+  /// `Pause`
+  String get Pause_Replay {
+    return Intl.message('Pause', name: 'Pause_Replay', desc: '', args: []);
+  }
+
+  /// `Board display`
+  String get Board_Display {
+    return Intl.message(
+      'Board display',
+      name: 'Board_Display',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Assists & feedback`
+  String get Assists_And_Feedback {
+    return Intl.message(
+      'Assists & feedback',
+      name: 'Assists_And_Feedback',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Play vs AI from here`
+  String get Play_Vs_AI_From_Here {
+    return Intl.message(
+      'Play vs AI from here',
+      name: 'Play_Vs_AI_From_Here',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

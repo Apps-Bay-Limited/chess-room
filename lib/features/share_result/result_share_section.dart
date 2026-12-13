@@ -193,7 +193,21 @@ class ResultCard extends StatelessWidget {
 }
 
 String _resultText(AppModel appModel, S strings) {
-  if (appModel.stalemate) return strings.Stalemate;
+  if (appModel.isDraw) {
+    return switch (appModel.drawReason) {
+      DrawReason.insufficientMaterial => strings.Draw_Insufficient_Material,
+      DrawReason.threefoldRepetition => strings.Draw_Threefold_Repetition,
+      DrawReason.fiftyMoveRule => strings.Draw_Fifty_Move_Rule,
+      DrawReason.agreement => strings.Draw_By_Agreement,
+      DrawReason.stalemate || null => strings.Stalemate,
+    };
+  }
+  if (appModel.resigned) {
+    if (appModel.playerCount == 1) return strings.You_Resigned;
+    return appModel.turn == Player.player1
+        ? strings.White_Resigned
+        : strings.Black_Resigned;
+  }
   if (appModel.playerCount == 1) {
     return appModel.isAIsTurn ? '${strings.You_Win}!' : strings.You_Lose;
   }

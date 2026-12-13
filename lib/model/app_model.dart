@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:chess_room/logic/chess_board.dart';
 import 'package:chess_room/logic/chess_game.dart';
 import 'package:chess_room/logic/chess_notation.dart';
 import 'package:chess_room/logic/move_calculation/move_classes/move_meta.dart';
@@ -56,15 +57,19 @@ class AppModel extends ChangeNotifier {
   Player _activeSelectedSide = Player.player1;
   Player _activePlayerSide = Player.player1;
   int _activeTimeLimit = 0;
+  int _activeTimeIncrement = 0;
+  String _activeInitialFen = standardStartingFen;
 
   int playerCount = 1;
   int aiDifficulty = 3;
   Player selectedSide = Player.player1;
   Player playerSide = Player.player1;
   int timeLimit = 0;
+  int timeIncrement = 0;
   String pieceTheme = 'Classic';
   String themeName = 'Green';
   bool showMoveHistory = true;
+  bool showBoardCoordinates = false;
   bool allowUndoRedo = true;
   bool soundEnabled = true;
   bool lowTimeHaptics = false;
@@ -81,6 +86,8 @@ class AppModel extends ChangeNotifier {
   DateTime? _lastTick;
   bool gameOver = false;
   bool stalemate = false;
+  DrawReason? drawReason;
+  bool resigned = false;
   bool promotionRequested = false;
   bool moveListUpdated = false;
   Player turn = Player.player1;
@@ -136,6 +143,12 @@ class AppModel extends ChangeNotifier {
   bool get hasResumableGame => _pendingGame != null;
 
   bool get isGamePaused => _gamePaused;
+
+  bool get isDraw => stalemate || drawReason != null;
+
+  int get activeTimeIncrement => _activeTimeIncrement;
+
+  String get activeInitialFen => _activeInitialFen;
 
   /// Uses the last setup selections rather than the settings of a restored
   /// match. Preparing a new match leaves its unfinished-game save untouched.
@@ -281,6 +294,28 @@ class AppModel extends ChangeNotifier {
     _startNewGame(context, notify: notify);
   }
 
+  /// Starts a single-player match against the AI from an arbitrary FEN
+  /// position (e.g. "Play vs AI from here" in Game Replay).
+  void startFromPosition(
+    BuildContext context, {
+    required String fen,
+    bool notify = true,
+  }) {
+    final position = chessPositionFromFen(fen);
+    position.board.possibleOpenings = [];
+    playerCount = 1;
+    selectedSide = position.activePlayer;
+    playerSide = position.activePlayer;
+    _startNewGame(
+      context,
+      notify: notify,
+      keepAssignedSide: true,
+      initialBoard: position.board,
+      initialTurn: position.activePlayer,
+      initialFen: fen,
+    );
+  }
+
   bool rematch(BuildContext context, ChessGame finishedGame) {
     if (_disposed ||
         !context.mounted ||
@@ -296,6 +331,7 @@ class AppModel extends ChangeNotifier {
     selectedSide = _activeSelectedSide;
     playerSide = _activePlayerSide;
     timeLimit = _activeTimeLimit;
+    timeIncrement = _activeTimeIncrement;
     _startNewGame(context, keepAssignedSide: true);
     return true;
   }
@@ -304,6 +340,9 @@ class AppModel extends ChangeNotifier {
     BuildContext context, {
     bool notify = true,
     bool keepAssignedSide = false,
+    ChessBoard? initialBoard,
+    Player initialTurn = Player.player1,
+    String initialFen = standardStartingFen,
   }) {
     _gameRevision++;
     game?.cancelAIMove();
@@ -314,6 +353,8 @@ class AppModel extends ChangeNotifier {
         '${Random.secure().nextInt(1 << 32)}';
     gameOver = false;
     stalemate = false;
+    drawReason = null;
+    resigned = false;
     moveMetaList = [];
     moveReviewRecords = [];
     player1TimeLeft = Duration(minutes: timeLimit);
@@ -322,13 +363,13 @@ class AppModel extends ChangeNotifier {
       playerSide =
           Random.secure().nextInt(2) == 0 ? Player.player1 : Player.player2;
     }
-    // White always starts, including when the human chooses Black.
-    turn = Player.player1;
+    turn = initialTurn;
+    _activeInitialFen = initialFen;
     _captureActiveSettings();
     _gamePaused = false;
     _gameSessionActive = true;
     promotionRequested = false;
-    final nextGame = ChessGame(this, context);
+    final nextGame = ChessGame(this, context, restoredBoard: initialBoard);
     game = nextGame;
     _startTimer();
     nextGame.startAIIfNeeded();
@@ -350,6 +391,7 @@ class AppModel extends ChangeNotifier {
     _activeSelectedSide = selectedSide;
     _activePlayerSide = playerSide;
     _activeTimeLimit = timeLimit;
+    _activeTimeIncrement = timeLimit > 0 ? timeIncrement : 0;
   }
 
   Future<bool> resumeGame(BuildContext context) async {
@@ -369,6 +411,8 @@ class AppModel extends ChangeNotifier {
       selectedSide = saved.selectedSide;
       playerSide = saved.playerSide;
       timeLimit = saved.timeLimit;
+      timeIncrement = saved.timeIncrement;
+      _activeInitialFen = saved.initialFen;
       _captureActiveSettings();
       turn = saved.turn;
       player1TimeLeft = Duration(milliseconds: saved.whiteTimeMs);
@@ -378,6 +422,8 @@ class AppModel extends ChangeNotifier {
       moveListUpdated = true;
       gameOver = false;
       stalemate = false;
+      drawReason = null;
+      resigned = false;
       _currentGameSaved = false;
       promotionRequested = restored.promotionPending;
       _gamePaused = true;
@@ -473,9 +519,11 @@ class AppModel extends ChangeNotifier {
       selectedSide: _activeSelectedSide,
       playerSide: _activePlayerSide,
       timeLimit: _activeTimeLimit,
+      timeIncrement: _activeTimeIncrement,
       turn: turn,
       whiteTimeMs: player1TimeLeft.inMilliseconds,
       blackTimeMs: player2TimeLeft.inMilliseconds,
+      initialFen: _activeInitialFen,
       moves: current.board.moveStack
           .map(InProgressGame.copyStackMove)
           .toList(growable: false),
@@ -529,9 +577,13 @@ class AppModel extends ChangeNotifier {
     }
   }
 
-  void endGame({bool playHaptic = true}) {
-    if (!gameOver && playHaptic) {
+  void endGame({bool playHaptic = true, bool playSound = true}) {
+    final newlyEnded = !gameOver;
+    if (newlyEnded && playHaptic) {
       HapticFeedback.heavyImpact();
+    }
+    if (newlyEnded && playSound) {
+      playUiSound(UiSound.gameOver);
     }
     gameOver = true;
     timer?.cancel();
@@ -547,10 +599,34 @@ class AppModel extends ChangeNotifier {
     });
   }
 
+  /// Ends the current match by resignation for the human player (1P) or active
+  /// side (2P), recording the completed game in history.
+  void resign() {
+    if (_disposed || game == null || gameOver) return;
+    _gamePaused = false;
+    drawReason = null;
+    stalemate = false;
+    resigned = true;
+    if (playingWithAI) {
+      turn = playerSide;
+    }
+    endGame();
+  }
+
+  /// Ends the current match as a draw by mutual agreement.
+  void agreeDraw() {
+    if (_disposed || game == null || gameOver) return;
+    _gamePaused = false;
+    resigned = false;
+    stalemate = false;
+    drawReason = DrawReason.agreement;
+    endGame();
+  }
+
   Future<void> _saveCurrentGame() async {
     if (_currentGameSaved || moveMetaList.isEmpty) return;
     _currentGameSaved = true;
-    final result = stalemate
+    final result = isDraw
         ? SavedGameResult.draw
         : turn == Player.player2
             ? SavedGameResult.whiteWin
@@ -562,19 +638,22 @@ class AppModel extends ChangeNotifier {
     final black = _activePlayerCount == 1 && _activePlayerSide == Player.player1
         ? 'Chess Room AI'
         : 'Player';
+    final termination = _pgnTermination();
     final pgn = buildPgn(
       moves: moveMetaList,
       playedAt: playedAt,
       result: savedGameResultToPgn(result),
       white: white,
       black: black,
+      initialFen: _activeInitialFen,
+      termination: termination,
     );
     final gameRecord = SavedGame(
       id: _currentGameId,
       playedAt: playedAt,
       result: result,
       pgn: pgn,
-      initialFen: standardStartingFen,
+      initialFen: _activeInitialFen,
       moves: (game?.board.moveStack.map(InProgressGame.copyStackMove) ??
               moveMetaList.map((meta) => meta.move))
           .map(moveToUci)
@@ -589,10 +668,31 @@ class AppModel extends ChangeNotifier {
     }
   }
 
+  String _pgnTermination() {
+    if (resigned) return 'Resignation';
+    if (isDraw) {
+      return switch (drawReason) {
+        DrawReason.insufficientMaterial => 'Insufficient material',
+        DrawReason.threefoldRepetition => 'Threefold repetition',
+        DrawReason.fiftyMoveRule => '50-move rule',
+        DrawReason.agreement => 'Draw by agreement',
+        DrawReason.stalemate || null => 'Stalemate',
+      };
+    }
+    if (_activeTimeLimit > 0 &&
+        (player1TimeLeft == Duration.zero ||
+            player2TimeLeft == Duration.zero)) {
+      return 'Time forfeit';
+    }
+    return 'Normal';
+  }
+
   void undoEndGame() {
     final wasGameOver = gameOver;
     gameOver = false;
     stalemate = false;
+    drawReason = null;
+    resigned = false;
     _currentGameSaved = false;
     if (wasGameOver && _gameSessionActive && !_gamePaused) _startTimer();
     notifyListeners();
@@ -610,10 +710,24 @@ class AppModel extends ChangeNotifier {
         identical(game, expectedGame);
   }
 
-  void changeTurn({bool afterTerminalMove = false}) {
+  void changeTurn({
+    bool afterTerminalMove = false,
+    bool addIncrement = false,
+  }) {
     final advanceFromTerminalMove = gameOver && afterTerminalMove;
     _tickClock();
     if (gameOver && !advanceFromTerminalMove) return;
+    if (addIncrement &&
+        !gameOver &&
+        _activeTimeLimit > 0 &&
+        _activeTimeIncrement > 0) {
+      final bonus = Duration(seconds: _activeTimeIncrement);
+      if (turn == Player.player1) {
+        player1TimeLeft += bonus;
+      } else {
+        player2TimeLeft += bonus;
+      }
+    }
     turn = oppositePlayer(turn);
     notifyListeners();
   }
@@ -645,7 +759,18 @@ class AppModel extends ChangeNotifier {
 
   void setTimeLimit(int duration) {
     timeLimit = duration;
+    if (duration == 0) {
+      timeIncrement = 0;
+      unawaited(_persistGameOption('timeIncrement', 0));
+    }
     unawaited(_persistGameOption('timeLimit', duration));
+    notifyListeners();
+  }
+
+  void setTimeIncrement(int seconds) {
+    final clamped = seconds.clamp(0, 60);
+    timeIncrement = clamped;
+    unawaited(_persistGameOption('timeIncrement', clamped));
     notifyListeners();
   }
 
@@ -693,6 +818,14 @@ class AppModel extends ChangeNotifier {
     showMoveHistory = show;
     prefs.setBool('showMoveHistory', show);
     notifyListeners();
+  }
+
+  Future<void> setShowBoardCoordinates(bool show) async {
+    if (_disposed) return;
+    showBoardCoordinates = show;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('showBoardCoordinates', show);
   }
 
   void setSoundEnabled(bool enabled) async {
@@ -776,6 +909,7 @@ class AppModel extends ChangeNotifier {
     themeName = prefs.getString('themeName') ?? 'AppsBay';
     pieceTheme = prefs.getString('pieceTheme') ?? 'Classic';
     showMoveHistory = prefs.getBool('showMoveHistory') ?? true;
+    showBoardCoordinates = prefs.getBool('showBoardCoordinates') ?? false;
     soundEnabled = prefs.getBool('soundEnabled') ?? true;
     lowTimeHaptics = prefs.getBool('lowTimeHaptics') ?? false;
     highContrastBoardCues = prefs.getBool('highContrastBoardCues') ?? false;
@@ -798,6 +932,11 @@ class AppModel extends ChangeNotifier {
     if (selectedSide != Player.random) playerSide = selectedSide;
     final minutes = prefs.get('timeLimit');
     timeLimit = minutes is int && minutes >= 0 && minutes <= 90 ? minutes : 0;
+    final increment = prefs.get('timeIncrement');
+    timeIncrement =
+        timeLimit > 0 && increment is int && increment >= 0 && increment <= 60
+            ? increment
+            : 0;
   }
 
   void update() {

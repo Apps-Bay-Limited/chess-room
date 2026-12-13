@@ -1,0 +1,4 @@
+- Fischer-Zeitinkremente, Aufgeben, Remis anbieten und automatische FIDE-Remis-Erkennung hinzugefügt.
+- Spielanalyse mit Genauigkeits-% und Zugqualitäts-Verlauf erweitert, plus Auto-Play und Ab hier gegen KI spielen.
+- Stärkere KI auf Mittel, Schwer und Extrem sowie neue Sounds für Rochade, Schach, Umwandlung und Spielende.
+- Live-SAN-Zugleiste, gespeicherte Brettkoordinaten und Tastaturkürzel ergänzt.

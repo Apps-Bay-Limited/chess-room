@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:chess_room/logic/chess_board.dart';
+import 'package:chess_room/logic/chess_notation.dart';
 import 'package:chess_room/logic/chess_piece.dart';
 import 'package:chess_room/logic/move_calculation/move_calculation.dart';
 import 'package:chess_room/logic/move_calculation/move_classes/move.dart';
@@ -19,9 +20,11 @@ class InProgressGame {
   final Player selectedSide;
   final Player playerSide;
   final int timeLimit;
+  final int timeIncrement;
   final Player turn;
   final int whiteTimeMs;
   final int blackTimeMs;
+  final String initialFen;
   final List<Move> moves;
   final List<Move> redoMoves;
   final List<MoveReviewRecord> reviews;
@@ -33,9 +36,11 @@ class InProgressGame {
     required this.selectedSide,
     required this.playerSide,
     required this.timeLimit,
+    this.timeIncrement = 0,
     required this.turn,
     required this.whiteTimeMs,
     required this.blackTimeMs,
+    this.initialFen = standardStartingFen,
     required this.moves,
     required this.redoMoves,
     required this.reviews,
@@ -56,9 +61,11 @@ class InProgressGame {
         'selectedSide': selectedSide.name,
         'playerSide': playerSide.name,
         'timeLimit': timeLimit,
+        'timeIncrement': timeIncrement,
         'turn': turn.name,
         'whiteTimeMs': whiteTimeMs,
         'blackTimeMs': blackTimeMs,
+        if (initialFen != standardStartingFen) 'initialFen': initialFen,
         'moves': moves.map(_encodeMove).toList(),
         'redoMoves': redoMoves.map(_encodeMove).toList(),
         'reviews': reviews.map((review) => review.toJson()).toList(),
@@ -75,9 +82,11 @@ class InProgressGame {
       selectedSide: Player.values.byName(json['selectedSide']! as String),
       playerSide: Player.values.byName(json['playerSide']! as String),
       timeLimit: json['timeLimit']! as int,
+      timeIncrement: (json['timeIncrement'] as int?) ?? 0,
       turn: Player.values.byName(json['turn']! as String),
       whiteTimeMs: json['whiteTimeMs']! as int,
       blackTimeMs: json['blackTimeMs']! as int,
+      initialFen: (json['initialFen'] as String?) ?? standardStartingFen,
       moves: (json['moves']! as List).map(_decodeMove).toList(),
       redoMoves: (json['redoMoves']! as List).map(_decodeMove).toList(),
       reviews: (json['reviews']! as List)
@@ -92,6 +101,8 @@ class InProgressGame {
         game.turn == Player.random ||
         game.timeLimit < 0 ||
         game.timeLimit > 90 ||
+        game.timeIncrement < 0 ||
+        game.timeIncrement > 60 ||
         game.whiteTimeMs < 0 ||
         game.blackTimeMs < 0 ||
         (game.timeLimit > 0 &&
@@ -104,9 +115,12 @@ class InProgressGame {
   }
 
   RestoredGame restore() {
-    final board = ChessBoard();
+    final start = initialFen == standardStartingFen
+        ? ChessPosition(ChessBoard(), Player.player1)
+        : chessPositionFromFen(initialFen);
+    final board = start.board;
     final metadata = <MoveMeta>[];
-    var player = Player.player1;
+    var player = start.activePlayer;
     for (final move in [...moves, ...redoMoves]) {
       final piece = board.tiles[move.from];
       if (piece == null ||
@@ -126,7 +140,11 @@ class InProgressGame {
     }
     final promotionPending = board.moveStack.isNotEmpty &&
         board.moveStack.last.movedPiece.type == ChessPieceType.promotion;
-    final expectedTurn = moves.length.isEven ? Player.player1 : Player.player2;
+    final expectedTurn = moves.length.isEven
+        ? start.activePlayer
+        : (start.activePlayer == Player.player1
+            ? Player.player2
+            : Player.player1);
     if (turn !=
         (promotionPending
             ? (expectedTurn == Player.player1 ? Player.player2 : Player.player1)
