@@ -15,6 +15,7 @@ import 'package:chess_room/views/components/shared/app_page.dart';
 import 'package:chess_room/views/components/shared/game_surface.dart';
 import 'package:chess_room/views/components/shared/menu_button.dart';
 import 'package:chess_room/views/components/shared/position_board.dart';
+import 'package:chess_room/views/components/shared/position_board_layout.dart';
 import 'package:chess_room/views/components/shared/ui_sound.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
@@ -212,126 +213,125 @@ class _GameReplayPageState extends State<GameReplayPage> {
               child: const Icon(CupertinoIcons.arrow_2_squarepath),
             ),
           ),
-          child: AppContent(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-              child: Column(
-                children: [
-                  StatusPill(
-                    label: strings.Move_Of(_moveIndex, totalMoves),
-                    icon: CupertinoIcons.clock_fill,
-                  ),
-                  const SizedBox(height: 12),
-                  PositionBoard(
-                    key: ValueKey('replay-board-$_moveIndex'),
-                    board: _position.board,
-                    pieceTheme: widget.pieceTheme,
-                    flipped: _flipped,
-                    highlightedTiles: highlightedTiles,
-                  ),
-                  if (_sanMoves.isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    _ReplayMoveStrip(
-                      sanMoves: _sanMoves,
-                      currentMoveIndex: _moveIndex,
-                      onSelectMove: (ply) => _goToMove(ply),
-                    ),
-                  ],
-                  const SizedBox(height: 12),
-                  GameCard(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    child: Column(
-                      children: [
-                        if (totalMoves > 0)
-                          Semantics(
-                            label: strings.Move_Of(_moveIndex, totalMoves),
-                            child: SizedBox(
-                              width: double.infinity,
-                              child: CupertinoSlider(
-                                key: const ValueKey('replay-slider'),
-                                value: _moveIndex.toDouble(),
-                                min: 0,
-                                max: totalMoves.toDouble(),
-                                divisions: totalMoves,
-                                activeColor: AppColors.accent,
-                                onChanged: (value) => _goToMove(value.round()),
-                              ),
-                            ),
+          child: PositionBoardLayout(
+            spacing: AppSpacing.md,
+            beforeBoard: [
+              Center(
+                child: StatusPill(
+                  label: strings.Move_Of(_moveIndex, totalMoves),
+                  icon: CupertinoIcons.clock_fill,
+                ),
+              ),
+            ],
+            board: PositionBoard(
+              key: ValueKey('replay-board-$_moveIndex'),
+              board: _position.board,
+              pieceTheme: widget.pieceTheme,
+              flipped: _flipped,
+              highlightedTiles: highlightedTiles,
+            ),
+            afterBoard: [
+              if (_sanMoves.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                _ReplayMoveStrip(
+                  sanMoves: _sanMoves,
+                  currentMoveIndex: _moveIndex,
+                  onSelectMove: (ply) => _goToMove(ply),
+                ),
+              ],
+              const SizedBox(height: 12),
+              GameCard(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
+                child: Column(
+                  children: [
+                    if (totalMoves > 0)
+                      Semantics(
+                        label: strings.Move_Of(_moveIndex, totalMoves),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: CupertinoSlider(
+                            key: const ValueKey('replay-slider'),
+                            value: _moveIndex.toDouble(),
+                            min: 0,
+                            max: totalMoves.toDouble(),
+                            divisions: totalMoves,
+                            activeColor: AppColors.accent,
+                            onChanged: (value) => _goToMove(value.round()),
                           ),
-                        Wrap(
-                          alignment: WrapAlignment.center,
-                          spacing: 6,
-                          runSpacing: 4,
-                          children: [
-                            _ReplayTransportButton(
-                              key: const ValueKey('replay-first'),
-                              label: strings.First_Move,
-                              icon: CupertinoIcons.backward_fill,
-                              onPressed: _moveIndex > 0
-                                  ? () => _goToMove(0)
-                                  : null,
-                            ),
-                            _ReplayTransportButton(
-                              key: const ValueKey('replay-previous'),
-                              label: strings.Previous_Move,
-                              icon: CupertinoIcons.backward_end_fill,
-                              onPressed: _moveIndex > 0
-                                  ? () => _goToMove(_moveIndex - 1)
-                                  : null,
-                            ),
-                            _ReplayTransportButton(
-                              key: const ValueKey('replay-auto-play'),
-                              label: _isAutoPlaying
-                                  ? strings.Pause_Replay
-                                  : strings.Auto_Play,
-                              icon: _isAutoPlaying
-                                  ? CupertinoIcons.pause_fill
-                                  : CupertinoIcons.play_fill,
-                              primary: true,
-                              emphasized: _isAutoPlaying,
-                              onPressed: totalMoves > 0
-                                  ? _toggleAutoPlay
-                                  : null,
-                            ),
-                            _ReplayTransportButton(
-                              key: const ValueKey('replay-next'),
-                              label: strings.Next_Move,
-                              icon: CupertinoIcons.forward_end_fill,
-                              onPressed: _moveIndex < totalMoves
-                                  ? () => _goToMove(_moveIndex + 1)
-                                  : null,
-                            ),
-                            _ReplayTransportButton(
-                              key: const ValueKey('replay-last'),
-                              label: strings.Last_Move,
-                              icon: CupertinoIcons.forward_fill,
-                              onPressed: _moveIndex < totalMoves
-                                  ? () => _goToMove(totalMoves)
-                                  : null,
-                            ),
-                          ],
+                        ),
+                      ),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: [
+                        _ReplayTransportButton(
+                          key: const ValueKey('replay-first'),
+                          label: strings.First_Move,
+                          icon: CupertinoIcons.backward_fill,
+                          onPressed: _moveIndex > 0
+                              ? () => _goToMove(0)
+                              : null,
+                        ),
+                        _ReplayTransportButton(
+                          key: const ValueKey('replay-previous'),
+                          label: strings.Previous_Move,
+                          icon: CupertinoIcons.backward_end_fill,
+                          onPressed: _moveIndex > 0
+                              ? () => _goToMove(_moveIndex - 1)
+                              : null,
+                        ),
+                        _ReplayTransportButton(
+                          key: const ValueKey('replay-auto-play'),
+                          label: _isAutoPlaying
+                              ? strings.Pause_Replay
+                              : strings.Auto_Play,
+                          icon: _isAutoPlaying
+                              ? CupertinoIcons.pause_fill
+                              : CupertinoIcons.play_fill,
+                          primary: true,
+                          emphasized: _isAutoPlaying,
+                          onPressed: totalMoves > 0
+                              ? _toggleAutoPlay
+                              : null,
+                        ),
+                        _ReplayTransportButton(
+                          key: const ValueKey('replay-next'),
+                          label: strings.Next_Move,
+                          icon: CupertinoIcons.forward_end_fill,
+                          onPressed: _moveIndex < totalMoves
+                              ? () => _goToMove(_moveIndex + 1)
+                              : null,
+                        ),
+                        _ReplayTransportButton(
+                          key: const ValueKey('replay-last'),
+                          label: strings.Last_Move,
+                          icon: CupertinoIcons.forward_fill,
+                          onPressed: _moveIndex < totalMoves
+                              ? () => _goToMove(totalMoves)
+                              : null,
                         ),
                       ],
                     ),
-                  ),
-                  if (appModel != null && _canPlayFromCurrentPosition) ...[
-                    const SizedBox(height: 12),
-                    MenuButton(
-                      key: const ValueKey('replay-play-vs-ai'),
-                      label: strings.Play_Vs_AI_From_Here,
-                      icon: CupertinoIcons.play_arrow_solid,
-                      width: double.infinity,
-                      onTap: _startingMatch
-                          ? null
-                          : () => unawaited(_playVsAiFromHere(appModel)),
-                    ),
                   ],
-                ],
+                ),
               ),
-            ),
+              if (appModel != null && _canPlayFromCurrentPosition) ...[
+                const SizedBox(height: 12),
+                MenuButton(
+                  key: const ValueKey('replay-play-vs-ai'),
+                  label: strings.Play_Vs_AI_From_Here,
+                  icon: CupertinoIcons.play_arrow_solid,
+                  width: double.infinity,
+                  onTap: _startingMatch
+                      ? null
+                      : () => unawaited(_playVsAiFromHere(appModel)),
+                ),
+              ],
+            ],
           ),
         ),
       ),

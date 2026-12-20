@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:chess_room/features/game_review/game_review_access.dart';
 import 'package:chess_room/features/share_result/result_share_section.dart';
@@ -21,6 +22,7 @@ import 'components/chess_view/game_info_and_controls/moves_undo_redo_row/move_li
 import 'components/chess_view/game_info_and_controls/timers.dart';
 import 'components/shared/app_page.dart';
 import 'components/shared/banner_ad_slot.dart';
+import 'components/shared/board_coordinates.dart';
 import 'components/shared/game_surface.dart';
 import 'components/shared/menu_button.dart';
 
@@ -36,6 +38,8 @@ class ChessView extends StatefulWidget {
 class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
   AppModel appModel;
   final _matchScrollController = ScrollController();
+  // Reparent the live Flame widget when the window crosses the layout breakpoint.
+  final _boardKey = GlobalKey();
   ChessGame? _routeGame;
   bool _didLeave = false;
   Widget? _lastRenderedView;
@@ -46,6 +50,9 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     _routeGame = appModel.game;
+    if (menuOrientations.isNotEmpty) {
+      unawaited(SystemChrome.setPreferredOrientations(const []));
+    }
     WidgetsBinding.instance.addObserver(this);
   }
 
@@ -77,6 +84,9 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
     if (_didLeave) return;
     _didLeave = true;
     if (identical(appModel.game, _routeGame)) {
+      if (menuOrientations.isNotEmpty) {
+        unawaited(SystemChrome.setPreferredOrientations(menuOrientations));
+      }
       appModel.exitChessView(notify: false);
     }
   }
@@ -156,7 +166,8 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
               LogicalKeyboardKey.keyZ,
               meta: true,
               shift: true,
-            ): () => _triggerRedoShortcut(appModel),
+            ): () =>
+                _triggerRedoShortcut(appModel),
             const SingleActivator(LogicalKeyboardKey.keyY, control: true): () =>
                 _triggerRedoShortcut(appModel),
             const SingleActivator(LogicalKeyboardKey.keyH): () =>
@@ -182,11 +193,8 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
                   children: [
                     Expanded(
                       child: LayoutBuilder(
-                        builder: (context, constraints) => _buildMatchContent(
-                          context,
-                          appModel,
-                          constraints.maxHeight,
-                        ),
+                        builder: (context, constraints) =>
+                            _buildMatchContent(context, appModel, constraints),
                       ),
                     ),
                     const BannerAdSlot(),
@@ -212,23 +220,135 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
   Widget _buildMatchContent(
     BuildContext context,
     AppModel appModel,
-    double availableHeight,
+    BoxConstraints constraints,
   ) {
+    final width = constraints.maxWidth;
+    final height = constraints.maxHeight;
     final timed = appModel.timeLimit != 0;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final checkmateRevealPending =
         appModel.game?.checkmateRevealPending ??
         const AlwaysStoppedAnimation(false);
-    final coordinateGutter = MediaQuery.textScalerOf(context).scale(24);
-    // Keep the board and controls in view together at ordinary heights. The
-    // scroll view accommodates compact windows, large text and match results.
+    // Reserve the coordinate gutter even when hidden to keep the touch grid
+    // stationary when the player toggles labels.
+    final gutter = BoardCoordinates.gutterHeight(context);
     final controlsHeight =
         2 * kMinTouchTarget +
         2 * AppSpacing.md +
         AppSpacing.lg +
-        coordinateGutter +
+        gutter +
         (timed ? 98 : 40);
-    final boardWidth = (availableHeight - controlsHeight).clamp(240.0, 575.0);
+    final stackedWidth = (height - controlsHeight).clamp(240.0, 575.0);
+    const gap = AppSpacing.xl + AppSpacing.xs;
+    final usableWidth = width - 2 * AppSpacing.xl - gap;
+    final maxBoard = math.min(680.0, height - 2 * AppSpacing.md - gutter);
+    final panelWidth = math
+        .max(usableWidth * 0.36, usableWidth - maxBoard)
+        .clamp(248.0, 390.0);
+    final boardSide = math.min(maxBoard, usableWidth - panelWidth);
+    final sideBySide =
+        width >= 560 &&
+        width > height &&
+        boardSide > 0 &&
+        (boardSide >= stackedWidth || height < 480);
+
+    final controls = GameControls(
+      appModel: appModel,
+      compact: sideBySide && boardSide < 440,
+    );
+    final clocks = Timers(appModel);
+    final statusRow = LayoutBuilder(
+      builder: (context, constraints) {
+        final status = ValueListenableBuilder<bool>(
+          valueListenable: checkmateRevealPending,
+          builder: (context, pending, _) =>
+              GameStatus(showResult: !pending || reduceMotion),
+        );
+        final coordinates = _BoardCoordinatesButton(
+          isSelected: appModel.showBoardCoordinates,
+          onPressed: () {
+            HapticFeedback.selectionClick();
+            unawaited(
+              appModel.setShowBoardCoordinates(!appModel.showBoardCoordinates),
+            );
+          },
+        );
+        final captionSize = MediaQuery.textScalerOf(context).scale(12);
+        if (constraints.maxWidth < 340 || captionSize > 16) {
+          return Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            children: [status, coordinates],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(child: status),
+            const SizedBox(width: AppSpacing.sm),
+            coordinates,
+          ],
+        );
+      },
+    );
+    final board = ChessBoardWidget(
+      appModel,
+      key: _boardKey,
+      showCoordinates: appModel.showBoardCoordinates,
+    );
+    final footer = <Widget>[
+      if (appModel.showMoveHistory && appModel.moveMetaList.isNotEmpty) ...[
+        const SizedBox(height: AppSpacing.md),
+        MoveList(
+          appModel,
+          visibleRows: sideBySide && !appModel.gameOver && boardSide >= 440
+              ? ((boardSide - 340) / 30).floor().clamp(3, 10)
+              : 0,
+        ),
+      ],
+      if (appModel.gameOver)
+        ValueListenableBuilder<bool>(
+          valueListenable: checkmateRevealPending,
+          builder: (context, pending, _) {
+            if (pending && !reduceMotion) return const SizedBox.shrink();
+            return _buildMatchResult(context, appModel, reduceMotion);
+          },
+        ),
+    ];
+    if (sideBySide) {
+      // A scrollable sidebar keeps the entire board in reach, even while the
+      // player reads a long result or uses large accessibility text.
+      return Center(
+        child: SizedBox(
+          height: boardSide + gutter,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(width: boardSide, child: board),
+              const SizedBox(width: gap),
+              SizedBox(
+                width: panelWidth,
+                child: SingleChildScrollView(
+                  controller: _matchScrollController,
+                  child: Column(
+                    children: [
+                      statusRow,
+                      const SizedBox(height: AppSpacing.sm),
+                      clocks,
+                      const SizedBox(height: AppSpacing.md),
+                      controls,
+                      ...footer,
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
 
     return SingleChildScrollView(
       controller: _matchScrollController,
@@ -239,67 +359,16 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
         AppSpacing.lg,
       ),
       child: AppContent(
-        maxWidth: boardWidth,
+        maxWidth: stackedWidth,
         child: Column(
           children: [
-            GameControls(appModel: appModel),
+            controls,
             const SizedBox(height: AppSpacing.sm),
-            Timers(appModel),
+            clocks,
             const SizedBox(height: AppSpacing.xs),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final status = ValueListenableBuilder<bool>(
-                  valueListenable: checkmateRevealPending,
-                  builder: (context, pending, _) =>
-                      GameStatus(showResult: !pending || reduceMotion),
-                );
-                final coordinates = _BoardCoordinatesButton(
-                  isSelected: appModel.showBoardCoordinates,
-                  onPressed: () {
-                    HapticFeedback.selectionClick();
-                    unawaited(
-                      appModel.setShowBoardCoordinates(
-                        !appModel.showBoardCoordinates,
-                      ),
-                    );
-                  },
-                );
-                final captionSize = MediaQuery.textScalerOf(context).scale(12);
-                if (constraints.maxWidth < 340 || captionSize > 16) {
-                  return Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: AppSpacing.sm,
-                    runSpacing: AppSpacing.xs,
-                    children: [status, coordinates],
-                  );
-                }
-                return Row(
-                  children: [
-                    Expanded(child: status),
-                    const SizedBox(width: AppSpacing.sm),
-                    coordinates,
-                  ],
-                );
-              },
-            ),
-            ChessBoardWidget(
-              appModel,
-              showCoordinates: appModel.showBoardCoordinates,
-            ),
-            if (appModel.showMoveHistory &&
-                appModel.moveMetaList.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.md),
-              MoveList(appModel),
-            ],
-            if (appModel.gameOver)
-              ValueListenableBuilder<bool>(
-                valueListenable: checkmateRevealPending,
-                builder: (context, pending, _) {
-                  if (pending && !reduceMotion) return const SizedBox.shrink();
-                  return _buildMatchResult(context, appModel, reduceMotion);
-                },
-              ),
+            statusRow,
+            board,
+            ...footer,
           ],
         ),
       ),

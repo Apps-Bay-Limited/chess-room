@@ -287,6 +287,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "Money_Tracker": MessageLookupByLibrary.simpleMessage("家計簿"),
     "More_Apps": MessageLookupByLibrary.simpleMessage("その他のアプリ"),
     "Move_Count": m6,
+    "Move_Haptics": MessageLookupByLibrary.simpleMessage("着手時の振動"),
+    "Move_Haptics_Description": MessageLookupByLibrary.simpleMessage(
+      "駒を動かしたときや取ったとき、チェック、チェックメイトのときに振動します。残り時間の振動通知は別に設定できます。",
+    ),
     "Move_History": MessageLookupByLibrary.simpleMessage("棋譜リスト"),
     "Move_History_Description": MessageLookupByLibrary.simpleMessage(
       "対局中に指し手の履歴をバーで表示します。",

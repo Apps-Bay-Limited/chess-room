@@ -1,0 +1,4 @@
+- Al arrastrar una pieza, se centra suavemente en las casillas permitidas.
+- El enroque, la promoción y la captura al paso tienen cada uno su propia animación y sonido.
+- Los problemas indican a quién le toca jugar. Puedes pedir una pista en cada paso de una apertura.
+- En pantallas anchas, los controles se sitúan junto al tablero para que veas toda la posición.

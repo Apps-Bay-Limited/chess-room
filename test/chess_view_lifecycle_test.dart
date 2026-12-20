@@ -6,6 +6,7 @@ import 'package:chess_room/model/in_progress_game.dart';
 import 'package:chess_room/views/chess_view.dart';
 import 'package:flame/flame.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -79,8 +80,19 @@ void main() {
   });
 
   testWidgets(
-      'pop and disposal exit once after resetting inside the game route',
+      'pop exits once and only Android restores portrait after a reset',
       (tester) async {
+    final android = defaultTargetPlatform == TargetPlatform.android;
+    final orientations = <List<Object?>>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'SystemChrome.setPreferredOrientations') {
+          orientations.add(List<Object?>.from(call.arguments as List));
+        }
+        return null;
+      },
+    );
     await _preloadSprites(tester);
     final model = _TrackingAppModel(
       store: _MemoryStore(),
@@ -94,6 +106,11 @@ void main() {
     _launchGame(context, model);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
+    if (android) {
+      expect(orientations.single, isEmpty);
+    } else {
+      expect(orientations, isEmpty);
+    }
     final originalGame = model.game;
 
     model.newGame(tester.element(find.byType(ChessView)));
@@ -102,18 +119,28 @@ void main() {
     expect(model.isGamePaused, isFalse);
 
     navigator.currentState!.pop();
+    if (android) {
+      expect(orientations.last, unorderedEquals([
+        'DeviceOrientation.portraitUp',
+        'DeviceOrientation.portraitDown',
+      ]));
+    }
     expect(model.exitCalls, 1);
     expect(model.isGamePaused, isTrue);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
 
     expect(find.byType(ChessView), findsNothing);
+    expect(orientations, hasLength(android ? 2 : 0));
     expect(model.exitCalls, 1);
     expect(model.timer?.isActive ?? false, isFalse);
     expect(tester.takeException(), isNull);
     await model.saveInProgressGame();
     await tester.pumpWidget(const SizedBox());
-  });
+  }, variant: const TargetPlatformVariant({
+    TargetPlatform.android,
+    TargetPlatform.iOS,
+  }));
 
   testWidgets(
       'outgoing route disposal cannot pause an immediately relaunched game',

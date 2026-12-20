@@ -1,46 +1,85 @@
 # Chess Room store release assets
 
-This directory holds the proposed store copy and screenshot experiment plan for version 1.4.0. Uploading the copy, submitting a release, and starting an experiment require access to the store accounts. This document does not record a submission or an experiment result. Native validation and capture outcomes belong in `RELEASE_VALIDATION.md`.
-
-The app is now preparing 1.5.0+14. The checked-in screenshot set and its manifest remain the historical 1.4 captures; they do not show the current interface. See `RELEASE_VALIDATION_1.5.md` for the current audit and refresh the captures before using them for 1.5 store submission.
+The iOS product page uses English captures of Chess Room from the current Flutter interface. The release version comes from `pubspec.yaml`. `asset_manifest.json` records the version and SHA-256 hashes of the local copy and images. The Android set is retained from the earlier listing. Previous validation reports describe their respective releases.
 
 ## Metadata
 
-Plain-text fields are under `metadata/<locale>/`. The prepared locales are `en-US`, `ar-SA`, `es-ES`, `fr-FR`, `ja`, `zh-Hans`, and `zh-Hant`.
+Plain-text fields are under `metadata/<locale>/`. Seven locales have full copy. These are `en-US`, `ar-SA`, `es-ES`, `fr-FR`, `ja`, `zh-Hans`, and `zh-Hant`. Seven more locales have release notes only.
 
-| File | Intended field | Maximum characters |
+| File | Intended field | Limit |
 | --- | --- | ---: |
 | `title.txt` | App Store name | 30 |
 | `subtitle.txt` | App Store subtitle | 30 |
 | `promotional_text.txt` | App Store promotional text | 170 |
 | `description.txt` | App description | 4,000 |
-| `keywords.txt` | App Store keywords, comma separated | 100 |
+| `keywords.txt` | App Store keywords, comma separated | 100 UTF-8 bytes |
 | `release_notes.txt` | Version release notes | 4,000 |
 | `en-US/google_play_short_description.txt` | Google Play short description | 80 |
 
-The Google Play short-description path above is relative to `metadata/`; the other files exist in each locale directory. Count the field content without the final file newline, and preserve Unicode text when uploading. The English title, `Chess Room: Play & Learn Chess`, uses all 30 characters.
+The limits for non-keyword fields are in characters. Each comma-separated [keyword](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/) must contain more than two characters. Count the field content without the final file newline, and preserve Unicode text when uploading. The English title, `Chess Room: Play & Learn Chess`, uses all 30 characters.
 
-The copy describes 71 positions in the daily rotation and 77 exercises in the puzzle library. The library includes daily positions; these are overlapping collections. Do not advertise 148 unique puzzles. Other supported claims include offline AI games, two players sharing a device, automatic unfinished-game saving, Continue Game, Quick Play, hints, explanations, and combinations including mate in two.
+The copy describes 71 positions in the daily rotation and 77 exercises in the puzzle library. The library includes daily positions. Do not advertise 148 unique puzzles. Other supported claims include offline AI games, two players sharing a device, automatic unfinished-game saving, Continue Game, Quick Play, hints, explanations, and combinations including mate in two.
+
+## April 2027 iOS release
+
+Apple's [submission requirements](https://developer.apple.com/app-store/submitting/) specify the iOS 27 SDK or later and a deployment target of iOS 15 or later. Use the [iOS 27.1 SDK or later](https://developer.apple.com/iphone-duo/prepare/) for edge-to-edge support on both Duo displays. Use the local release script for a signed export. It checks the SDK, scene configuration, launch screen, actual IPA version, device families, signature and bundled privacy manifests. Xcode exports locally and keeps the build number from `pubspec.yaml`.
+
+```bash
+python3 -B tool/validate_ios_release.py --preflight
+./tool/release_build.sh ios
+```
+
+In App Store Connect, confirm the version is open and the build number is available before uploading. Check the live App Privacy answers, purchase information, localized copy and screenshots. Complete the Shared Location and Dating and Relationships age-rating declarations with the next update or by January 12, 2027, whichever comes first. See the [App Store Connect release notes](https://developer.apple.com/help/app-store-connect/release-notes/). Local checks cannot verify the account or submit the app.
 
 ## Native screenshots
 
-`integration_test/release_smoke_test.dart` defines captures from the running native app. Debug-only native capture handlers produce opaque PNGs at each named screen state. The host driver writes those bytes unchanged to `CHESS_SCREENSHOT_DIR`, or to `build/release-smoke/screenshots` when the variable is absent. Keep `--keep-app-running` on every `flutter drive` command because its default cleanup uninstalls the app and deletes local data. Use a dedicated test device.
+Apple's [screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) require an iPhone Dynamic Island medium set and a 13-inch iPad set for this universal app. Include the Duo set for April 2027. Apple accepts one to ten opaque images per display group. The inner and outer Duo images share one group. The large iPhone set provides separate artwork for larger screens.
 
-After `flutter pub get`, run `./tool/capture_store.sh iphone SIMULATOR_ID`, `./tool/capture_store.sh ipad SIMULATOR_ID`, or `./tool/capture_store.sh android EMULATOR_ID`. Configure Android's test display to a store-compatible portrait size such as 1080×1920 before capture and restore its original display settings afterward. The script runs save and restore launches with an app-only termination between them. The final selected folder combines the save-phase game image with the restore-phase home, recovery, and puzzle images; repeated names are deliberately replaced. Run `python3 tool/validate_store_assets.py --require-screenshots` afterward.
+| Folder under `screenshots/` | Target display | Pixels | Selected views |
+| --- | --- | --- | --- |
+| `iphone_medium/en-US` | iPhone 16 Pro | 1206 × 2622 | Match, puzzle, review, replay, AI |
+| `iphone` | iPhone 16 Pro Max | 1320 × 2868 | Match, puzzle, review, replay, AI |
+| `iphone_duo` | iPhone Duo, open | 2853 × 2007 | Match, review, replay |
+| `iphone_duo` | iPhone Duo, closed | 1398 × 2034 | Puzzle, AI, time control |
+| `ipad` | iPad Pro 13-inch (M4) | 2064 × 2752 | Match, puzzle, review, replay, AI |
 
-| Capture name | App state it is intended to show |
-| --- | --- |
-| `01-quick-play.png` | Home with the Quick Play action; Continue is also visible when a saved game exists |
-| `02-play-offline.png` | An offline AI game after both sides have moved |
-| `03-continue-game.png` | The restored unfinished game after a separate app launch |
-| `04-daily-practice.png` | A daily puzzle before its solution is played |
-| `05-learn-from-solutions.png` | The solved puzzle and its explanation |
+For 1.9.1, the six Duo images came from the iOS 27.1 simulator. The iPhone 16 Pro and 13-inch iPad images came from iOS 18.5 simulators. The five iPhone 16 Pro Max images came from the Flutter test renderer at 1320 × 2868 with iOS safe-area insets. Verify this group on the target device before submission.
 
-These names describe intended captures, not proof that files exist or passed review. Keep the original native captures and record the device, locale, build, phase, dimensions, and capture result in `RELEASE_VALIDATION.md`. Inspect every selected image for readable text, safe areas, and the correct screen state before producing store-size exports. Screenshots must show the app's actual interface and available features.
+To repeat a native capture, use a booted simulator with the appropriate display. Start with Duo closed. Open it in Device Hub before the inner capture and wait until the window resizes. Keep it open in landscape throughout that run. Run from the repository root.
 
-The smoke test uses an isolated unfinished-game key and isolated puzzle progress. Its programmatic lifecycle events exercise application callbacks; they do not establish that the operating system actually backgrounded or terminated the app. Separate save and restore launches are the intended persistence check. StoreKit entitlement and purchase restoration need their own account-backed validation.
+```bash
+./tool/capture_store.sh iphone_medium MEDIUM_ID
+./tool/capture_store.sh iphone LARGE_ID
+./tool/capture_store.sh ipad IPAD_ID
+./tool/capture_store.sh iphone_duo DUO_ID outer
+# Unfold in Device Hub.
+./tool/capture_store.sh iphone_duo DUO_ID inner
+```
 
-## Screenshot-order experiment
+For repeated runs, build the simulator test application once and supply `CHESS_CAPTURE_APP` to the capture commands. Rebuild after changing the interface. Unset the variable after capture and run the release script to restore the main entry point before distribution.
+
+```bash
+flutter pub get --enforce-lockfile
+flutter build ios --debug --simulator --no-pub --target=integration_test/v19_screenshots_test.dart
+export CHESS_CAPTURE_APP="$PWD/build/ios/iphonesimulator/Runner.app"
+```
+
+The iOS harness uses isolated preferences and disables ad requests. Keep `--keep-app-running` on Flutter driver invocations to preserve installed data. The capture script stages each run separately under `build/store-captures/`. The harness waits for the position board to paint every piece. The script checks the requested display and copies the selected native PNGs without editing or resizing. A Duo run updates only the selected display. Inspect each chosen screen for readability, complete boards and safe areas.
+
+For Android, `./tool/capture_store.sh android EMULATOR_ID` runs the separate save and restore smoke tests. Use a dedicated emulator with a compatible portrait display such as 1080 × 1920. Restore the original display settings afterward.
+
+## Validation
+
+Run the read-only checks before submission. The complete repository check includes Android and the optional large iPhone set. It checks the five local image groups, dimensions, PNG chunk integrity, transparency, duplicates, metadata limits, version and hashes.
+
+```bash
+python3 -B -m unittest discover -s tool -p 'test_*.py'
+python3 -B tool/validate_store_assets.py --require-screenshots --check-manifest
+```
+
+After reviewing intentional copy, image or version changes, run `python3 -B tool/validate_store_assets.py --require-screenshots --write-manifest` and repeat the read-only check.
+
+## Earlier screenshot-order experiment plan for Android
 
 The question is which opening value proposition encourages more visitors to install: a daily learning habit or an immediate game. Use the same five approved captures, captions, locale, dimensions, icon, and listing text in both variants; change only their order.
 

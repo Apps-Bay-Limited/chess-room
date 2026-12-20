@@ -78,6 +78,76 @@ void main() {
     expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
   });
 
+  for (final locale in const [Locale('en'), Locale('ar')]) {
+    testWidgets('home actions stay reachable across window changes in $locale',
+        (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(375, 760);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      final taps = <String>[];
+      await tester.pumpWidget(_app(
+        HomePlayActions(
+          hasSavedGame: true,
+          solvedToday: false,
+          streak: 2,
+          onContinue: () => taps.add('continue-game'),
+          onQuickPlay: () => taps.add('quick-play'),
+          onAISetup: () => taps.add('vs-ai'),
+          onLocalSetup: () => taps.add('two-players'),
+          onDailyPuzzle: () => taps.add('daily-puzzle'),
+          onTraining: () => taps.add('training'),
+        ),
+        locale: locale,
+      ));
+      await tester.pumpAndSettle();
+      final play = find.byKey(const ValueKey('quick-play-button'));
+      final practice = find.byKey(const ValueKey('daily-puzzle-button'));
+      expect(
+        tester.getBottomLeft(play).dy,
+        lessThan(tester.getTopLeft(practice).dy),
+      );
+
+      tester.view.physicalSize = const Size(780, 414);
+      await tester.pumpAndSettle();
+      final playRect = tester.getRect(play);
+      final practiceRect = tester.getRect(practice);
+      if (locale.languageCode == 'ar') {
+        expect(practiceRect.right, lessThan(playRect.left));
+      } else {
+        expect(playRect.right, lessThan(practiceRect.left));
+      }
+      const actions = [
+        'continue-game',
+        'quick-play',
+        'vs-ai',
+        'two-players',
+        'daily-puzzle',
+        'training',
+      ];
+      for (final action in actions) {
+        final button = find.byKey(ValueKey('$action-button'));
+        await tester.ensureVisible(button);
+        await tester.pumpAndSettle();
+        await tester.tap(button);
+      }
+      expect(taps, actions);
+
+      // A narrow split window can still be wider than it is tall.
+      tester.view.physicalSize = const Size(490, 390);
+      await tester.pumpAndSettle();
+      expect(
+        tester.getBottomLeft(play).dy,
+        lessThan(tester.getTopLeft(practice).dy),
+      );
+      await tester.ensureVisible(practice);
+      await tester.pumpAndSettle();
+      await tester.tap(practice);
+      expect(taps.last, 'daily-puzzle');
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   for (final size in const [Size(375, 667), Size(700, 390)]) {
     testWidgets('home actions support Arabic and large text at $size',
         (tester) async {

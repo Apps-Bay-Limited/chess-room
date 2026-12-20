@@ -224,6 +224,8 @@
   "Undo_Description": "Permitir deshacer y rehacer jugadas.",
   "Sound": "Sonido",
   "Sound_Description": "Reproducir sonidos al pulsar botones y mover las piezas.",
+  "Move_Haptics": "Vibración al mover",
+  "Move_Haptics_Description": "Vibrar con cada jugada, captura, jaque y jaque mate. El aviso de tiempo se configura por separado.",
   "Low_Time_Vibration": "Aviso de tiempo por vibración",
   "Low_Time_Vibration_Description": "Vibrar una vez cuando te queden menos de 10 segundos.",
   "Game_Setup_Description": "Elige un desafío a tu nivel y realiza tu primera jugada.",

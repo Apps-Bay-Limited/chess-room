@@ -30,8 +30,11 @@ class AppTheme {
   });
 }
 
-List<AppTheme> get themeList {
-  var themeList = <AppTheme>[
+// The game reads the current theme while painting every frame.
+final List<AppTheme> themeList = List.unmodifiable(_sortedThemes());
+
+List<AppTheme> _sortedThemes() {
+  final themeList = <AppTheme>[
     AppTheme(
       name: 'Bismuth',
       background: LinearGradient(

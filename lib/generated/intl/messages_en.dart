@@ -331,6 +331,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "Money_Tracker": MessageLookupByLibrary.simpleMessage("Money Tracker"),
     "More_Apps": MessageLookupByLibrary.simpleMessage("More Apps"),
     "Move_Count": m6,
+    "Move_Haptics": MessageLookupByLibrary.simpleMessage("Move haptics"),
+    "Move_Haptics_Description": MessageLookupByLibrary.simpleMessage(
+      "Vibrate for moves, captures, check, and checkmate. Low-time alerts are separate.",
+    ),
     "Move_History": MessageLookupByLibrary.simpleMessage("Move list"),
     "Move_History_Description": MessageLookupByLibrary.simpleMessage(
       "Show played moves in a strip during a match.",

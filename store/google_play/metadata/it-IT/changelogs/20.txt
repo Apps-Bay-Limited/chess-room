@@ -1,0 +1,4 @@
+- Quando trascini un pezzo, si posiziona delicatamente al centro di una casa consentita.
+- Arrocco, promozione e presa en passant hanno ciascuno un’animazione e un suono dedicati.
+- I problemi indicano a chi tocca muovere. Puoi chiedere un suggerimento a ogni mossa di un’apertura.
+- Sugli schermi larghi i comandi si spostano accanto alla scacchiera, così puoi vedere l’intera posizione.

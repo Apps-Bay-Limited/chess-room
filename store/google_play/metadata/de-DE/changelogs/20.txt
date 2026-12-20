@@ -1,0 +1,4 @@
+- Beim Ziehen rasten Figuren sanft auf erlaubten Zielfeldern ein.
+- Rochade, Bauernumwandlung und Schlagen en passant haben jeweils eine eigene Animation und einen eigenen Klang.
+- Bei Aufgaben siehst du, wer am Zug ist. Beim Eröffnungstraining kannst du zu jedem Zug einen Tipp abrufen.
+- Auf breiten Bildschirmen stehen die Bedienelemente neben dem Brett. So bleibt die ganze Stellung im Blick.

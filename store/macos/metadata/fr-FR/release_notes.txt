@@ -1,4 +1,4 @@
-- Déplacez les pièces d’un geste plus fluide et repérez mieux les mises en échec et les mats.
-- Relancez une partie d’un seul geste et retrouvez les pièces prises à côté des pendules.
-- Rejouez le moment décisif d’une partie et comparez votre coup à celui qui vous est proposé.
-- Activez les repères à fort contraste pour les coups légaux, les prises et les échecs.
+- Quand vous faites glisser une pièce, elle se centre en douceur sur une case autorisée.
+- Le roque, la promotion et la prise en passant ont chacun leur animation et leur son.
+- Les exercices indiquent à qui de jouer. Un indice est disponible à chaque étape d’une ouverture.
+- Sur grand écran, les commandes se placent à côté de l’échiquier pour le garder entièrement visible.

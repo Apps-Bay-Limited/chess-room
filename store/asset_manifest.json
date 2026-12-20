@@ -1,6 +1,58 @@
 {
-  "version": "1.4.0+13",
-  "metadata_files": 43,
+  "version": "1.9.1+19",
+  "metadata_files": 50,
+  "metadata_sha256": {
+    "store/metadata/ar-SA/description.txt": "928a6be960e0384ef70adb882edd5bf7aff12c55d3b2bc22b8fe196ed92328fd",
+    "store/metadata/ar-SA/keywords.txt": "53aeb7227e25f170b8efc5ce7c59a0903dc5448507578b5c219d0c0afc67f8c0",
+    "store/metadata/ar-SA/promotional_text.txt": "f7bae5d57d1ed664646b99c5242cec54a8270936c1ad9b4707ca53c3a8c9314b",
+    "store/metadata/ar-SA/release_notes.txt": "e7a5945ee80a05250b2426765564cdcbbcb59a8f90876a9bc6bba6bccfbaf1a5",
+    "store/metadata/ar-SA/subtitle.txt": "c2b46481cb0fc98d263cacf77c95b87044acf2bbbcce2c180a70754684fa77ba",
+    "store/metadata/ar-SA/title.txt": "b849932c3e929749dc7de77ab6435c0d842fdcfb3f05795d6593d8684fe05f6c",
+    "store/metadata/en-AU/release_notes.txt": "85df1282a4ea8ae487c179997e9060b4251845b260335b7b0fae946596da0edb",
+    "store/metadata/en-CA/release_notes.txt": "0b489686d2cc00feebfeb1b137b43bbfbe90f7972fbf95c448ba6442a6b4c6c4",
+    "store/metadata/en-GB/release_notes.txt": "85df1282a4ea8ae487c179997e9060b4251845b260335b7b0fae946596da0edb",
+    "store/metadata/en-US/description.txt": "7101a6848e0520d1ec4baff79d0a2dc75733888538989d70a191faa0f9c39763",
+    "store/metadata/en-US/google_play_short_description.txt": "7213f173a758b095765ce11095d232e90b1ca87a282d1784842a43efa6efb562",
+    "store/metadata/en-US/keywords.txt": "779e2612a857b5b73fa7fbbc702bc1efde2a68b250c231892e0dc2964cfe0a9d",
+    "store/metadata/en-US/promotional_text.txt": "e4ae3db632536a4c2fabbbb62a19f96e0ad90e7e0b6fc5a35701fce49b16ad8d",
+    "store/metadata/en-US/release_notes.txt": "0b489686d2cc00feebfeb1b137b43bbfbe90f7972fbf95c448ba6442a6b4c6c4",
+    "store/metadata/en-US/subtitle.txt": "7442be9c8b554b14ad9160f43cf79a2f4c6b7938386e12c29eb56ca0b222963f",
+    "store/metadata/en-US/title.txt": "c25c27d91d62968aa5e1e4fd5e37661d4eac3bacb496bcfa89c13cd4661cf461",
+    "store/metadata/es-ES/description.txt": "97b138e9f734bfe27eb66f66f6375ecd245b2fa22ddcb43139801665f275c2f9",
+    "store/metadata/es-ES/keywords.txt": "bda2fed99b241120d3ba89e44368c95619dde24d563e8b2ca602c4021485ecae",
+    "store/metadata/es-ES/promotional_text.txt": "d621153e65c1f18805437963354d057b32d298db08c2c495f4f6d6267c222a88",
+    "store/metadata/es-ES/release_notes.txt": "a4087864389a645959aa4dec0f9797c4caa034dbf43150f06a693faebd55727c",
+    "store/metadata/es-ES/subtitle.txt": "7b8c5d5a36dd1d72f5659f513b46eb7a5cc6817f8fd22fd307258a63ed195f03",
+    "store/metadata/es-ES/title.txt": "ebba8d14e7737d3f0ac65e33993b01090cfeb88a8fb7ca947565e675084392ff",
+    "store/metadata/es-MX/release_notes.txt": "a4087864389a645959aa4dec0f9797c4caa034dbf43150f06a693faebd55727c",
+    "store/metadata/fr-CA/release_notes.txt": "4a247c820fd65bc3fed0a42e80c88052ea47bdb18fddcec755a864f301cb19ad",
+    "store/metadata/fr-FR/description.txt": "a8f3ef6a86b9746a0ee4aa7f29dcc9c0942590271c61159d7b452af6d4b112df",
+    "store/metadata/fr-FR/keywords.txt": "d60a298a7c105802b605e823fffff2f168ae5042c7962abf5ec5a1f911334cea",
+    "store/metadata/fr-FR/promotional_text.txt": "36254ebe135c0baba1d3054e10ff05002119a09ad3d11b2d27292e340dedf80f",
+    "store/metadata/fr-FR/release_notes.txt": "4a247c820fd65bc3fed0a42e80c88052ea47bdb18fddcec755a864f301cb19ad",
+    "store/metadata/fr-FR/subtitle.txt": "b01c71abe80d3d865d761a4980613418d8cf1a30683844e6d0358ac97d2687cb",
+    "store/metadata/fr-FR/title.txt": "6d2021c2d044e9102892c4bd308da19a8cd9c923ca9f0cdf087c07b93e04464d",
+    "store/metadata/ja/description.txt": "4beee3c737d0e83cd3dbc674e2a1dbb25ef3c9618ffb9e33ce2033e8dfd77c5e",
+    "store/metadata/ja/keywords.txt": "42204bfba4a6a39b15d64b09ed1e66f9b7fa74e79c4d2b7a277abd96f614cf5a",
+    "store/metadata/ja/promotional_text.txt": "2a3644518a07c99be2bc03b11ca0f7326a1dcc01b5df3ce9c5920c4716ad0f7d",
+    "store/metadata/ja/release_notes.txt": "3067375edbe490e9c1b7874bc3f7f4d3c58aa5a63f671e20ba952550e09f8e90",
+    "store/metadata/ja/subtitle.txt": "729c336d1ceaf9ce52a659484072399a660d5806bcc3a7a1967e6a47c2a6cbb0",
+    "store/metadata/ja/title.txt": "a487ebf771cc06542672a63969174acf0bca4011bc1d289efdbc542c572a7cac",
+    "store/metadata/pt-BR/release_notes.txt": "9ab5fa55128e3f9cd1decb4d3eb551855d81fedd4c56f029cd0c4ddc11b494fe",
+    "store/metadata/pt-PT/release_notes.txt": "2201ba549f5f7f51692b88a89b5a950b609ec652567fff7169950697d2429b15",
+    "store/metadata/zh-Hans/description.txt": "789fc326becad834a6a56b70bba1de1ea79ceace52ab7739edec0e84ce09cbb0",
+    "store/metadata/zh-Hans/keywords.txt": "2341a36fe252bc2227961397446441af9fce46589c70a72607db6a812c5d3795",
+    "store/metadata/zh-Hans/promotional_text.txt": "e9bfd99e191794e0a9e5e280380036ff067e655f07fe0cdd892ceb23ec7254c1",
+    "store/metadata/zh-Hans/release_notes.txt": "a9f25eee2ee2adbbabe6e28592937da97909d6aafe25325f942ed44bd83086f4",
+    "store/metadata/zh-Hans/subtitle.txt": "10219e250e1198f8128eb3f4c9fe7daef1a913885107f0e43e95c4a85369d9d2",
+    "store/metadata/zh-Hans/title.txt": "cd7c5f15945566a1c4dffae21dec81655edf8928b96698216866f5c13baf4d4f",
+    "store/metadata/zh-Hant/description.txt": "3b794eb084cb114a748b41b9bfe454fa922314d87617c9cbc554da1f273d9df7",
+    "store/metadata/zh-Hant/keywords.txt": "6a3cec99f91abe08e04435e6f62043b5a1917399de8540967493ec42a642aa2f",
+    "store/metadata/zh-Hant/promotional_text.txt": "bb24161c2cd2567734839d78ba93c6bc2f7b3e90079542ece95a8e096bc53a07",
+    "store/metadata/zh-Hant/release_notes.txt": "af67a749a677b9c57e7b51daeef444f7e7b1d6de08f5c064ef2742552d926222",
+    "store/metadata/zh-Hant/subtitle.txt": "54387a039f0f0a237ef29565d7257f97c4cc103fef508210a7e6b91a66c780fa",
+    "store/metadata/zh-Hant/title.txt": "66534e30173a9ba9be0c7b9b06c5b5ed77cccb706ebab6c42baa47222edc6b19"
+  },
   "screenshots": [
     {
       "file": "store/screenshots/android/01-quick-play.png",
@@ -9,7 +61,7 @@
       "bit_depth": 8,
       "color_type": 2,
       "has_transparency_chunk": false,
-      "sha256": "6a20b954d4e5e11a7162d8a37b7e9684cd2634eb4310339cbe368869a930dc6d"
+      "sha256": "6e6f1d2114ecaa3819014155a9da9a5793cdb96a0fa15851f43f3ef018241d2b"
     },
     {
       "file": "store/screenshots/android/02-play-offline.png",
@@ -18,7 +70,7 @@
       "bit_depth": 8,
       "color_type": 2,
       "has_transparency_chunk": false,
-      "sha256": "c8d65feb30c929c296dcefa1eea2eb825c30c89f2d2f0b11aca71ec44bea5189"
+      "sha256": "82d34ce41f081d6c493c3c2d17c277e2ebbb73a6f6a162757ecc682ad6cb1008"
     },
     {
       "file": "store/screenshots/android/03-continue-game.png",
@@ -27,7 +79,7 @@
       "bit_depth": 8,
       "color_type": 2,
       "has_transparency_chunk": false,
-      "sha256": "1b09db4ae97af02d736a70e378ec22ac23f88e30e51996e353b8ada1c49657a0"
+      "sha256": "a62161c2d1f76fddb13629e68752fada3980ca37bebe52c53727769c98ffbb1e"
     },
     {
       "file": "store/screenshots/android/04-daily-practice.png",
@@ -36,7 +88,7 @@
       "bit_depth": 8,
       "color_type": 2,
       "has_transparency_chunk": false,
-      "sha256": "149f93261aafb733e0e02a35af4ead886b7ba3371b672fb6496e4816f6a847d8"
+      "sha256": "e71723c019e328b1add17a43efc8e40800792f35fd53f469a682d701d7c78c8e"
     },
     {
       "file": "store/screenshots/android/05-learn-from-solutions.png",
@@ -45,99 +97,196 @@
       "bit_depth": 8,
       "color_type": 2,
       "has_transparency_chunk": false,
-      "sha256": "c3f2261f0058a6ab220d5aa8e0e9c821ab6861ad3903c3bafdf8d6ff1a299cb1"
+      "sha256": "ab7ffda7bc1376f0ea50f59ccf8bafe08cfbe9ee506ebd12e3b71ba423997673"
     },
     {
-      "file": "store/screenshots/ipad/01-quick-play.png",
+      "file": "store/screenshots/ipad/01-play-chess.png",
       "width": 2064,
       "height": 2752,
       "bit_depth": 8,
       "color_type": 2,
       "has_transparency_chunk": false,
-      "sha256": "8b589a4e09b2c89eaefe8c78e99a009488277db421929c7a7687d147e658b4b6"
+      "sha256": "6f17f69de7771bee4311e850561c8782834c0ffecdf533c1153c9b1360bd2cb3"
     },
     {
-      "file": "store/screenshots/ipad/02-play-offline.png",
+      "file": "store/screenshots/ipad/02-daily-puzzle.png",
       "width": 2064,
       "height": 2752,
       "bit_depth": 8,
       "color_type": 2,
       "has_transparency_chunk": false,
-      "sha256": "5a7aab9372ec1f46de9b72d2256dc7f692dbbdcfe28207b68093c6f49151b50a"
+      "sha256": "931b9b26763b089ab3f2650e537da62a7bdd3d275f9b95d5e3e66a74771d275e"
     },
     {
-      "file": "store/screenshots/ipad/03-continue-game.png",
+      "file": "store/screenshots/ipad/03-review.png",
       "width": 2064,
       "height": 2752,
       "bit_depth": 8,
       "color_type": 2,
       "has_transparency_chunk": false,
-      "sha256": "56fb81f20022467a4fcc7be7ba561c717235abbd2597dd277095ec2f3f7510d4"
+      "sha256": "440db683456dc758cd7fd49541748bda04ec90ad4de91d9693b251ab412fa71e"
     },
     {
-      "file": "store/screenshots/ipad/04-daily-practice.png",
+      "file": "store/screenshots/ipad/04-replay.png",
       "width": 2064,
       "height": 2752,
       "bit_depth": 8,
       "color_type": 2,
       "has_transparency_chunk": false,
-      "sha256": "a8f426c5b532bfcd8cc907f6ab902c9c57653db9271f7056c5864fbcd2b67044"
+      "sha256": "630eea9ae1b2a30905451a418b6735dcafcfe1d3a85c142ad49c19a2d0a82d2e"
     },
     {
-      "file": "store/screenshots/ipad/05-learn-from-solutions.png",
+      "file": "store/screenshots/ipad/05-play-ai.png",
       "width": 2064,
       "height": 2752,
       "bit_depth": 8,
       "color_type": 2,
       "has_transparency_chunk": false,
-      "sha256": "ad50f3a37bb4bc7839f4cfe630f0c193d1398712b6c9fbb30c1a8daf4afcac49"
+      "sha256": "db937c48378540859b98227339070af2bb9a8f5c025e8bf6d87fd2675c24406c"
     },
     {
-      "file": "store/screenshots/iphone/01-quick-play.png",
+      "file": "store/screenshots/iphone/01-play-chess.png",
       "width": 1320,
       "height": 2868,
       "bit_depth": 8,
       "color_type": 2,
       "has_transparency_chunk": false,
-      "sha256": "d03192303f0e43a8576bc09a34d46117407f5766bb921935d171e39097383d2f"
+      "sha256": "932911162d5c39ae96cb0ef9b328624a7790aab9c88867edb879889929e0806b"
     },
     {
-      "file": "store/screenshots/iphone/02-play-offline.png",
+      "file": "store/screenshots/iphone/02-daily-puzzle.png",
       "width": 1320,
       "height": 2868,
       "bit_depth": 8,
       "color_type": 2,
       "has_transparency_chunk": false,
-      "sha256": "2042412b15c1b73979ea23c8815bd1bb7b339170f3b8e5944e620766bc567918"
+      "sha256": "faca639ebf9f40c094ee1581ea52a07a13d64801aec4f72703c77c0c48024417"
     },
     {
-      "file": "store/screenshots/iphone/03-continue-game.png",
+      "file": "store/screenshots/iphone/03-review.png",
       "width": 1320,
       "height": 2868,
       "bit_depth": 8,
       "color_type": 2,
       "has_transparency_chunk": false,
-      "sha256": "c8fddbd88be19a2a425f758a9f96bc8ba9b6a5eb3ee130e9b1f27befecbf3396"
+      "sha256": "12d1af90035638c5d7eb36c01907ee8c2d57b569fd95ef4054bcf66f500f9e89"
     },
     {
-      "file": "store/screenshots/iphone/04-daily-practice.png",
+      "file": "store/screenshots/iphone/04-replay.png",
       "width": 1320,
       "height": 2868,
       "bit_depth": 8,
       "color_type": 2,
       "has_transparency_chunk": false,
-      "sha256": "02e53efe4f118536f385bcd41c6c30e2d7e183b95ecac7db0559f1a31efcfe7b"
+      "sha256": "dc6a5de6a2dab250dbfae7585bbf10d36a948aa66ce158e76277d47ae7b8358b"
     },
     {
-      "file": "store/screenshots/iphone/05-learn-from-solutions.png",
+      "file": "store/screenshots/iphone/05-play-ai.png",
       "width": 1320,
       "height": 2868,
       "bit_depth": 8,
       "color_type": 2,
       "has_transparency_chunk": false,
-      "sha256": "1428c8239787ac782693ddd7babaa4e2433877ffc5200a74199581dc4192e52a"
+      "sha256": "f0d2448cd5618380943ec16dc52829f24eceff5022910ee69f9a8fae6ec91b6e"
+    },
+    {
+      "file": "store/screenshots/iphone_duo/01-inner-match.png",
+      "width": 2853,
+      "height": 2007,
+      "bit_depth": 8,
+      "color_type": 2,
+      "has_transparency_chunk": false,
+      "sha256": "67ccd6de2fab7d97789f883c31c722faca6b2124b26722762cb4b9828958453e"
+    },
+    {
+      "file": "store/screenshots/iphone_duo/02-outer-puzzle.png",
+      "width": 1398,
+      "height": 2034,
+      "bit_depth": 8,
+      "color_type": 2,
+      "has_transparency_chunk": false,
+      "sha256": "2de1ddc01250001e034b827c5c9aa534d11f91442ba094d00933d65bd3512908"
+    },
+    {
+      "file": "store/screenshots/iphone_duo/03-inner-review.png",
+      "width": 2853,
+      "height": 2007,
+      "bit_depth": 8,
+      "color_type": 2,
+      "has_transparency_chunk": false,
+      "sha256": "6636eb821f6ad7de04da7318dfac19913aed45ae17acaf003a5bd59ba68a235d"
+    },
+    {
+      "file": "store/screenshots/iphone_duo/04-outer-ai.png",
+      "width": 1398,
+      "height": 2034,
+      "bit_depth": 8,
+      "color_type": 2,
+      "has_transparency_chunk": false,
+      "sha256": "f9b25527d8d92cff691464dde91fe0bbe3f8c4e20873ecb0cc0fc5c61663fad0"
+    },
+    {
+      "file": "store/screenshots/iphone_duo/05-inner-replay.png",
+      "width": 2853,
+      "height": 2007,
+      "bit_depth": 8,
+      "color_type": 2,
+      "has_transparency_chunk": false,
+      "sha256": "1b0cbc739d98a4f3dd0e76c53e18bb0889b435bd882fcb6867a6064cfd9c7de5"
+    },
+    {
+      "file": "store/screenshots/iphone_duo/06-outer-time-control.png",
+      "width": 1398,
+      "height": 2034,
+      "bit_depth": 8,
+      "color_type": 2,
+      "has_transparency_chunk": false,
+      "sha256": "33919f4b10ed932aa3285e77723f00b13cdc0a13461de37ff47ed93ef32439ce"
+    },
+    {
+      "file": "store/screenshots/iphone_medium/en-US/01-play-chess.png",
+      "width": 1206,
+      "height": 2622,
+      "bit_depth": 8,
+      "color_type": 2,
+      "has_transparency_chunk": false,
+      "sha256": "3fc4703cbecd9bd0e5b01876afe3fe26d9e7993d334ca99d9b6ba54e3d2cc8b1"
+    },
+    {
+      "file": "store/screenshots/iphone_medium/en-US/02-daily-puzzle.png",
+      "width": 1206,
+      "height": 2622,
+      "bit_depth": 8,
+      "color_type": 2,
+      "has_transparency_chunk": false,
+      "sha256": "33661d5f9a723e5a156163e0c8227ca1af9038ef9abd9606c8016409981c6e55"
+    },
+    {
+      "file": "store/screenshots/iphone_medium/en-US/03-review.png",
+      "width": 1206,
+      "height": 2622,
+      "bit_depth": 8,
+      "color_type": 2,
+      "has_transparency_chunk": false,
+      "sha256": "7378c823168d8323e6559d19f6d698a972d15560aa1dc8b49756db55436689fa"
+    },
+    {
+      "file": "store/screenshots/iphone_medium/en-US/04-replay.png",
+      "width": 1206,
+      "height": 2622,
+      "bit_depth": 8,
+      "color_type": 2,
+      "has_transparency_chunk": false,
+      "sha256": "be59a9f2d4f02003e0dcdaaa4ba78f757d5a701483b767bc547d96d344576daa"
+    },
+    {
+      "file": "store/screenshots/iphone_medium/en-US/05-play-ai.png",
+      "width": 1206,
+      "height": 2622,
+      "bit_depth": 8,
+      "color_type": 2,
+      "has_transparency_chunk": false,
+      "sha256": "6c932c21fd7c815daf9f40258bc3b27e5dec93783fb2e8b3f2e5c2fca1c83dfe"
     }
-  ],
-  "uploaded": false,
-  "experiment_started": false
+  ]
 }

@@ -224,6 +224,8 @@
   "Undo_Description": "Autoriser l’annulation et le rétablissement des coups.",
   "Sound": "Son",
   "Sound_Description": "Jouer des sons en appuyant sur les boutons et en déplaçant les pièces.",
+  "Move_Haptics": "Vibration à chaque coup",
+  "Move_Haptics_Description": "Vibrer à chaque coup, prise, échec et mat. L’alerte de fin de temps se règle séparément.",
   "Low_Time_Vibration": "Vibration avant la fin",
   "Low_Time_Vibration_Description": "Vibrer une fois quand il vous reste moins de 10 secondes.",
   "Game_Setup_Description": "Choisissez un défi à votre niveau et jouez votre premier coup.",

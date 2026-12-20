@@ -234,6 +234,42 @@ void main() {
     model.dispose();
   });
 
+  testWidgets('the clock settles every tick and rebuilds only on display changes',
+      (tester) async {
+    await _preloadSprites(tester);
+    var now = DateTime(2026, 10, 16, 12);
+    final model = AppModel(inProgressGameStore: _MemoryStore(), now: () => now);
+    addTearDown(model.dispose);
+    await model.initialization;
+    await model.purchaseInitialization;
+    final context = await _context(tester);
+    model.setPlayerCount(2);
+    model.setTimeLimit(1);
+    model.newGame(context);
+    await model.saveInProgressGame();
+
+    var notifications = 0;
+    model.addListener(() => notifications++);
+    Future<void> advance(int milliseconds) async {
+      now = now.add(Duration(milliseconds: milliseconds));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await advance(100);
+    await advance(800);
+    expect(model.player1TimeLeft.inMilliseconds, 59100);
+    expect(notifications, 0);
+    await advance(100);
+    expect(notifications, 1);
+    await advance(49000);
+    expect(model.player1TimeLeft.inSeconds, 10);
+    expect(notifications, 2);
+    await advance(100);
+    await advance(100);
+    expect(notifications, 4);
+    expect(model.player1TimeLeft.inMilliseconds, 9800);
+    await model.pauseGame();
+  });
+
   testWidgets(
       'paused clocks exclude background time and silent exit suppresses tip updates',
       (tester) async {

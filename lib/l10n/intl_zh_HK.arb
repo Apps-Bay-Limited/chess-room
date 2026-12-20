@@ -225,6 +225,8 @@
   "Undo_Description": "允許悔棋和重做走法。",
   "Sound": "音效",
   "Sound_Description": "點按按鈕及移動棋子時播放音效。",
+  "Move_Haptics": "走棋震動",
+  "Move_Haptics_Description": "走棋、吃子、將軍和將殺時震動。時間不足提示可獨立設定。",
   "Low_Time_Vibration": "時間不足震動提示",
   "Low_Time_Vibration_Description": "當你的剩餘時間少於 10 秒時震動一次。",
   "Game_Setup_Description": "選擇適合自己的難度，走出第一步。",

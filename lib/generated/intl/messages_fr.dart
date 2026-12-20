@@ -350,6 +350,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "Money_Tracker": MessageLookupByLibrary.simpleMessage("Suivi des dépenses"),
     "More_Apps": MessageLookupByLibrary.simpleMessage("Plus d’applications"),
     "Move_Count": m6,
+    "Move_Haptics": MessageLookupByLibrary.simpleMessage(
+      "Vibration à chaque coup",
+    ),
+    "Move_Haptics_Description": MessageLookupByLibrary.simpleMessage(
+      "Vibrer à chaque coup, prise, échec et mat. L’alerte de fin de temps se règle séparément.",
+    ),
     "Move_History": MessageLookupByLibrary.simpleMessage("Liste des coups"),
     "Move_History_Description": MessageLookupByLibrary.simpleMessage(
       "Afficher les coups joués en bandeau pendant la partie.",

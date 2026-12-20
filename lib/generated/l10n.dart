@@ -1901,6 +1901,26 @@ class S {
     );
   }
 
+  /// `Move haptics`
+  String get Move_Haptics {
+    return Intl.message(
+      'Move haptics',
+      name: 'Move_Haptics',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Vibrate for moves, captures, check, and checkmate. Low-time alerts are separate.`
+  String get Move_Haptics_Description {
+    return Intl.message(
+      'Vibrate for moves, captures, check, and checkmate. Low-time alerts are separate.',
+      name: 'Move_Haptics_Description',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Low-time vibration`
   String get Low_Time_Vibration {
     return Intl.message(

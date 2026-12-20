@@ -331,6 +331,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "Money_Tracker": MessageLookupByLibrary.simpleMessage("متتبع الأموال"),
     "More_Apps": MessageLookupByLibrary.simpleMessage("المزيد من التطبيقات"),
     "Move_Count": m6,
+    "Move_Haptics": MessageLookupByLibrary.simpleMessage("اهتزاز عند النقلات"),
+    "Move_Haptics_Description": MessageLookupByLibrary.simpleMessage(
+      "يهتز الجهاز عند تحريك القطع وأسرها وعند الكش والكش مات. لتنبيه قرب نفاد الوقت إعداد مستقل.",
+    ),
     "Move_History": MessageLookupByLibrary.simpleMessage("قائمة النقلات"),
     "Move_History_Description": MessageLookupByLibrary.simpleMessage(
       "عرض النقلات الملعوبة في شريط أثناء المباراة.",

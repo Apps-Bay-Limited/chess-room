@@ -12,7 +12,9 @@ import 'game_tip_button.dart';
 class GameControls extends StatelessWidget {
   final AppModel appModel;
 
-  const GameControls({super.key, required this.appModel});
+  final bool compact;
+
+  const GameControls({super.key, required this.appModel, this.compact = false});
 
   @override
   Widget build(BuildContext context) {
@@ -65,27 +67,32 @@ class GameControls extends StatelessWidget {
       for (final button in matchButtons) Expanded(child: button),
     ];
 
-    final tipButton = showTip
-        ? GameTipButton(
-            key: const ValueKey('game-tip-button'),
-            label: strings.Tip,
-            isLoading: appModel.tipInProgress,
-            onTap: appModel.isAIsTurn || appModel.tipInProgress
-                ? null
-                : game?.showTip,
-          )
-        : null;
-
     return GameCard(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
       child: LayoutBuilder(
         builder: (context, constraints) {
+          final iconOnly =
+              compact &&
+              constraints.maxWidth >= (iconCount + 1) * kMinTouchTarget + 2;
+          final tipButton = showTip
+              ? GameTipButton(
+                  key: const ValueKey('game-tip-button'),
+                  label: strings.Tip,
+                  iconOnly: iconOnly,
+                  isLoading: appModel.tipInProgress,
+                  onTap: appModel.isAIsTurn || appModel.tipInProgress
+                      ? null
+                      : game?.showTip,
+                )
+              : null;
+
           final tipTextScale = MediaQuery.textScalerOf(context).scale(14) / 14;
           final iconWidthEstimate = iconCount * kMinTouchTarget + 16;
           // Keep the suggestion label on a single clean line by giving it its
           // own compact row whenever the icon groups leave tight width.
           final stackTip =
               tipButton != null &&
+              !iconOnly &&
               (constraints.maxWidth - iconWidthEstimate < 168 * tipTextScale);
 
           if (stackTip) {
@@ -108,7 +115,7 @@ class GameControls extends StatelessWidget {
                   height: 20,
                   child: ColoredBox(color: AppColors.dividerSoft),
                 ),
-                Expanded(flex: 3, child: tipButton),
+                Expanded(flex: iconOnly ? 1 : 3, child: tipButton),
               ],
             ],
           );

@@ -1,3 +1,5 @@
+import 'package:chess_room/features/daily_puzzle/daily_puzzle.dart';
+import 'package:chess_room/features/daily_puzzle/daily_puzzle_page.dart';
 import 'package:chess_room/features/game_history/game_replay_page.dart';
 import 'package:chess_room/features/game_history/saved_game.dart';
 import 'package:chess_room/features/game_review/game_review_page.dart';
@@ -10,6 +12,8 @@ import 'package:chess_room/model/game_review.dart';
 import 'package:chess_room/util/ads_manager.dart';
 import 'package:chess_room/views/chess_view.dart';
 import 'package:chess_room/views/components/main_menu_view/game_options/side_picker.dart';
+import 'package:chess_room/views/components/shared/position_board.dart';
+import 'package:chess_room/views/main_menu_view.dart';
 import 'package:chess_room/views/settings_view.dart';
 import 'package:chess_room/views/single_player_page.dart';
 import 'package:flame/flame.dart';
@@ -28,6 +32,11 @@ Future<void> _capture(
   IntegrationTestWidgetsFlutterBinding binding,
   String name,
 ) async {
+  // Allow the live test binding to finish painting tap feedback before the
+  // native capture. Do not wait for settle while a Flame match is running.
+  for (var i = 0; i < 8; i++) {
+    await binding.pump(const Duration(milliseconds: 20));
+  }
   const channel = MethodChannel('com.appsbay.chess_room/store_capture');
   final result = await channel.invokeMethod<Object?>('capture');
   final bytes = result is Uint8List
@@ -47,6 +56,8 @@ void main() {
   testWidgets('capture v1.9 feature screenshots', (tester) async {
     final previousAdsFlag = AdsManager.disableAllAdsForScreenshot;
     AdsManager.disableAllAdsForScreenshot = true;
+    // Keep the real device's saved match, preferences and daily streak intact.
+    SharedPreferences.setMockInitialValues({'soundEnabled': false});
     final prefs = await SharedPreferences.getInstance();
     final model = smoke.SmokeAppModel(smoke.SmokeGameStore(prefs));
     try {
@@ -65,6 +76,25 @@ void main() {
       model.setTimeIncrement(3);
       await model.setShowBoardCoordinates(true);
       model.setShowMoveHistory(true);
+
+      await tester.pumpWidget(
+        _app(model, const MainMenuView(initializeServices: false)),
+      );
+      await tester.pumpAndSettle();
+      await _capture(binding, '00-home');
+
+      await tester.pumpWidget(
+        _app(
+          model,
+          DailyPuzzlePage(
+            puzzle: dailyPuzzles.firstWhere((p) => p.mateIn == 2),
+            progressStore: smoke.SmokePuzzleStore(prefs),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _checkPositionBoard(tester);
+      await _capture(binding, '00b-daily-puzzle');
 
       // 1. Setup screen with Fischer increment picker open.
       await tester.pumpWidget(_app(model, const SinglePlayerView()));
@@ -102,6 +132,7 @@ void main() {
         await _playMove(tester, game, move);
       }
       await tester.pump(const Duration(milliseconds: 500));
+      expect(game.board.moveStack, hasLength(6));
       await _capture(binding, '02-active-match-controls-and-moves');
 
       // 3. Draw by agreement confirmation -> finished match state.
@@ -132,8 +163,11 @@ void main() {
         ),
       );
       await tester.pump(const Duration(milliseconds: 500));
+      await _checkPositionBoard(tester);
       await _capture(binding, '04-game-review-accuracy-san');
-      await tester.ensureVisible(find.byKey(const ValueKey('review-next-move')));
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('review-next-move')),
+      );
       await tester.pump(const Duration(milliseconds: 350));
       await _capture(binding, '04b-game-review-san-comparison');
 
@@ -168,6 +202,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 250));
       await tester.tap(lastBtn);
       await tester.pump(const Duration(milliseconds: 400));
+      await _checkPositionBoard(tester);
       await _capture(binding, '05-game-replay-autoplay-strip');
 
       // 6. Settings with persisted Board Coordinates & Move List toggles.
@@ -199,8 +234,7 @@ void main() {
       await tester.pump();
       model.startFromPosition(
         launchContext,
-        fen:
-            'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 1',
+        fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 1',
         notify: false,
       );
       await tester.pumpWidget(_app(model, ChessView(appModel: model)));
@@ -233,6 +267,36 @@ void main() {
       AdsManager.disableAllAdsForScreenshot = previousAdsFlag;
     }
   });
+}
+
+Future<void> _checkPositionBoard(WidgetTester tester) async {
+  // Flutter's Image.asset decode can finish after pumpAndSettle, especially
+  // on the first puzzle. Flame's separate image cache does not cover it.
+  final position = find.byType(PositionBoard);
+  final count = tester
+      .widget<PositionBoard>(position)
+      .board
+      .tiles
+      .whereType<ChessPiece>()
+      .length;
+  final pieces = find.descendant(
+    of: position,
+    matching: find.byWidgetPredicate((w) => w is RawImage && w.image != null),
+  );
+  expect(count, greaterThan(0));
+  for (var i = 0; i < 100 && pieces.evaluate().length < count; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+  expect(pieces, findsNWidgets(count), reason: 'All pieces must be visible');
+  final view = tester.view;
+  if (view.physicalSize.width <= view.physicalSize.height) return;
+  final safe = EdgeInsets.fromViewPadding(
+    view.padding,
+    view.devicePixelRatio,
+  ).deflateRect(Offset.zero & (view.physicalSize / view.devicePixelRatio));
+  final board = tester.getRect(position);
+  expect(safe.inflate(.5).contains(board.topLeft), isTrue);
+  expect(safe.inflate(.5).contains(board.bottomRight), isTrue);
 }
 
 Widget _app(AppModel model, Widget home, {Locale locale = const Locale('en')}) {

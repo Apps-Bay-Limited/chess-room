@@ -1,4 +1,4 @@
-- Added Fischer clock increments, Resign, Offer Draw, and automatic FIDE draw detection.
-- Upgraded Game Review with Accuracy % and move-quality sparklines, plus Game Replay Auto-Play and Play vs AI from here.
-- Stronger AI on Medium, Hard, and Extreme with new sounds for castling, check, promotion, and game over.
-- Added a live SAN move strip, saved board coordinates, and keyboard shortcuts.
+- Dragged pieces snap gently into place over legal squares.
+- Castling, promotion and en passant each have a distinct animation and sound.
+- Puzzles show whose turn it is. You can ask for a hint at every step of an opening.
+- On wide screens, controls sit beside the board so you can see the whole position.

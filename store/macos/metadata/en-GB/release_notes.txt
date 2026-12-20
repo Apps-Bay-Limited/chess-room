@@ -1,4 +1,4 @@
-- Smoother piece dragging and clearer feedback for check and checkmate.
-- Start a rematch in one tap and see captured pieces next to the clocks.
-- Replay a turning point and compare your move with the suggested move.
-- Turn on high-contrast markers for legal moves, captures, and check.
+- Dragged pieces snap gently into place over legal squares.
+- Castling, promotion and en passant each have a distinct animation and sound.
+- Puzzles show whose turn it is. You can ask for a hint at every step of an opening.
+- On wide screens, controls sit beside the board so you can see the whole position.

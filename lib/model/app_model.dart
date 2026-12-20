@@ -72,6 +72,7 @@ class AppModel extends ChangeNotifier {
   bool showBoardCoordinates = false;
   bool allowUndoRedo = true;
   bool soundEnabled = true;
+  bool moveHaptics = true;
   bool lowTimeHaptics = false;
   bool highContrastBoardCues = false;
   bool showHints = true;
@@ -102,19 +103,13 @@ class AppModel extends ChangeNotifier {
     return pieceThemes;
   }
 
-  AppTheme get theme {
-    return themeList[themeIndex];
-  }
+  static final _themeIndices = {
+    for (var i = 0; i < themeList.length; i++) themeList[i].name: i,
+  };
 
-  int get themeIndex {
-    var themeIndex = 0;
-    themeList.asMap().forEach((index, theme) {
-      if (theme.name == themeName) {
-        themeIndex = index;
-      }
-    });
-    return themeIndex;
-  }
+  AppTheme get theme => themeList[themeIndex];
+
+  int get themeIndex => _themeIndices[themeName] ?? 0;
 
   int get pieceThemeIndex {
     var pieceThemeIndex = 0;
@@ -480,16 +475,21 @@ class AppModel extends ChangeNotifier {
     final activePlayer = turn;
     final isWhite = activePlayer == Player.player1;
     final previousTime = isWhite ? player1TimeLeft : player2TimeLeft;
+    final remainingTime = Duration(
+      milliseconds: max(0, previousTime.inMilliseconds - elapsedMs),
+    );
     if (isWhite) {
-      decrementPlayer1Timer(elapsedMs);
+      player1TimeLeft = remainingTime;
     } else {
-      decrementPlayer2Timer(elapsedMs);
+      player2TimeLeft = remainingTime;
     }
     if (player1TimeLeft == Duration.zero || player2TimeLeft == Duration.zero) {
       endGame();
       return;
     }
-    final remainingTime = isWhite ? player1TimeLeft : player2TimeLeft;
+    // Settle every tick, but only rebuild the match when the clock changes
+    // on screen (whole seconds until the final ten seconds).
+    if (chessClockDisplayChanged(previousTime, remainingTime)) notifyListeners();
     if (warnLowTime &&
         lowTimeHaptics &&
         (_activePlayerCount != 1 || _activePlayerSide == activePlayer) &&
@@ -579,7 +579,7 @@ class AppModel extends ChangeNotifier {
 
   void endGame({bool playHaptic = true, bool playSound = true}) {
     final newlyEnded = !gameOver;
-    if (newlyEnded && playHaptic) {
+    if (newlyEnded && playHaptic && moveHaptics) {
       HapticFeedback.heavyImpact();
     }
     if (newlyEnded && playSound) {
@@ -774,24 +774,6 @@ class AppModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void decrementPlayer1Timer([int elapsedMs = TIMER_ACCURACY_MS]) {
-    if (player1TimeLeft.inMilliseconds > 0 && !gameOver) {
-      final remainingMs = player1TimeLeft.inMilliseconds - elapsedMs;
-      player1TimeLeft =
-          Duration(milliseconds: remainingMs > 0 ? remainingMs : 0);
-      notifyListeners();
-    }
-  }
-
-  void decrementPlayer2Timer([int elapsedMs = TIMER_ACCURACY_MS]) {
-    if (player2TimeLeft.inMilliseconds > 0 && !gameOver) {
-      final remainingMs = player2TimeLeft.inMilliseconds - elapsedMs;
-      player2TimeLeft =
-          Duration(milliseconds: remainingMs > 0 ? remainingMs : 0);
-      notifyListeners();
-    }
-  }
-
   /// Premium themes are refused here as well as in the picker, so a selection
   /// cannot be applied from a stale view of the entitlement. A theme already
   /// stored by an earlier release is left in place rather than reset.
@@ -839,6 +821,14 @@ class AppModel extends ChangeNotifier {
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('soundEnabled', enabled);
+  }
+
+  Future<void> setMoveHaptics(bool enabled) async {
+    if (_disposed) return;
+    moveHaptics = enabled;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('moveHaptics', enabled);
   }
 
   Future<void> setLowTimeHaptics(bool enabled) async {
@@ -907,10 +897,12 @@ class AppModel extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     if (_disposed) return;
     themeName = prefs.getString('themeName') ?? 'AppsBay';
-    pieceTheme = prefs.getString('pieceTheme') ?? 'Classic';
+    final savedPieces = prefs.getString('pieceTheme') ?? 'Classic';
+    pieceTheme = PIECE_THEMES.contains(savedPieces) ? savedPieces : 'Classic';
     showMoveHistory = prefs.getBool('showMoveHistory') ?? true;
     showBoardCoordinates = prefs.getBool('showBoardCoordinates') ?? false;
     soundEnabled = prefs.getBool('soundEnabled') ?? true;
+    moveHaptics = prefs.getBool('moveHaptics') ?? true;
     lowTimeHaptics = prefs.getBool('lowTimeHaptics') ?? false;
     highContrastBoardCues = prefs.getBool('highContrastBoardCues') ?? false;
     showHints = prefs.getBool('showHints') ?? true;

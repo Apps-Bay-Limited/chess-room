@@ -225,6 +225,8 @@
   "Undo_Description": "Allow taking back and replaying moves.",
   "Sound": "Sound",
   "Sound_Description": "Play sounds for button taps and chess moves.",
+  "Move_Haptics": "Move haptics",
+  "Move_Haptics_Description": "Vibrate for moves, captures, check, and checkmate. Low-time alerts are separate.",
   "Low_Time_Vibration": "Low-time vibration",
   "Low_Time_Vibration_Description": "Vibrate once when your clock drops below 10 seconds.",
   "Game_Setup_Description": "Choose a comfortable challenge and make your first move.",

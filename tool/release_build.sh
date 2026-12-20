@@ -60,6 +60,12 @@ validate_android() {
 }
 
 validate_ios() {
+  command -v python3 >/dev/null || fail "python3 is required for iOS release checks"
+  command -v plutil >/dev/null || fail "plutil is required to validate iOS privacy manifests"
+  command -v unzip >/dev/null || fail "unzip is required to validate the iOS release IPA"
+  plutil -lint ios/ExportOptions.plist >/dev/null || fail "invalid iOS export options"
+  python3 tool/validate_ios_release.py --preflight
+
   test -f "$ios_secret_file" || fail "$ios_secret_file is missing"
   grep -Eq '^GADApplicationIdentifier[[:space:]]*=[[:space:]]*ca-app-pub-[0-9]+~[0-9]+[[:space:]]*$' "$ios_secret_file" ||
     fail "GADApplicationIdentifier is missing or invalid in $ios_secret_file"
@@ -94,13 +100,7 @@ validate_macos() {
 }
 
 validate_bundled_privacy_manifests() {
-  command -v plutil >/dev/null || fail "plutil is required to validate iOS privacy manifests"
-  command -v unzip >/dev/null || fail "unzip is required to validate iOS privacy manifests"
-
-  ios_ipa="$(find build/ios/ipa -maxdepth 1 -name '*.ipa' -print -quit)"
-  test -f "$ios_ipa" || fail "the iOS release IPA is missing"
-  privacy_audit_dir="$(mktemp -d "${TMPDIR:-/tmp}/chess-room-privacy.XXXXXX")"
-  unzip -q "$ios_ipa" -d "$privacy_audit_dir"
+  local privacy_audit_dir="$1"
 
   while IFS= read -r -d '' privacy_manifest; do
     plutil -lint "$privacy_manifest" >/dev/null ||
@@ -122,7 +122,6 @@ validate_bundled_privacy_manifests() {
     fi
   done < <(find "$privacy_audit_dir" -name PrivacyInfo.xcprivacy -print0)
 
-  rm -rf "$privacy_audit_dir"
   echo "Validated all privacy manifests embedded in the iOS release IPA."
 }
 
@@ -132,12 +131,29 @@ build_android() {
   flutter build appbundle --release --dart-define-from-file="$ads_config_file"
 }
 
-build_ios() {
+build_ios() (
   validate_ios
+  ios_audit_dir="$(mktemp -d "${TMPDIR:-/tmp}/chess-room-ios.XXXXXX")"
+  trap 'rm -rf "$ios_audit_dir"' EXIT
+  touch "$ios_audit_dir/build-start"
   echo "Building validated iOS release archive..."
-  flutter build ipa --release --dart-define-from-file="$ads_config_file"
-  validate_bundled_privacy_manifests
-}
+  flutter build ipa --release --dart-define-from-file="$ads_config_file" \
+    --export-options-plist=ios/ExportOptions.plist
+
+  # Flutter can report archive success even if the subsequent IPA export failed.
+  ios_ipa=""
+  for candidate in build/ios/ipa/*.ipa; do
+    if [[ -f "$candidate" && "$candidate" -nt "$ios_audit_dir/build-start" ]]; then
+      test -z "$ios_ipa" || fail "found multiple newly exported iOS release IPAs"
+      ios_ipa="$candidate"
+    fi
+  done
+  test -n "$ios_ipa" || fail "no new IPA was exported; check the Xcode export log"
+  unzip -q "$ios_ipa" -d "$ios_audit_dir"
+  python3 tool/validate_ios_release.py --payload "$ios_audit_dir/Payload"
+  codesign --verify --deep --strict "$ios_audit_dir"/Payload/*.app
+  validate_bundled_privacy_manifests "$ios_audit_dir"
+)
 
 build_macos() {
   validate_macos

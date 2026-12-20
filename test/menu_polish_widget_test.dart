@@ -112,6 +112,45 @@ void main() {
         isTrue);
   });
 
+  testWidgets('move haptics default on and save independently of other alerts',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'soundEnabled': false,
+      'lowTimeHaptics': true,
+    });
+    final model = AppModel();
+    addTearDown(model.dispose);
+    await model.initialization;
+    await model.purchaseInitialization;
+    await tester.pumpWidget(_app(
+      ListenableBuilder(
+        listenable: model,
+        builder: (context, _) => AssistsAndFeedbackToggles(model),
+      ),
+      locale: const Locale('zh'),
+    ));
+    await tester.pumpAndSettle();
+
+    final row = find.byKey(const ValueKey('settings-move-haptics-toggle'));
+    final toggle =
+        find.descendant(of: row, matching: find.byType(CupertinoSwitch));
+    expect(find.text('走棋振动'), findsOneWidget);
+    expect(tester.widget<CupertinoSwitch>(toggle).value, isTrue);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(tester.widget<CupertinoSwitch>(toggle).value, isFalse);
+    expect(model.moveHaptics, isFalse);
+    expect(model.soundEnabled, isFalse);
+    expect(model.lowTimeHaptics, isTrue);
+
+    final restored = AppModel();
+    addTearDown(restored.dispose);
+    await restored.initialization;
+    expect(restored.moveHaptics, isFalse);
+    expect(restored.soundEnabled, isFalse);
+    expect(restored.lowTimeHaptics, isTrue);
+  });
+
   testWidgets('low-time vibration is opt-in and saved independently of sound',
       (tester) async {
     SharedPreferences.setMockInitialValues({'soundEnabled': false});

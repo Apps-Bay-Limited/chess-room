@@ -7,6 +7,7 @@ import 'package:chess_room/main.dart';
 import 'package:chess_room/model/app_model.dart';
 import 'package:chess_room/model/in_progress_game.dart';
 import 'package:chess_room/util/ads_manager.dart';
+import 'package:chess_room/util/app_design.dart';
 import 'package:chess_room/util/in_app_reviewer_helper.dart';
 import 'package:chess_room/views/components/chess_view/game_info_and_controls/moves_undo_redo_row/rounded_icon_button.dart';
 import 'package:chess_room/views/components/chess_view/promotion_dialog.dart';
@@ -31,19 +32,8 @@ void main() {
       (tester) async {
     final originalAdsDisabled = AdsManager.disableAllAdsForScreenshot;
     AdsManager.disableAllAdsForScreenshot = true;
-    await SystemChrome.setPreferredOrientations([
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-    ]);
-    for (var attempt = 0;
-        attempt < 20 &&
-            tester.view.physicalSize.width > tester.view.physicalSize.height;
-        attempt++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    expect(tester.view.physicalSize.width,
-        lessThan(tester.view.physicalSize.height));
-
+    await SystemChrome.setPreferredOrientations(menuOrientations);
+    await tester.pump();
     final preferences = await SharedPreferences.getInstance();
     final originalReview = preferences.get(InAppReviewHelper.storageKey);
     final originalProbe = preferences.getString(_promotionStorageKey);

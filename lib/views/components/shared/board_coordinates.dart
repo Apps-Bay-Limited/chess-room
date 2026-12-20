@@ -14,9 +14,12 @@ class BoardCoordinates extends StatelessWidget {
     this.visible = true,
   });
 
+  static double gutterHeight(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(10.5) * 1.45 + 6;
+
   @override
   Widget build(BuildContext context) {
-    final gutter = MediaQuery.textScalerOf(context).scale(10.5) * 1.45 + 6;
+    final gutter = gutterHeight(context);
     const style = TextStyle(
       fontFamily: AppTypography.fontFamily,
       fontSize: 10.5,

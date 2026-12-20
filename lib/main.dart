@@ -1,5 +1,6 @@
+import 'dart:async';
+
 import 'package:chess_room/views/main_menu_view.dart';
-import 'package:flame/flame.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -7,9 +8,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'generated/l10n.dart';
-import 'logic/shared_functions.dart';
+import 'logic/chess_piece_sprite.dart';
 import 'model/app_model.dart';
-import 'model/app_themes.dart';
 import 'util/ads_manager.dart';
 import 'util/app_design.dart';
 import 'util/ui_sound_player.dart';
@@ -17,36 +17,26 @@ import 'util/ui_sound_player.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitDown,
-    DeviceOrientation.portraitUp,
-  ]);
+  if (menuOrientations.isNotEmpty) {
+    unawaited(SystemChrome.setPreferredOrientations(menuOrientations));
+  }
 
   AdsManager.logReleaseConfigurationStatus();
 
   runApp(
     ChangeNotifierProvider(
-      create: (context) => AppModel(uiSoundPlayer: UiSoundPlayer()),
+      create: (context) {
+        final model = AppModel(uiSoundPlayer: UiSoundPlayer());
+        unawaited(
+          model.initialization.then(
+            (_) => ChessPieceSprite.preload(model.pieceTheme),
+          ),
+        );
+        return model;
+      },
       child: App(),
     ),
   );
-  _loadFlameAssets();
-}
-
-void _loadFlameAssets() async {
-  final assets = <String>[];
-  for (var theme in PIECE_THEMES) {
-    for (var color in ['black', 'white']) {
-      for (var piece in ['king', 'queen', 'rook', 'bishop', 'knight', 'pawn']) {
-        assets.add('pieces/${formatPieceTheme(theme)}/${piece}_$color.png');
-      }
-    }
-  }
-  for (final theme in themeList) {
-    if (theme.lightTileTexture != null) assets.add(theme.lightTileTexture!);
-    if (theme.darkTileTexture != null) assets.add(theme.darkTileTexture!);
-  }
-  await Flame.images.loadAll(assets);
 }
 
 class App extends StatelessWidget {

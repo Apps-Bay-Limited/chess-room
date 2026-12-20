@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:chess_room/generated/l10n.dart';
 import 'package:chess_room/logic/chess_board.dart';
 import 'package:chess_room/logic/chess_game.dart';
+import 'package:chess_room/logic/chess_notation.dart';
 import 'package:chess_room/model/app_model.dart';
 import 'package:chess_room/views/chess_view.dart';
 import 'package:chess_room/views/components/chess_view/chess_board_widget.dart';
@@ -119,6 +120,46 @@ void main() {
       await model.saveInProgressGame();
     });
   }
+
+  testWidgets('practice labels quiet moves and captures in both cue modes',
+      (tester) async {
+    final model = AppModel();
+    addTearDown(model.dispose);
+    await model.initialization;
+    final board = ChessBoard();
+    for (final uci in ['e2e4', 'a7a6', 'e4e5', 'd7d5']) {
+      push(moveFromUci(uci), board);
+    }
+    await tester.pumpWidget(ChangeNotifierProvider.value(
+        value: model,
+        child: _app(Center(
+          child: SizedBox(
+            width: 360,
+            child: PositionBoard(
+              board: board,
+              selectedTile: squareFromName('e5'),
+              onTileTap: (_) {},
+            ),
+          ),
+        ))));
+    await tester.pumpAndSettle();
+
+    String squareLabel(String name) => tester
+        .getSemantics(find.byKey(ValueKey('position-tile-${squareFromName(name)}')))
+        .label;
+    for (final contrast in [false, true]) {
+      await model.setHighContrastBoardCues(contrast);
+      await tester.pumpAndSettle();
+      expect(squareLabel('e6'), contains(S.current.Board_Cue_Legal_Move));
+      expect(squareLabel('d6'), contains(S.current.Board_Cue_Capture));
+      expect(squareLabel('d5'), isNot(contains(S.current.Board_Cue_Capture)));
+    }
+    model.setShowHints(false);
+    await tester.pumpAndSettle();
+    expect(squareLabel('e6'), isNot(contains(S.current.Board_Cue_Legal_Move)));
+    expect(squareLabel('d6'), isNot(contains(S.current.Board_Cue_Capture)));
+    expect(board.moveCount, 4);
+  });
 
   testWidgets(
       'clock labels and board square semantics fit Arabic with large text',

@@ -4,6 +4,7 @@ import 'package:chess_room/features/opening_trainer/opening_course.dart';
 import 'package:chess_room/generated/l10n.dart';
 import 'package:chess_room/logic/chess_board.dart';
 import 'package:chess_room/logic/chess_notation.dart';
+import 'package:chess_room/logic/chess_piece_labels.dart';
 import 'package:chess_room/logic/move_calculation/move_classes/move.dart';
 import 'package:chess_room/util/app_design.dart';
 import 'package:chess_room/util/in_app_reviewer_helper.dart';
@@ -15,6 +16,7 @@ import 'package:chess_room/views/components/premium/premium_scope.dart';
 import 'package:chess_room/views/components/shared/app_page.dart';
 import 'package:chess_room/views/components/shared/game_surface.dart';
 import 'package:chess_room/views/components/shared/position_board.dart';
+import 'package:chess_room/views/components/shared/position_board_layout.dart';
 import 'package:chess_room/views/components/shared/ui_sound.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
@@ -72,7 +74,7 @@ class _OpeningTrainerPageState extends State<OpeningTrainerPage> {
           child: ListView.separated(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
             itemCount: openingCourses.length + 1,
-            separatorBuilder: (_, __) => const SizedBox(height: 10),
+            separatorBuilder: (_, _) => const SizedBox(height: 10),
             itemBuilder: (context, index) {
               if (index == 0) {
                 return Padding(
@@ -227,6 +229,7 @@ class _OpeningSessionPageState extends State<OpeningSessionPage> {
   ChessBoard _board = ChessBoard();
   int _moveIndex = 0;
   int? _selectedTile;
+  bool _showHint = false;
   bool _wrong = false;
   bool _complete = false;
   bool _savingCompletion = false;
@@ -237,19 +240,19 @@ class _OpeningSessionPageState extends State<OpeningSessionPage> {
   void _onTileTap(int tile) {
     if (_complete) return;
     final player = _moveIndex.isEven ? Player.player1 : Player.player2;
-    if (_selectedTile == null) {
-      if (_board.tiles[tile]?.player == player) {
-        setState(() {
-          _selectedTile = tile;
-          _wrong = false;
-        });
-      }
+    if (_board.tiles[tile]?.player == player) {
+      setState(() {
+        _selectedTile = _selectedTile == tile ? null : tile;
+        _wrong = false;
+      });
       return;
     }
-    final attempt = Move(_selectedTile!, tile);
-    if (attempt == _expectedMove) {
+    final selected = _selectedTile;
+    if (selected == null) return;
+    final expected = _expectedMove;
+    if (Move(selected, tile) == expected) {
       HapticFeedback.mediumImpact();
-      push(_expectedMove, _board);
+      push(expected, _board);
       final finished = _moveIndex == widget.course.moves.length - 1;
       if (finished) {
         _recordCompletion();
@@ -257,6 +260,7 @@ class _OpeningSessionPageState extends State<OpeningSessionPage> {
       setState(() {
         _moveIndex++;
         _selectedTile = null;
+        _showHint = false;
         _wrong = false;
         _complete = finished;
       });
@@ -291,170 +295,264 @@ class _OpeningSessionPageState extends State<OpeningSessionPage> {
       _board = ChessBoard();
       _moveIndex = 0;
       _selectedTile = null;
+      _showHint = false;
       _wrong = false;
       _complete = false;
     });
+  }
+
+  Widget _hintLabel(S strings, Move? move) {
+    final style = AppTypography.body.copyWith(fontWeight: FontWeight.w600);
+    if (move == null) return Text(strings.Puzzle_Hint, style: style);
+    final piece = _board.tiles[move.from]!;
+    final name = chessPieceLabel(strings, piece.type, piece.player);
+    final from = squareName(move.from);
+    final to = squareName(move.to);
+    return Semantics(
+      label: strings.Puzzle_Position_Move(name, '\u2066$from', '$to\u2069'),
+      excludeSemantics: true,
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: AppSpacing.sm,
+        children: [
+          Text(name, style: style),
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(from, style: style),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                  child: Icon(
+                    CupertinoIcons.arrow_right,
+                    size: 15,
+                    color: AppColors.accentBright,
+                  ),
+                ),
+                Text(to, style: style),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _toggleHint() {
+    if (_complete) return;
+    playUiSound(context, sound: UiSound.selection);
+    HapticFeedback.selectionClick();
+    setState(() {
+      _showHint = !_showHint;
+      _wrong = false;
+      if (_showHint && _selectedTile != _expectedMove.from) {
+        _selectedTile = null;
+      }
+    });
+  }
+
+  Widget _hintButton(S strings, Move? hint) {
+    return Semantics(
+      toggled: hint != null,
+      liveRegion: true,
+      child: TactilePress(
+        child: CupertinoButton(
+          key: const ValueKey('opening-hint'),
+          minimumSize: const Size(kMinTouchTarget, kMinTouchTarget),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.sm,
+          ),
+          color: hint == null ? AppColors.surfaceElevated : AppColors.accentSoft,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          onPressed: _toggleHint,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                CupertinoIcons.lightbulb_fill,
+                size: 16,
+                color: AppColors.accentBright,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Flexible(child: _hintLabel(strings, hint)),
+              if (hint != null) ...[
+                const SizedBox(width: AppSpacing.sm),
+                const Icon(
+                  CupertinoIcons.xmark,
+                  size: 14,
+                  color: AppColors.textSecondary,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final strings = S.of(context);
     final player = _moveIndex.isEven ? Player.player1 : Player.player2;
-    final lastMove = _moveIndex == 0
-        ? null
-        : moveFromUci(widget.course.moves[_moveIndex - 1]);
+    final hint = _showHint && !_complete ? _expectedMove : null;
+    final highlighted = hint ??
+        (_moveIndex == 0
+            ? null
+            : moveFromUci(widget.course.moves[_moveIndex - 1]));
     return PracticeSessionScope(
       child: AppPage(
         title: openingName(strings, widget.course.id),
-        child: AppContent(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                GameCard(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _complete
-                            ? strings.Opening_Complete
-                            : strings.Opening_Move_Prompt(
-                                _moveIndex + 1,
-                                widget.course.moves.length,
-                                player == Player.player1
-                                    ? strings.White
-                                    : strings.Black,
-                              ),
-                        style: AppTypography.cardTitle.copyWith(
-                          color: _complete
-                              ? AppColors.success
-                              : AppColors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        openingDescription(strings, widget.course.id),
-                        style: AppTypography.caption.copyWith(height: 1.35),
-                      ),
-                      const SizedBox(height: 8),
-                      GameProgressBar(
-                        progress: _moveIndex / widget.course.moves.length,
-                        color: _complete ? AppColors.success : AppColors.accent,
-                        height: 4.5,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 14),
-                PositionBoard(
-                  key: ValueKey('opening-board-$_moveIndex'),
-                  board: _board,
-                  pieceTheme: widget.pieceTheme,
-                  selectedTile: _selectedTile,
-                  highlightedTiles: lastMove == null
-                      ? const {}
-                      : {lastMove.from, lastMove.to},
-                  onTileTap: _onTileTap,
-                ),
-                const SizedBox(height: 14),
-                if (_completionFailed) ...[
-                  GameCard(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
+        child: PositionBoardLayout(
+          beforeBoard: [
+            GameCard(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 12,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _complete
+                        ? strings.Opening_Complete
+                        : strings.Opening_Move_Prompt(
+                            _moveIndex + 1,
+                            widget.course.moves.length,
+                            player == Player.player1
+                                ? strings.White
+                                : strings.Black,
+                          ),
+                    style: AppTypography.cardTitle.copyWith(
+                      color: _complete
+                          ? AppColors.success
+                          : AppColors.textPrimary,
                     ),
-                    child: Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 8,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    openingDescription(strings, widget.course.id),
+                    style: AppTypography.caption.copyWith(height: 1.35),
+                  ),
+                  const SizedBox(height: 8),
+                  GameProgressBar(
+                    progress: _moveIndex / widget.course.moves.length,
+                    color: _complete ? AppColors.success : AppColors.accent,
+                    height: 4.5,
+                  ),
+                ],
+              ),
+            ),
+          ],
+          board: PositionBoard(
+            key: ValueKey('opening-board-$_moveIndex'),
+            board: _board,
+            pieceTheme: widget.pieceTheme,
+            selectedTile: _selectedTile,
+            suggestion: hint,
+            highlightedTiles: highlighted == null
+                ? const {}
+                : {highlighted.from, highlighted.to},
+            onTileTap: _complete ? null : _onTileTap,
+          ),
+          afterBoard: [
+            const SizedBox(height: 14),
+            if (!_complete) Center(child: _hintButton(strings, hint)),
+            if (_completionFailed) ...[
+              GameCard(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  children: [
+                    Text(
+                      strings.Training_Progress_Unavailable,
+                      style: AppTypography.bodyMuted,
+                    ),
+                    CupertinoButton(
+                      key: const ValueKey('retry-opening-completion'),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 4,
+                      ),
+                      onPressed: withUiSound(
+                        context,
+                        _savingCompletion ? null : _recordCompletion,
+                      ),
+                      child: Text(strings.Retry),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+            ],
+            if (_wrong) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Center(
+                child: StatusPill(
+                  label: strings.Opening_Try_Again,
+                  icon: CupertinoIcons.exclamationmark_triangle_fill,
+                  color: AppColors.warning,
+                  background: AppColors.warningSoft,
+                ),
+              ),
+            ],
+            if (_complete) ...[
+              const SizedBox(height: 6),
+              TactilePress(
+                enabled: !_savingCompletion,
+                child: SizedBox(
+                  width: double.infinity,
+                  child: CupertinoButton(
+                    key: const ValueKey('restart-opening'),
+                    minimumSize:
+                        const Size(kMinTouchTarget, kMinTouchTarget),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                      vertical: 14,
+                    ),
+                    color: AppColors.accent,
+                    disabledColor: AppColors.accent.withValues(alpha: 0.4),
+                    onPressed: withUiSound(
+                      context,
+                      _savingCompletion ? null : _restart,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          strings.Training_Progress_Unavailable,
-                          style: AppTypography.bodyMuted,
+                        const Icon(
+                          CupertinoIcons.arrow_2_circlepath,
+                          color: AppColors.onAccent,
+                          size: 18,
                         ),
-                        CupertinoButton(
-                          key: const ValueKey('retry-opening-completion'),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 4,
+                        const SizedBox(width: AppSpacing.sm),
+                        Flexible(
+                          child: Text(
+                            strings.Practice_Again,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontFamily: AppTypography.fontFamily,
+                              color: AppColors.onAccent,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
-                          onPressed: withUiSound(
-                            context,
-                            _savingCompletion ? null : _recordCompletion,
-                          ),
-                          child: Text(strings.Retry),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 10),
-                ],
-                if (_wrong)
-                  Center(
-                    child: StatusPill(
-                      label: strings.Opening_Try_Again,
-                      icon: CupertinoIcons.exclamationmark_triangle_fill,
-                      color: AppColors.warning,
-                      background: AppColors.warningSoft,
-                    ),
-                  ),
-                if (_complete) ...[
-                  const SizedBox(height: 6),
-                  TactilePress(
-                    enabled: !_savingCompletion,
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: CupertinoButton(
-                        key: const ValueKey('restart-opening'),
-                        minimumSize:
-                            const Size(kMinTouchTarget, kMinTouchTarget),
-                        borderRadius: BorderRadius.circular(AppRadius.md),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.lg,
-                          vertical: 14,
-                        ),
-                        color: AppColors.accent,
-                        disabledColor: AppColors.accent.withValues(alpha: 0.4),
-                        onPressed: withUiSound(
-                          context,
-                          _savingCompletion ? null : _restart,
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              CupertinoIcons.arrow_2_circlepath,
-                              color: AppColors.onAccent,
-                              size: 18,
-                            ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Flexible(
-                              child: Text(
-                                strings.Practice_Again,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontFamily: AppTypography.fontFamily,
-                                  color: AppColors.onAccent,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );

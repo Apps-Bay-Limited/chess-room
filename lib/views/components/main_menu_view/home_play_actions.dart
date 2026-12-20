@@ -73,6 +73,37 @@ class HomePlayActions extends StatelessWidget {
         ),
     ];
 
+    final practice = _HomeSection(
+      title: strings.Home_Practice_Section,
+      actions: [
+        _HomeAction(
+          key: const ValueKey('daily-puzzle-button'),
+          label: strings.Daily_Puzzle,
+          detail: solvedToday
+              ? strings.Daily_Practice_Complete
+              : strings.Daily_Practice_Ready,
+          icon: solvedToday
+              ? CupertinoIcons.check_mark_circled_solid
+              : CupertinoIcons.flame,
+          iconColor: solvedToday ? AppColors.success : AppColors.accent,
+          onPressed: isLoading ? null : onDailyPuzzle,
+          streak: streak > 0 ? strings.Puzzle_Streak(streak) : null,
+        ),
+        if (onTraining != null)
+          _HomeAction(
+            key: const ValueKey('training-button'),
+            label: strings.Training,
+            detail: strings.Home_Training_Description,
+            icon: CupertinoIcons.book,
+            onPressed: onTraining,
+          ),
+      ],
+    );
+    final play = _HomeSection(
+      title: strings.Home_Play_Options,
+      actions: moreWays,
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -81,37 +112,33 @@ class HomePlayActions extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           const Center(child: CupertinoActivityIndicator()),
         ],
-        if (moreWays.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.xl),
-          _HomeSection(title: strings.Home_Play_Options, actions: moreWays),
-        ],
         const SizedBox(height: AppSpacing.xl),
-        _HomeSection(
-          title: strings.Home_Practice_Section,
-          actions: [
-            _HomeAction(
-              key: const ValueKey('daily-puzzle-button'),
-              label: strings.Daily_Puzzle,
-              detail: solvedToday
-                  ? strings.Daily_Practice_Complete
-                  : strings.Daily_Practice_Ready,
-              icon: solvedToday
-                  ? CupertinoIcons.check_mark_circled_solid
-                  : CupertinoIcons.flame,
-              iconColor: solvedToday ? AppColors.success : AppColors.accent,
-              onPressed: isLoading ? null : onDailyPuzzle,
-              streak: streak > 0 ? strings.Puzzle_Streak(streak) : null,
-            ),
-            if (onTraining != null)
-              _HomeAction(
-                key: const ValueKey('training-button'),
-                label: strings.Training,
-                detail: strings.Home_Training_Description,
-                icon: CupertinoIcons.book,
-                onPressed: onTraining,
-              ),
-          ],
-        ),
+        if (moreWays.isEmpty)
+          practice
+        else
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final window = MediaQuery.sizeOf(context);
+              if (constraints.maxWidth >= 540 && window.width > window.height) {
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: play),
+                    const SizedBox(width: AppSpacing.lg),
+                    Expanded(child: practice),
+                  ],
+                );
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  play,
+                  const SizedBox(height: AppSpacing.xl),
+                  practice,
+                ],
+              );
+            },
+          ),
       ],
     );
   }

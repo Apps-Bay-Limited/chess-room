@@ -1,4 +1,4 @@
-- Arrasta as peças com maior fluidez e identifica mais facilmente o xeque e o xeque-mate.
-- Inicia uma desforra com um toque e vê as peças capturadas junto aos relógios.
-- Volta a jogar a posição decisiva e compara o teu lance com o sugerido.
-- Ativa os marcadores de alto contraste para lances legais, capturas e xeques.
+- Ao arrastar uma peça, esta centra-se suavemente numa casa válida.
+- O roque, a promoção e a captura en passant têm animações e sons próprios.
+- Os problemas indicam de quem é a vez de jogar. Pode pedir uma pista a cada lance de uma abertura.
+- Em ecrãs largos, os controlos ficam ao lado do tabuleiro para que veja toda a posição.

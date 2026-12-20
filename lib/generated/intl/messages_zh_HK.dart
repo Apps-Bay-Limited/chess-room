@@ -276,6 +276,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "Money_Tracker": MessageLookupByLibrary.simpleMessage("極簡記賬"),
     "More_Apps": MessageLookupByLibrary.simpleMessage("更多App"),
     "Move_Count": m6,
+    "Move_Haptics": MessageLookupByLibrary.simpleMessage("走棋震動"),
+    "Move_Haptics_Description": MessageLookupByLibrary.simpleMessage(
+      "走棋、吃子、將軍和將殺時震動。時間不足提示可獨立設定。",
+    ),
     "Move_History": MessageLookupByLibrary.simpleMessage("着法記錄"),
     "Move_History_Description": MessageLookupByLibrary.simpleMessage(
       "對局中以橫向列表顯示已走的着法。",

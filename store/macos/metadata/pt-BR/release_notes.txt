@@ -1,4 +1,4 @@
-- Arraste as peças com mais fluidez e identifique com mais facilidade o xeque e o xeque-mate.
-- Comece uma revanche com um toque e veja as peças capturadas ao lado dos relógios.
-- Jogue de novo a posição decisiva e compare seu lance com o sugerido.
-- Ative as marcações de alto contraste para lances legais, capturas e xeques.
+- Ao arrastar uma peça, ela se encaixa suavemente em uma casa válida.
+- O roque, a promoção e a captura en passant ganharam animações e sons próprios.
+- Os desafios mostram de quem é a vez. Você pode pedir uma dica a cada lance de uma abertura.
+- Em telas largas, os controles ficam ao lado do tabuleiro para você ver toda a posição.

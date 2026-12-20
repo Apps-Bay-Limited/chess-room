@@ -123,11 +123,10 @@ the generated Flutter plugin package. CocoaPods, `pod install`, and a Podfile
 are no longer required. Keep SwiftPM enabled in `pubspec.yaml` and commit
 updates to the app's Swift package resolution lockfiles.
 
-Version 1.5.0+14 audit results and remaining release checks live in
-`store/RELEASE_VALIDATION_1.5.md`. The older 1.4.0 copy, screenshots and native
-evidence in `store/README.md` and `store/RELEASE_VALIDATION.md` are retained as
-historical records. Refresh store screenshots for the current interface before
-uploading a 1.5 release.
+See [store release checks](store/README.md) for the iOS SDK and deployment
+requirements, native captures for both Duo displays, and the account checklist.
+Run `python3 -B tool/validate_store_assets.py --require-screenshots --check-manifest`
+to verify the version, metadata and images before submission.
 
 Run the native save and restore phases on the same device to check that real
 preferences survive a process restart. The harness uses its own saved-game key,

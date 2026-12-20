@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:chess_room/generated/l10n.dart';
+import 'package:chess_room/logic/board_move_targets.dart';
 import 'package:chess_room/logic/chess_board.dart';
 import 'package:chess_room/logic/chess_notation.dart';
 import 'package:chess_room/logic/chess_piece.dart';
@@ -17,6 +18,7 @@ import 'package:chess_room/views/components/shared/app_page.dart';
 import 'package:chess_room/views/components/shared/game_surface.dart';
 import 'package:chess_room/views/components/shared/menu_button.dart';
 import 'package:chess_room/views/components/shared/position_board.dart';
+import 'package:chess_room/views/components/shared/position_board_layout.dart';
 import 'package:chess_room/views/components/shared/ui_sound.dart';
 import 'package:flutter/cupertino.dart';
 
@@ -44,8 +46,7 @@ class _TurningPointPageState extends State<TurningPointPage> {
   bool _showSuggested = false;
   bool _choosingPromotion = false;
   int? _selectedTile;
-  Map<int, int> _targets = const {};
-  Set<int> _captureTiles = const {};
+  BoardMoveTargets _targets = const BoardMoveTargets.empty();
 
   @override
   void initState() {
@@ -67,8 +68,8 @@ class _TurningPointPageState extends State<TurningPointPage> {
         : null;
     Move? suggestion;
     if (piece?.player == position.activePlayer) {
-      final targets = _moveTargets(piece!);
-      final destination = _engineTarget(targets, recorded.to);
+      final targets = BoardMoveTargets(piece!, position.board);
+      final destination = targets.engineTarget(recorded.to);
       if (destination != null) {
         final promotes = _promotes(piece, destination);
         final choose = recorded.promotionType;
@@ -92,42 +93,13 @@ class _TurningPointPageState extends State<TurningPointPage> {
       ? kingForPlayer(player, _position.board)?.tile
       : null;
 
-  Map<int, int> _moveTargets(ChessPiece piece) {
-    final board = _position.board;
-    final result = <int, int>{};
-    for (final target in movesForPiece(piece, board)) {
-      final targetPiece = board.tiles[target];
-      // The engine represents castling by moving onto the friendly rook.
-      final castles =
-          piece.type == ChessPieceType.king &&
-          targetPiece?.type == ChessPieceType.rook &&
-          targetPiece?.player == piece.player;
-      final destination = castles
-          ? tileToRow(piece.tile) * 8 + (tileToCol(target) == 0 ? 2 : 6)
-          : target;
-      result[destination] = target;
-    }
-    return result;
-  }
-
-  int? _engineTarget(Map<int, int> targets, int tile) =>
-      targets[tile] ?? (targets.containsValue(tile) ? tile : null);
-
   bool _promotes(ChessPiece piece, int destination) =>
       piece.type == ChessPieceType.pawn &&
       (tileToRow(destination) == 0 || tileToRow(destination) == 7);
 
-  bool _captures(ChessPiece piece, int destination) {
-    final target = _position.board.tiles[destination];
-    if (target != null) return target.player != piece.player;
-    return piece.type == ChessPieceType.pawn &&
-        tileToCol(destination) != tileToCol(piece.tile);
-  }
-
   void _clearSelection() {
     _selectedTile = null;
-    _targets = const {};
-    _captureTiles = const {};
+    _targets = const BoardMoveTargets.empty();
   }
 
   Future<void> _handleTap(int tile) async {
@@ -139,7 +111,7 @@ class _TurningPointPageState extends State<TurningPointPage> {
 
     final board = _position.board;
     final from = _selectedTile;
-    final target = _engineTarget(_targets, tile);
+    final target = _targets.engineTarget(tile);
     if (from != null && target != null) {
       final piece = board.tiles[from]!;
       var promotion = ChessPieceType.promotion;
@@ -161,14 +133,9 @@ class _TurningPointPageState extends State<TurningPointPage> {
 
     final piece = board.tiles[tile];
     if (piece == null || piece.player != _position.activePlayer) return;
-    final nextTargets = _moveTargets(piece);
     setState(() {
       _selectedTile = tile;
-      _targets = nextTargets;
-      _captureTiles = {
-        for (final entry in nextTargets.entries)
-          if (_captures(piece, entry.value)) entry.key,
-      };
+      _targets = BoardMoveTargets(piece, board);
     });
   }
 
@@ -264,79 +231,74 @@ class _TurningPointPageState extends State<TurningPointPage> {
 
     return AppPage(
       title: strings.Retry_Turning_Point,
-      child: AppContent(
-        maxWidth: 520,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  prompt,
-                  textAlign: TextAlign.center,
-                  style: AppTypography.cardTitle,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              PositionBoard(
-                key: const ValueKey('turning-point-board'),
-                board: _position.board,
-                pieceTheme: widget.pieceTheme,
-                flipped: _position.activePlayer == Player.player2,
-                selectedTile: _selectedTile,
-                highlightedTiles: visible?.highlightedTiles ?? const {},
-                highlightColor: _showSuggested
-                    ? AppColors.success.withValues(alpha: 0.62)
-                    : const Color(0x9994C973),
-                legalMoveTiles: _targets.keys.toSet(),
-                captureTiles: _captureTiles,
-                checkedTile: visible == null
-                    ? _initialCheckedTile
-                    : visible.checkedTile,
-                onTileTap: attempt == null && suggested != null
-                    ? (tile) => unawaited(_handleTap(tile))
-                    : null,
-              ),
-              if (compare) ...[
-                const SizedBox(height: AppSpacing.md),
-                GameCard(
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  child: Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: AppSpacing.sm,
-                    runSpacing: AppSpacing.xs,
-                    children: [
-                      _VariationButton(
-                        key: const ValueKey('turning-point-attempt'),
-                        label: strings.Your_Move,
-                        notation: attempt.notation,
-                        isSelected: !_showSuggested,
-                        onPressed: () => _showMove(false),
-                      ),
-                      _VariationButton(
-                        key: const ValueKey('turning-point-suggested'),
-                        label: strings.Best_Move,
-                        notation: suggested.notation,
-                        isSelected: _showSuggested,
-                        onPressed: () => _showMove(true),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                MenuButton(
-                  key: const ValueKey('turning-point-retry'),
-                  label: strings.Retry,
-                  icon: CupertinoIcons.arrow_counterclockwise,
-                  width: double.infinity,
-                  onTap: _retry,
-                ),
-              ],
-            ],
+      child: PositionBoardLayout(
+        maxStackedWidth: 520,
+        spacing: AppSpacing.md,
+        beforeBoard: [
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              prompt,
+              textAlign: TextAlign.center,
+              style: AppTypography.cardTitle,
+            ),
           ),
+        ],
+        board: PositionBoard(
+          key: const ValueKey('turning-point-board'),
+          board: _position.board,
+          pieceTheme: widget.pieceTheme,
+          flipped: _position.activePlayer == Player.player2,
+          selectedTile: _selectedTile,
+          highlightedTiles: visible?.highlightedTiles ?? const {},
+          highlightColor: _showSuggested
+              ? AppColors.success.withValues(alpha: 0.62)
+              : const Color(0x9994C973),
+          moveTargets: _targets,
+          checkedTile: visible == null
+              ? _initialCheckedTile
+              : visible.checkedTile,
+          onTileTap: attempt == null && suggested != null
+              ? (tile) => unawaited(_handleTap(tile))
+              : null,
         ),
+        afterBoard: [
+          if (compare) ...[
+            const SizedBox(height: AppSpacing.md),
+            GameCard(
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.xs,
+                children: [
+                  _VariationButton(
+                    key: const ValueKey('turning-point-attempt'),
+                    label: strings.Your_Move,
+                    notation: attempt.notation,
+                    isSelected: !_showSuggested,
+                    onPressed: () => _showMove(false),
+                  ),
+                  _VariationButton(
+                    key: const ValueKey('turning-point-suggested'),
+                    label: strings.Best_Move,
+                    notation: suggested.notation,
+                    isSelected: _showSuggested,
+                    onPressed: () => _showMove(true),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            MenuButton(
+              key: const ValueKey('turning-point-retry'),
+              label: strings.Retry,
+              icon: CupertinoIcons.arrow_counterclockwise,
+              width: double.infinity,
+              onTap: _retry,
+            ),
+          ],
+        ],
       ),
     );
   }

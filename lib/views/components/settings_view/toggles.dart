@@ -87,6 +87,14 @@ class AssistsAndFeedbackToggles extends StatelessWidget {
         ),
         const GameDivider(indent: 14),
         Toggle(
+          key: const ValueKey('settings-move-haptics-toggle'),
+          label: strings.Move_Haptics,
+          description: strings.Move_Haptics_Description,
+          toggle: appModel.moveHaptics,
+          setFunc: appModel.setMoveHaptics,
+        ),
+        const GameDivider(indent: 14),
+        Toggle(
           key: const ValueKey('settings-tip-toggle'),
           label: strings.Tip_Button,
           description: strings.Tip_Button_Description,

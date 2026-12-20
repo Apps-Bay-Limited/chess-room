@@ -16,6 +16,83 @@ final _boardWidget = find.byType(GameWidget<ChessGame>);
 const _frame = Duration(milliseconds: 16);
 
 void main() {
+  testWidgets('drag eases toward the target and lands from the exact preview', (
+    tester,
+  ) async {
+    final (:game, scroll: _) = await _mountBoard(tester);
+    final source = _logicalSquare(game, 'e2');
+    final target = _logicalSquare(game, 'e4');
+    final pawn = game.board.tiles[squareFromName('e2')]!;
+    final grabbed = source.center.translate(game.tileSize * 0.35, 0);
+    game.startDrag(grabbed);
+    game.updateDrag(target.center);
+
+    final preview = _paintedPieces(game, pawn);
+    expect(preview.any((r) => r.center == source.center), isTrue);
+    final held = preview.last;
+    expect(
+      (held.center.dx - target.center.dx).abs(),
+      lessThan(game.tileSize * 0.15),
+    );
+    expect(held.center.dy, lessThan(target.center.dy));
+    game.endDrag(target.center);
+    expect(_paintedPieces(game, pawn).last, held);
+
+    final pose = game.spriteMap[pawn]!;
+    game.update(0.03);
+    final dropping = _paintedPieces(game, pawn).last;
+    expect(dropping.width, lessThan(held.width));
+    expect(
+      dropping.center.dy,
+      inInclusiveRange(held.center.dy, target.center.dy),
+    );
+    expect(pose.lift, 0);
+    for (var i = 0; i < 7; i++) {
+      game.update(0.04);
+    }
+    expect(pose.isElevated, isFalse);
+    expect(pose.releaseWeight, 0);
+    expect(pose.settle, 0);
+    expect(game.board.tiles[squareFromName('e4')], same(pawn));
+  });
+
+  testWidgets('edge drags stay visible and never snap to a different move', (
+    tester,
+  ) async {
+    final (:game, scroll: _) = await _mountBoard(tester);
+    final pawn = game.board.tiles[squareFromName('e2')]!;
+    final source = _logicalSquare(game, 'e2');
+    final board = Offset.zero & Size.square(game.width);
+    game.startDrag(source.center);
+    for (final point in [
+      board.topLeft,
+      board.topRight,
+      board.bottomRight,
+      board.bottomLeft,
+    ]) {
+      game.updateDrag(point);
+      final piece = _paintedPieces(game, pawn).last;
+      expect(piece.intersect(board.inflate(0.001)), piece);
+    }
+    game.endDrag(board.bottomRight);
+    expect(game.rejectedTile, isNull);
+    expect(game.board.moveCount, 0);
+
+    // The sprite overlaps e4, but the pointer is just inside f4.
+    game.startDrag(source.center.translate(game.tileSize * 0.4, 0));
+    final miss = _logicalSquare(game, 'e4').centerRight.translate(0.1, 0);
+    game.updateDrag(miss);
+    game.endDrag(miss);
+    expect(game.rejectedTile, squareFromName('f4'));
+    expect(game.board.moveCount, 0);
+    game.update(0.03);
+    game.startDrag(source.center);
+    game.endDrag(_logicalSquare(game, 'e4').center);
+    expect(game.rejectedTile, isNull);
+    expect(game.board.tiles[squareFromName('e4')], same(pawn));
+    expect(game.board.moveCount, 1);
+  });
+
   testWidgets(
     'a fitted board previews a vertical piece drag and scrolls on empty squares',
     (tester) async {
@@ -87,6 +164,7 @@ void main() {
     await illegalDrag.moveTo(_squareCenter(tester, game, 'e5'));
     await illegalDrag.up();
     await tester.pump(_frame);
+    expect(game.rejectedTile, squareFromName('e5'));
     expect(sprite.isMoving, isTrue);
     expect(game.board.moveCount, 0);
 
@@ -102,6 +180,7 @@ void main() {
     await cancelledDrag.moveTo(_squareCenter(tester, game, 'e4'));
     await cancelledDrag.cancel();
     await tester.pump(_frame);
+    expect(game.rejectedTile, isNull);
     expect(game.board.tiles[squareFromName('e2')], same(pawn));
     expect(game.board.moveCount, 0);
 
@@ -132,6 +211,14 @@ void main() {
     expect(game.board.tiles[squareFromName('g1')], same(king));
     expect(game.board.tiles[squareFromName('f1')], same(rook));
     expect(game.board.moveCount, 7);
+    final kingPose = game.spriteMap[king]!;
+    final rookPose = game.spriteMap[rook]!;
+    expect(kingPose.isMoving, isTrue);
+    for (var frame = 0; frame < 12; frame++) {
+      await tester.pump(_frame);
+      expect(kingPose.isMoving, rookPose.isMoving);
+    }
+    expect(kingPose.isMoving, isFalse);
   });
 
   testWidgets('flipped reduced-motion board drops on the mirrored square', (
@@ -158,6 +245,18 @@ void main() {
     game.cancelAIMove();
     await tester.pump(const Duration(milliseconds: 600));
   });
+}
+
+List<Rect> _paintedPieces(ChessGame game, ChessPiece piece) {
+  final canvas = TestRecordingCanvas();
+  game.render(canvas);
+  final image = game.spriteMap[piece]!.sprite!.image;
+  return [
+    for (final recorded in canvas.invocations)
+      if (recorded.invocation.memberName == #drawImageRect &&
+          identical(recorded.invocation.positionalArguments.first, image))
+        recorded.invocation.positionalArguments[2] as Rect,
+  ];
 }
 
 Future<({ChessGame game, ScrollController scroll})> _mountBoard(

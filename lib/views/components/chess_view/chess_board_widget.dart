@@ -26,11 +26,11 @@ class ChessBoardWidget extends StatelessWidget {
     final logicalSize = game?.width ??
         (MediaQuery.sizeOf(context).width - 44).clamp(240.0, 560.0);
     final isRetro = appModel.theme.name == 'Video Chess';
-    final frameInset = isRetro ? 0.0 : 15.0;
 
     return LayoutBuilder(builder: (context, constraints) {
-      final available = constraints.maxWidth.clamp(0.0, 600.0);
-      final boardSize = (logicalSize + frameInset).clamp(0.0, available);
+      // Use the current viewport, including when a small window grows mid-game.
+      final boardSize =
+          constraints.hasBoundedWidth ? constraints.maxWidth : logicalSize;
       return BoardCoordinates(
         visible: showCoordinates,
         flipped: appModel.flip &&

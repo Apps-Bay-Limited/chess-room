@@ -12,6 +12,7 @@ import 'package:chess_room/main.dart';
 import 'package:chess_room/model/app_model.dart';
 import 'package:chess_room/model/in_progress_game.dart';
 import 'package:chess_room/util/ads_manager.dart';
+import 'package:chess_room/util/app_design.dart';
 import 'package:chess_room/util/in_app_reviewer_helper.dart';
 import 'package:chess_room/util/premium_purchase_service.dart';
 import 'package:chess_room/views/chess_view.dart';
@@ -39,21 +40,8 @@ void main() {
   testWidgets('native release smoke: $phase', (tester) async {
     final originalAdsDisabled = AdsManager.disableAllAdsForScreenshot;
     AdsManager.disableAllAdsForScreenshot = true;
-    // This harness builds App directly, so repeat main()'s native orientation
-    // setup before measuring or tapping the board.
-    await SystemChrome.setPreferredOrientations([
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-    ]);
-    for (var attempt = 0;
-        attempt < 20 &&
-            tester.view.physicalSize.width > tester.view.physicalSize.height;
-        attempt++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    expect(tester.view.physicalSize.width,
-        lessThan(tester.view.physicalSize.height),
-        reason: 'The native smoke flow uses the app’s portrait layout.');
+    await SystemChrome.setPreferredOrientations(menuOrientations);
+    await tester.pump();
     final prefs = await SharedPreferences.getInstance();
     final originalOptions = {
       InAppReviewHelper.storageKey: prefs.get(InAppReviewHelper.storageKey),

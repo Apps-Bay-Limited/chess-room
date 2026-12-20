@@ -6,17 +6,46 @@ import 'package:flutter/foundation.dart';
 enum UiSound {
   tap('audio/ui_tap.wav'),
   selection('audio/ui_select.wav'),
-  pieceMove('audio/piece_moved.mp3', volume: 0.45),
-  pieceCapture('audio/piece_capture.wav'),
-  pieceCastle('audio/piece_castle.wav', volume: 0.7),
-  pieceCheck('audio/piece_check.wav', volume: 0.7),
-  piecePromote('audio/piece_promote.wav', volume: 0.7),
+  pieceLift('audio/piece_lift.wav', volume: 0.43),
+  pieceGuide('audio/piece_guide.wav', volume: 0.33),
+  pieceMove('audio/piece_move.wav', volume: 0.52),
+  pieceCapture('audio/piece_capture.wav', volume: 0.56),
+  pieceCastle('audio/piece_castle.wav', volume: 0.56),
+  pieceEnPassant('audio/piece_en_passant.wav', volume: 0.59),
+  pieceCheck('audio/piece_check.wav', volume: 0.58),
+  pieceCaptureCheck('audio/piece_capture_check.wav', volume: 0.58),
+  checkmate('audio/checkmate.wav', volume: 0.56),
+  captureCheckmate('audio/capture_checkmate.wav', volume: 0.56),
+  piecePromote('audio/piece_promote.wav', volume: 0.52),
   gameOver('audio/game_over.wav', volume: 0.75);
 
   const UiSound(this.asset, {this.volume = 1.0});
 
   final String asset;
   final double volume;
+
+  bool get endsMatch =>
+      this == gameOver || this == checkmate || this == captureCheckmate;
+
+  // Positions of the second notes in tool/generate_move_sounds.py.
+  // Animation and haptics share these offsets even on mute.
+  Duration? get secondBeat => switch (this) {
+    pieceCastle => const Duration(milliseconds: 95),
+    piecePromote => const Duration(milliseconds: 135),
+    pieceEnPassant => const Duration(milliseconds: 70),
+    pieceCheck || pieceCaptureCheck => const Duration(milliseconds: 85),
+    checkmate || captureCheckmate => const Duration(milliseconds: 155),
+    _ => null,
+  };
+
+  // A result can arrive in the same frame as a button or a quick reply.
+  int get _priority => switch (this) {
+    tap || selection || pieceLift || pieceGuide => 0,
+    pieceMove => 1,
+    pieceCastle || piecePromote || pieceEnPassant || pieceCapture => 2,
+    pieceCheck || pieceCaptureCheck => 3,
+    gameOver || checkmate || captureCheckmate => 4,
+  };
 }
 
 /// Keeps one prepared player per sound so taps and chess moves never wait for
@@ -25,7 +54,7 @@ class UiSoundPlayer {
   final _players = <UiSound, Future<AudioPlayer?>>{};
   final _clock = Stopwatch()..start();
   Future<void> _pending = Future<void>.value();
-  Duration? _lastRequest;
+  ({Duration time, UiSound sound})? _lastRequest;
   int _generation = 0;
   bool _disposed = false;
 
@@ -41,10 +70,11 @@ class UiSoundPlayer {
     final requestedAt = _clock.elapsed;
     final lastRequest = _lastRequest;
     if (lastRequest != null &&
-        requestedAt - lastRequest < const Duration(milliseconds: 45)) {
+        requestedAt - lastRequest.time < const Duration(milliseconds: 45) &&
+        sound._priority <= lastRequest.sound._priority) {
       return;
     }
-    _lastRequest = requestedAt;
+    _lastRequest = (time: requestedAt, sound: sound);
     final generation = ++_generation;
 
     bool isCurrent() =>

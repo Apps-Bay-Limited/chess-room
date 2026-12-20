@@ -256,6 +256,7 @@ class _MainMenuViewState extends State<MainMenuView>
   Widget build(BuildContext context) {
     return Consumer<AppModel>(
       builder: (context, appModel, child) {
+        final window = MediaQuery.sizeOf(context);
         return AppPage(
           child: Column(
             children: [
@@ -266,6 +267,7 @@ class _MainMenuViewState extends State<MainMenuView>
                     vertical: AppSpacing.lg,
                   ),
                   child: AppContent(
+                    maxWidth: window.width > window.height ? 860 : 640,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [

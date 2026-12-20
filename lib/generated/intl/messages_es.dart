@@ -352,6 +352,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "Money_Tracker": MessageLookupByLibrary.simpleMessage("Control de gastos"),
     "More_Apps": MessageLookupByLibrary.simpleMessage("Más aplicaciones"),
     "Move_Count": m6,
+    "Move_Haptics": MessageLookupByLibrary.simpleMessage("Vibración al mover"),
+    "Move_Haptics_Description": MessageLookupByLibrary.simpleMessage(
+      "Vibrar con cada jugada, captura, jaque y jaque mate. El aviso de tiempo se configura por separado.",
+    ),
     "Move_History": MessageLookupByLibrary.simpleMessage("Lista de jugadas"),
     "Move_History_Description": MessageLookupByLibrary.simpleMessage(
       "Mostrar las jugadas en una barra durante la partida.",

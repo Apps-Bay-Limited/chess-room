@@ -33,12 +33,14 @@ void main() {
           supportedLocales: S.delegate.supportedLocales,
           home: CupertinoPageScaffold(
             child: Consumer<AppModel>(
-              builder: (context, model, child) => ListView(
-                children: [
-                  MenuButton(label: 'Enabled action', onTap: () => actions++),
-                  const MenuButton(label: 'Disabled action', onTap: null),
-                  Toggles(model),
-                ],
+              builder: (context, model, child) => SingleChildScrollView(
+                child: Column(
+                  children: [
+                    MenuButton(label: 'Enabled action', onTap: () => actions++),
+                    const MenuButton(label: 'Disabled action', onTap: null),
+                    Toggles(model),
+                  ],
+                ),
               ),
             ),
           ),

@@ -1,4 +1,13 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+
+// On iOS the active window can resize independently of the device. Let
+// UIKit honor the app's supported orientations on every route.
+List<DeviceOrientation> get menuOrientations =>
+    defaultTargetPlatform == TargetPlatform.android
+    ? const [DeviceOrientation.portraitDown, DeviceOrientation.portraitUp]
+    : const [];
 
 /// Shared design tokens so spacing, radii, motion and color usage stay
 /// consistent across every screen instead of being re-invented per widget.
@@ -125,11 +134,14 @@ LinearGradient readablePageGradient(LinearGradient gradient) {
     AppColors.textSecondary,
     AppColors.accent,
   ];
-  final needsScrim = gradient.colors.any((background) => foregrounds.any(
+  final needsScrim = gradient.colors.any(
+    (background) => foregrounds.any(
       (foreground) =>
           (foreground.computeLuminance() + .05) /
               (background.computeLuminance() + .05) <
-          4.5));
+          4.5,
+    ),
+  );
   if (!needsScrim) return gradient;
   // Even white under this scrim supports 4.5:1 for our darkest page text.
   return LinearGradient(

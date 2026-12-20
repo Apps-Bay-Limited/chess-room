@@ -1,4 +1,4 @@
-- Adicionados incrementos Fischer, Desistir, Propor empate e deteção automática de empate FIDE.
-- Análise de partida melhorada com % de precisão e gráfico de lances, além de Auto-Play e Jogar contra IA daqui.
-- IA mais forte em Médio, Difícil e Extremo, com novos sons para roque, xeque, promoção e fim de jogo.
-- Nova barra de lances SAN em direto, coordenadas guardadas e atalhos de teclado.
+- Ao arrastar uma peça, esta centra-se suavemente numa casa válida.
+- O roque, a promoção e a captura en passant têm animações e sons próprios.
+- Os problemas indicam de quem é a vez de jogar. Pode pedir uma pista a cada lance de uma abertura.
+- Em ecrãs largos, os controlos ficam ao lado do tabuleiro para que veja toda a posição.

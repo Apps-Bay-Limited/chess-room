@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.9.1+19
+
+- Pieces lift with a soft click, settle over a legal drag target and land
+  with a light tap. Dragging through several squares stays quiet.
+- Keep dragged pieces on the board and ease them into legal squares. A short
+  marker on an illegal destination lets the player retry immediately.
+- Give knights a higher arc. Castling now lands the king and rook in two
+  beats. Promotion reveals the chosen piece with a rising chime, and an
+  en passant sweep shows which pawn leaves the board.
+- Captured pieces recoil along the move, and the king reacts on the second
+  beat of a check or checkmate. Sounds and haptics follow the same timing.
+  Move vibration can be turned off separately from low-time alerts.
+- Keep the whole board visible in landscape on iPhone Duo. In wide windows,
+  puzzles, openings, review and replay have a separate scrolling control panel.
+- Preserve selections and move history across window changes. Improve feedback
+  for legal moves, captures and turns during play and practice.
+- Refresh iPhone, Duo and iPad screenshots. Verify the exported iOS SDK, build
+  number, signing and local store assets before submission.
+
 ## 1.9.0+18
 
 ### Added

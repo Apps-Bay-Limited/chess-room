@@ -12,5 +12,7 @@ Move? calculateTipMove(Map args) {
     args['board'],
     args['player'],
     args['searchDepth'],
+    // Return the deepest completed iteration even on slower devices.
+    timeBudget: const Duration(milliseconds: 1200),
   );
 }

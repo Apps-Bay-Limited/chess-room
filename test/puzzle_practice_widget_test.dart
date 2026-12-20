@@ -16,7 +16,8 @@ void main() {
   testWidgets('multi-move daily puzzle awards streak only after the finish',
       (tester) async {
     _mobileViewport(tester);
-    final puzzle = dailyPuzzles.firstWhere((puzzle) => puzzle.mateIn == 2);
+    final puzzle = dailyPuzzles.firstWhere(
+        (puzzle) => puzzle.mateIn == 2 && puzzle.fen.contains(' b '));
     final store = _MemoryDailyStore();
     await tester.pumpWidget(_app(DailyPuzzlePage(
       puzzle: puzzle,
@@ -25,16 +26,30 @@ void main() {
     )));
     await tester.pump();
     expect(find.text('Mate in two'), findsOneWidget);
+    expect(find.text(S.current.Blacks_Turn), findsOneWidget);
+    final board = find.byType(PositionBoard);
+    final boardBounds = tester.getRect(board);
+    final hint = find.byKey(const ValueKey('daily-puzzle-hint'));
     final first = moveFromUci(puzzle.solution);
     await _tapMove(tester, first.from, first.to);
     expect(store.calls, 0);
     expect(find.byKey(const ValueKey('correct-move')), findsNothing);
+    expect(find.text(S.current.Whites_Turn), findsOneWidget);
+    expect(tester.getRect(board), boardBounds);
+    expect(tester.widget<PositionBoard>(board).onTileTap, isNull);
+    expect(tester.widget<CupertinoButton>(hint).onPressed, isNull);
     await tester.pump(const Duration(milliseconds: 500));
     expect(store.calls, 0);
+    expect(find.text(S.current.Blacks_Turn), findsOneWidget);
+    expect(find.text(S.current.Puzzle_Line_Progress), findsOneWidget);
+    expect(tester.getRect(board), boardBounds);
+    expect(tester.widget<CupertinoButton>(hint).onPressed, isNotNull);
     final finish = moveFromUci(puzzle.solutionLine.last);
     await _tapMove(tester, finish.from, finish.to);
     await tester.pumpAndSettle();
     expect(store.calls, 1);
+    expect(find.text(S.current.Blacks_Turn), findsNothing);
+    expect(tester.widget<PositionBoard>(board).onTileTap, isNull);
     expect(find.text('Why this works'), findsOneWidget);
     expect(find.byKey(const ValueKey('daily-puzzle-practice')), findsOneWidget);
   });
@@ -175,6 +190,8 @@ void main() {
     )));
     await tester.pump();
     final oldRead = store.loads[current]!;
+    expect(tester.widget<PositionBoard>(find.byType(PositionBoard)).onTileTap,
+        isNull);
     current = DateTime(2026, 10, 17);
     _resume(tester);
     await tester.pump();
@@ -259,6 +276,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(ValueKey('library-puzzle-${puzzles[1].id}')),
         findsOneWidget);
+  });
+
+  testWidgets('library turn label follows the player on consecutive puzzles',
+      (tester) async {
+    _mobileViewport(tester);
+    await tester.pumpWidget(_app(
+      PuzzleSessionPage(
+        theme: PuzzleTheme.promotion,
+        progressStore: _MemoryLibraryStore(),
+      ),
+      locale: const Locale('zh'),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('轮到白棋'), findsOneWidget);
+    final move = moveFromUci('e7e8q');
+    await _tapMove(tester, move.from, move.to);
+    await tester.pumpAndSettle();
+    expect(find.text('轮到白棋'), findsNothing);
+    expect(tester.widget<PositionBoard>(find.byType(PositionBoard)).onTileTap,
+        isNull);
+    final next = find.byKey(const ValueKey('next-library-puzzle'));
+    await tester.ensureVisible(next);
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+    expect(find.text('轮到黑棋'), findsOneWidget);
+    expect(tester.widget<PositionBoard>(find.byType(PositionBoard)).flipped,
+        isTrue);
   });
 }
 

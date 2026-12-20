@@ -1,0 +1,4 @@
+- Ao arrastar uma peça, esta centra-se suavemente numa casa válida.
+- O roque, a promoção e a captura en passant têm animações e sons próprios.
+- Os problemas indicam de quem é a vez de jogar. Pode pedir uma pista a cada lance de uma abertura.
+- Em ecrãs largos, os controlos ficam ao lado do tabuleiro para que veja toda a posição.
