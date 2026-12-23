@@ -1,0 +1,4 @@
+- La raccolta di problemi passa da 77 a 295 esercizi, con nuovi scacchi matti, forchette e promozioni.
+- Dal livello medio in su, l’IA vince i finali vinti invece di ripetere le mosse fino alla patta.
+- Il livello estremo ora calcola più a fondo del difficile.
+- Ogni partita viene salvata separatamente: un dato danneggiato non compromette più le altre.

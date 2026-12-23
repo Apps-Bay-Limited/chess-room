@@ -1,0 +1,4 @@
+- The puzzle library grows from 77 to 295 exercises, with new checkmates, forks and promotions.
+- On Medium and above, the computer finishes winning endgames instead of repeating moves into a draw.
+- Extreme now looks further ahead than Hard.
+- Each saved game is stored on its own, so one damaged record no longer affects the rest.

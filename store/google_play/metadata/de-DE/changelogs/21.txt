@@ -1,0 +1,4 @@
+- Die Aufgabensammlung wächst von 77 auf 295 Übungen, mit neuen Mattbildern, Gabeln und Umwandlungen.
+- Ab der mittleren Stufe gewinnt die KI gewonnene Endspiele, statt durch Zugwiederholung remis zu spielen.
+- „Extrem“ rechnet jetzt weiter voraus als „Schwer“.
+- Jede Partie wird einzeln gespeichert. Ein beschädigter Eintrag betrifft die übrigen nicht mehr.

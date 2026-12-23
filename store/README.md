@@ -18,7 +18,7 @@ Plain-text fields are under `metadata/<locale>/`. Seven locales have full copy. 
 
 The limits for non-keyword fields are in characters. Each comma-separated [keyword](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/) must contain more than two characters. Count the field content without the final file newline, and preserve Unicode text when uploading. The English title, `Chess Room: Play & Learn Chess`, uses all 30 characters.
 
-The copy describes 71 positions in the daily rotation and 77 exercises in the puzzle library. The library includes daily positions. Do not advertise 148 unique puzzles. Other supported claims include offline AI games, two players sharing a device, automatic unfinished-game saving, Continue Game, Quick Play, hints, explanations, and combinations including mate in two.
+The copy describes 71 positions in the daily rotation and 295 exercises in the puzzle library. The library includes daily positions. Do not add the two numbers together. Other supported claims include offline AI games, two players sharing a device, automatic unfinished-game saving, Continue Game, Quick Play, hints, explanations, and combinations including mate in two.
 
 ## April 2027 iOS release
 

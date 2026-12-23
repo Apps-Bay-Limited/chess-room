@@ -1,4 +1,4 @@
-- Dragged pieces snap gently into place over legal squares.
-- Castling, promotion and en passant each have a distinct animation and sound.
-- Puzzles show whose turn it is. You can ask for a hint at every step of an opening.
-- On wide screens, controls sit beside the board so you can see the whole position.
+- The puzzle library grows from 77 to 295 exercises, with new checkmates, forks and promotions.
+- On Medium and above, the computer finishes winning endgames instead of repeating moves into a draw.
+- Extreme now looks further ahead than Hard.
+- Each saved game is stored on its own, so one damaged record no longer affects the rest.

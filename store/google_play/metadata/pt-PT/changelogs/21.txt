@@ -1,0 +1,4 @@
+- A biblioteca de problemas passa de 77 para 295 exercícios, com novos xeques-mate, garfos e promoções.
+- A partir do nível médio, a IA vence os finais ganhos em vez de repetir lances até ao empate.
+- O nível extremo calcula agora mais longe do que o difícil.
+- Cada partida é guardada em separado: um registo danificado já não afeta as outras.

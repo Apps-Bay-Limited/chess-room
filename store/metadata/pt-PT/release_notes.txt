@@ -1,4 +1,4 @@
-- Ao arrastar uma peça, esta centra-se suavemente numa casa válida.
-- O roque, a promoção e a captura en passant têm animações e sons próprios.
-- Os problemas indicam de quem é a vez de jogar. Pode pedir uma pista a cada lance de uma abertura.
-- Em ecrãs largos, os controlos ficam ao lado do tabuleiro para que veja toda a posição.
+- A biblioteca de problemas passa de 77 para 295 exercícios, com novos xeques-mate, garfos e promoções.
+- A partir do nível médio, a IA vence os finais ganhos em vez de repetir lances até ao empate.
+- O nível extremo calcula agora mais longe do que o difícil.
+- Cada partida é guardada em separado: um registo danificado já não afeta as outras.

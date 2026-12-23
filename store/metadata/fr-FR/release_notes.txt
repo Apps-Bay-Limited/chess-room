@@ -1,4 +1,4 @@
-- Quand vous faites glisser une pièce, elle se centre en douceur sur une case autorisée.
-- Le roque, la promotion et la prise en passant ont chacun leur animation et leur son.
-- Les exercices indiquent à qui de jouer. Un indice est disponible à chaque étape d’une ouverture.
-- Sur grand écran, les commandes se placent à côté de l’échiquier pour le garder entièrement visible.
+- La bibliothèque d’exercices passe de 77 à 295, avec de nouveaux mats, fourchettes et promotions.
+- À partir du niveau moyen, l’IA conclut les finales gagnantes au lieu de répéter les coups jusqu’à la nulle.
+- Le niveau extrême calcule désormais plus loin que le niveau difficile.
+- Chaque partie est enregistrée séparément : un fichier abîmé n’affecte plus les autres.

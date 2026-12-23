@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.11.0+21
+
+- The AI knows which positions have already occurred, so Medium and above
+  convert won endgames instead of drawing by repetition. It also drives a
+  lone king to the edge of the board.
+- Faster move generation and a rewritten search. Hard searches its full five
+  plies, and Extreme searches deeper with a more selective method.
+- If the AI search fails, a simpler search or any legal move is played. The
+  match is no longer ended as a win for the player, and the unfinished game
+  stays saved.
+- Store each finished game under its own key. Existing history is migrated,
+  unreadable records are skipped and kept, and review data takes less space.
+- The board stops requesting frames while nothing is moving.
+- Expand the puzzle library from 77 to 295 exercises, using positions from
+  engine games. The daily rotation is unchanged.
+
+## 1.10.0+20
+
+- First store release of the changes listed under 1.9.1.
+
 ## 1.9.1+19
 
 - Pieces lift with a soft click, settle over a legal drag target and land
