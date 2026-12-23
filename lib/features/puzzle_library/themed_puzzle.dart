@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:chess_room/features/daily_puzzle/daily_puzzle.dart';
 
+part 'match_puzzle_content.dart';
+
 enum PuzzleTheme {
   checkmate,
   fork,
@@ -49,6 +51,7 @@ final themedPuzzles = List<ThemedPuzzle>.unmodifiable([
         difficulty: puzzle.difficulty,
         motif: puzzle.motif,
       ),
+  ..._matchPuzzles,
 ]);
 
 PuzzleTheme _themeForMotif(PuzzleMotif motif) => switch (motif) {

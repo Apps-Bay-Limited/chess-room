@@ -162,6 +162,10 @@ class ChessGame extends Game {
   Move? tipMove;
   int _aiRequestGeneration = 0;
 
+  /// Runs in a background isolate, so a replacement must be a static function.
+  @visibleForTesting
+  static Move? Function(Map) aiSearch = calculateAIMove;
+
   final _checkmateRevealPending = ValueNotifier(false);
   _CheckmateFinish? _checkmateFinish;
 
@@ -172,6 +176,7 @@ class ChessGame extends Game {
     return tile == null ? null : board.tiles[tile]?.player;
   }
 
+  bool _justWoke = false;
   bool _reduceMotion = false;
   _PieceDrag? _drag;
   int? _rejectedTile;
@@ -273,6 +278,7 @@ class ChessGame extends Game {
     if (value == _reduceMotion) return;
     _reduceMotion = value;
     if (value) finishAnimations();
+    _wake();
   }
 
   void finishAnimations() {
@@ -318,6 +324,7 @@ class ChessGame extends Game {
     if (!_acceptsBoardInput || _drag != null) return;
     final tile = _tileAt(position);
     if (tile == null) return;
+    _wake();
     _rejectedTile = null;
     _cancelTip();
     // Keep the suggestion visible while the player follows it.
@@ -354,6 +361,7 @@ class ChessGame extends Game {
   void startDrag(Offset position) {
     final piece = _dragCandidateAt(position);
     if (piece == null) return;
+    _wake();
     _rejectedTile = null;
     _cancelTip();
     if (piece.tile != tipMove?.from) tipMove = null;
@@ -477,7 +485,54 @@ class ChessGame extends Game {
   }
 
   @override
+  void onAttach() {
+    super.onAttach();
+    // Settings, turns, undo and promotion all reach the board this way.
+    appModel.addListener(_wake);
+    // Something may have changed while the board was off screen.
+    _wake();
+  }
+
+  @override
+  void onDetach() {
+    appModel.removeListener(_wake);
+    super.onDetach();
+  }
+
+  /// Restarts the frame loop after something visible may have changed.
+  void _wake() {
+    if (!paused) return;
+    _justWoke = true;
+    resumeEngine();
+  }
+
+  /// Nothing on the board will change until the next call to [_wake].
+  bool get _isAtRest =>
+      _drag == null &&
+      _rejectedTile == null &&
+      _impact == null &&
+      _special == null &&
+      _checkmateFinish == null &&
+      _arrivals.isEmpty &&
+      _ripples.isEmpty &&
+      !board.player1Pieces
+          .followedBy(board.player2Pieces)
+          .any((piece) => spriteMap[piece]?.isBusy ?? false);
+
+  @override
   void update(double t) {
+    if (_justWoke) {
+      _justWoke = false;
+      // A restarted loop reports no elapsed time at first. Count one frame, so
+      // a tap is answered as promptly as if the loop had been running.
+      if (t == 0) t = 1 / 60;
+    }
+    _advance(t);
+    // The frame for this update is still painted after pausing.
+    if (_isAtRest) pauseEngine();
+  }
+
+  void _advance(double t) {
     final dt = t.clamp(0.0, 0.05);
     // Use elapsed time for the audio accents, even after a slow frame.
     if (_impact?.advance(t) ?? false) _impact = null;
@@ -655,9 +710,8 @@ class ChessGame extends Game {
         if (meta.promotion) _completePromotion(move.promotionType);
       }
     } catch (error) {
-      if (!_aiRequestIsCurrent(generation)) return;
-      debugPrint('AI move calculation failed: $error');
-      appModel.endGame();
+      // The match stays saved. Ending it here would record a win nobody earned.
+      debugPrint('AI move failed: $error');
     } finally {
       releaseBeat();
       if (identical(_aiOperation, operation)) _aiOperation = null;
@@ -670,11 +724,28 @@ class ChessGame extends Game {
       await WidgetsBinding.instance.endOfFrame;
       if (!_aiRequestIsCurrent(generation)) return null;
     }
-    return compute(calculateAIMove, {
-      'aiPlayer': appModel.aiTurn,
-      'aiDifficulty': appModel.aiDifficulty,
-      'board': _positionForAi(),
-    });
+    try {
+      return await compute(aiSearch, {
+        'aiPlayer': appModel.aiTurn,
+        'aiDifficulty': appModel.aiDifficulty,
+        'board': _positionForAi(),
+        'history': List.of(_positionHistory),
+      });
+    } catch (error) {
+      debugPrint('AI search failed, playing a simpler move: $error');
+    }
+    return _aiRequestIsCurrent(generation) ? _simpleAiMove() : null;
+  }
+
+  /// A one-move search takes about a millisecond and needs no isolate. If the
+  /// engine itself is at fault, any legal move still keeps the match going.
+  Move? _simpleAiMove() {
+    try {
+      return calculateBestMove(_positionForAi(), appModel.aiTurn, 1);
+    } catch (error) {
+      debugPrint('Simple AI search failed: $error');
+      return allMoves(appModel.aiTurn, _positionForAi(), 1).firstOrNull;
+    }
   }
 
   ChessBoard _positionForAi() {
@@ -1201,6 +1272,7 @@ class ChessGame extends Game {
 
   Future<void> showTip() async {
     if (!_acceptsBoardInput || _drag != null || appModel.tipInProgress) return;
+    _wake();
     _rejectedTile = null;
     if (tipMove != null) {
       tipMove = null;
@@ -1211,6 +1283,7 @@ class ChessGame extends Game {
     final operation = CancelableOperation<Move?>.fromFuture(
       compute(calculateTipMove, {
         'board': _positionForAi(),
+        'history': List.of(_positionHistory),
         'player': turn,
         'searchDepth': tipSearchDepth(appModel.aiDifficulty),
       }),
@@ -1265,6 +1338,7 @@ class ChessGame extends Game {
             _lightTileImage = images[0];
             _darkTileImage = images[1];
             _invalidateBoardPicture();
+            _wake();
           }
         })
         .catchError((Object _) {});

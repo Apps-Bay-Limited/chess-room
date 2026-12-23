@@ -47,6 +47,7 @@ class ChessPieceSprite {
   bool _selected = false;
   double _pickupStart = 0;
   double _pickupProgress = 1;
+  int _pendingImages = 0;
 
   ChessPieceSprite(ChessPiece piece, this.pieceTheme) {
     tile = piece.tile;
@@ -56,6 +57,13 @@ class ChessPieceSprite {
 
   bool get isMoving => _animProgress < 1;
   bool get isCastling => _castling && isMoving;
+
+  /// Whether the next frame may differ from this one.
+  bool get isBusy =>
+      isMoving ||
+      _settleProgress < 1 ||
+      _pickupProgress < 1 ||
+      _pendingImages > 0;
   bool get isElevated => isMoving || _settleProgress < 1 || pickup > 0;
   double get contactWeight =>
       _landing == _Landing.quiet ? 1 - _settleProgress : 0;
@@ -291,7 +299,13 @@ class ChessPieceSprite {
 
   Future<void> initSprite(ChessPiece piece) async {
     final requestedType = piece.type;
-    final image = await _image(pieceTheme, requestedType, piece.player);
+    final Image image;
+    _pendingImages++;
+    try {
+      image = await _image(pieceTheme, requestedType, piece.player);
+    } finally {
+      _pendingImages--;
+    }
     if (type != requestedType) return;
     sprite = Sprite(image)..paint.filterQuality = FilterQuality.medium;
     if (requestedType == ChessPieceType.pawn ||

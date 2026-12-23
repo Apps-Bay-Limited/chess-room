@@ -24,54 +24,79 @@ const BISHOP_MOVES = [UP_RIGHT, DOWN_RIGHT, DOWN_LEFT, UP_LEFT];
 const ROOK_MOVES = [UP, RIGHT, DOWN, LEFT];
 const KING_QUEEN_MOVES = [UP, UP_RIGHT, RIGHT, DOWN_RIGHT, DOWN, DOWN_LEFT, LEFT, UP_LEFT];
 
+/// Every legal move for [player], best guesses first.
+///
+/// Castling is listed once, as the king moving onto its rook. A rook moving
+/// onto its king describes the same move and would only be searched twice.
 List<Move> allMoves(Player player, ChessBoard board, int aiDifficulty) {
+  return pseudoLegalMoves(player, board)
+      .where((move) => !_leavesKingInCheck(player, move, board))
+      .toList(growable: false);
+}
+
+/// Moves that follow the piece rules but may leave the mover's king in check.
+///
+/// The search tests each move for check only when it reaches it, because most
+/// positions are refuted by one of the first few moves. [first] is tried
+/// before everything else, and [killers] ahead of the other quiet moves.
+List<Move> pseudoLegalMoves(
+  Player player,
+  ChessBoard board, {
+  bool tacticalOnly = false,
+  Move? first,
+  List<Move?> killers = const [],
+}) {
   final moves = <MoveAndValue>[];
-  final pieces = List<ChessPiece>.from(piecesForPlayer(player, board));
-  for (final piece in pieces) {
-    final tiles = movesForPiece(piece, board);
-    for (final tile in tiles) {
-      if (piece.type == ChessPieceType.pawn &&
-          (tileToRow(tile) == 0 || tileToRow(tile) == 7)) {
-        for (final promotion in PROMOTIONS) {
-          final move = Move(piece.tile, tile, promotionType: promotion);
-          moves.add(MoveAndValue(move, _moveOrderScore(piece, move, board)));
+  void add(ChessPiece piece, Move move) {
+    var score = _moveOrderScore(piece, move, board);
+    if (first != null && _sameMove(move, first)) {
+      score = 1 << 30;
+    } else if (board.tiles[move.to] == null) {
+      for (final killer in killers) {
+        if (killer != null && _sameMove(move, killer)) {
+          score += 5000;
+          break;
         }
+      }
+    }
+    moves.add(MoveAndValue(move, score));
+  }
+
+  for (final piece in piecesForPlayer(player, board)) {
+    final isPawn = piece.type == ChessPieceType.pawn;
+    for (final tile in _destinations(piece, board, rookCastling: false)) {
+      final promotes = isPawn && (tile < 8 || tile > 55);
+      if (tacticalOnly && !promotes) {
+        final target = board.tiles[tile];
+        final captures = target != null
+            ? target.player != player
+            : isPawn && tile % 8 != piece.tile % 8; // En passant.
+        if (!captures) continue;
+      }
+      if (!promotes) {
+        add(piece, Move(piece.tile, tile));
+      } else if (tacticalOnly) {
+        add(piece, Move(piece.tile, tile, promotionType: ChessPieceType.queen));
       } else {
-        final move = Move(piece.tile, tile);
-        moves.add(MoveAndValue(move, _moveOrderScore(piece, move, board)));
+        for (final promotion in PROMOTIONS) {
+          add(piece, Move(piece.tile, tile, promotionType: promotion));
+        }
       }
     }
   }
   moves.sort((a, b) => b.value.compareTo(a.value));
-  return moves.map((move) => move.move!).toList(growable: false);
+  return [for (final entry in moves) entry.move!];
 }
 
-/// Generates only tactical moves (captures, en passant, queen promotions),
-/// ordered by MVV-LVA for quiescence search.
-List<Move> tacticalMoves(Player player, ChessBoard board) {
-  final moves = <MoveAndValue>[];
-  final pieces = List<ChessPiece>.from(piecesForPlayer(player, board));
-  for (final piece in pieces) {
-    final tiles = movesForPiece(piece, board);
-    for (final tile in tiles) {
-      final target = board.tiles[tile];
-      final isCapture = target != null && target.player != piece.player;
-      final isEnPassant =
-          target == null &&
-          piece.type == ChessPieceType.pawn &&
-          tileToCol(tile) != tileToCol(piece.tile);
-      final isPromotion =
-          piece.type == ChessPieceType.pawn &&
-          (tileToRow(tile) == 0 || tileToRow(tile) == 7);
-      if (!isCapture && !isEnPassant && !isPromotion) continue;
-      final move = isPromotion
-          ? Move(piece.tile, tile, promotionType: ChessPieceType.queen)
-          : Move(piece.tile, tile);
-      moves.add(MoveAndValue(move, _moveOrderScore(piece, move, board)));
-    }
-  }
-  moves.sort((a, b) => b.value.compareTo(a.value));
-  return moves.map((move) => move.move!).toList(growable: false);
+/// [Move] equality ignores the promotion piece, which matters here.
+bool _sameMove(Move a, Move b) =>
+    a.from == b.from && a.to == b.to && a.promotionType == b.promotionType;
+
+bool _leavesKingInCheck(Player player, Move move, ChessBoard board) {
+  push(move, board, promotionType: move.promotionType);
+  final check = kingInCheck(player, board);
+  pop(board);
+  return check;
 }
 
 int _moveOrderScore(ChessPiece piece, Move move, ChessBoard board) {
@@ -111,49 +136,28 @@ int _moveOrderScore(ChessPiece piece, Move move, ChessBoard board) {
   return score;
 }
 
-List<int> movesForPiece(ChessPiece piece, ChessBoard board, {bool legal = true}) {
-  List<int> moves;
-  switch (piece.type) {
-    case ChessPieceType.pawn:
-      {
-        moves = _pawnMoves(piece, board);
-      }
-      break;
-    case ChessPieceType.knight:
-      {
-        moves = _knightMoves(piece, board);
-      }
-      break;
-    case ChessPieceType.bishop:
-      {
-        moves = _bishopMoves(piece, board);
-      }
-      break;
-    case ChessPieceType.rook:
-      {
-        moves = _rookMoves(piece, board, legal);
-      }
-      break;
-    case ChessPieceType.queen:
-      {
-        moves = _queenMoves(piece, board);
-      }
-      break;
-    case ChessPieceType.king:
-      {
-        moves = _kingMoves(piece, board, legal);
-      }
-      break;
-    default:
-      {
-        moves = [];
-      }
-  }
-  if (legal) {
-    moves.removeWhere((move) => _movePutsKingInCheck(piece, move, board));
-  }
-  return moves;
+List<int> movesForPiece(ChessPiece piece, ChessBoard board) {
+  return _destinations(piece, board)
+    ..removeWhere((move) => _movePutsKingInCheck(piece, move, board));
 }
+
+List<int> _destinations(
+  ChessPiece piece,
+  ChessBoard board, {
+  bool rookCastling = true,
+}) =>
+    switch (piece.type) {
+      ChessPieceType.pawn => _pawnMoves(piece, board),
+      ChessPieceType.knight => _knightMoves(piece, board),
+      ChessPieceType.bishop => _bishopMoves(piece, board),
+      ChessPieceType.rook => [
+          ..._movesFromDirections(piece, board, ROOK_MOVES, true),
+          if (rookCastling) ..._rookCastleMove(piece, board),
+        ],
+      ChessPieceType.queen => _queenMoves(piece, board),
+      ChessPieceType.king => _kingMoves(piece, board),
+      ChessPieceType.promotion => [],
+    };
 
 List<int> _pawnMoves(ChessPiece pawn, ChessBoard board) {
   List<int> moves = [];
@@ -210,42 +214,29 @@ List<int> _bishopMoves(ChessPiece bishop, ChessBoard board) {
   return _movesFromDirections(bishop, board, BISHOP_MOVES, true);
 }
 
-List<int> _rookMoves(ChessPiece rook, ChessBoard board, bool legal) {
-  return _movesFromDirections(rook, board, ROOK_MOVES, true) + _rookCastleMove(rook, board, legal);
-}
-
 List<int> _queenMoves(ChessPiece queen, ChessBoard board) {
   return _movesFromDirections(queen, board, KING_QUEEN_MOVES, true);
 }
 
-List<int> _kingMoves(ChessPiece king, ChessBoard board, bool legal) {
+List<int> _kingMoves(ChessPiece king, ChessBoard board) {
   return _movesFromDirections(king, board, KING_QUEEN_MOVES, false) +
-      _kingCastleMoves(king, board, legal);
+      _kingCastleMoves(king, board);
 }
 
-List<int> _rookCastleMove(ChessPiece rook, ChessBoard board, bool legal) {
-  if (!legal || !kingInCheck(rook.player, board)) {
-    var king = kingForPlayer(rook.player, board);
-    if (king != null && _canCastle(king, rook, board, legal)) {
-      return [king.tile];
-    }
-  }
-  return [];
+List<int> _rookCastleMove(ChessPiece rook, ChessBoard board) {
+  final king = kingForPlayer(rook.player, board);
+  return king != null && _canCastle(king, rook, board) ? [king.tile] : [];
 }
 
-List<int> _kingCastleMoves(ChessPiece king, ChessBoard board, bool legal) {
-  List<int> moves = [];
-  if (!legal || !kingInCheck(king.player, board)) {
-    for (var rook in rooksForPlayer(king.player, board)) {
-      if (_canCastle(king, rook, board, legal)) {
-        moves.add(rook.tile);
-      }
-    }
-  }
-  return moves;
+List<int> _kingCastleMoves(ChessPiece king, ChessBoard board) {
+  if (king.moveCount != 0) return [];
+  return [
+    for (final rook in rooksForPlayer(king.player, board))
+      if (_canCastle(king, rook, board)) rook.tile,
+  ];
 }
 
-bool _canCastle(ChessPiece king, ChessPiece rook, ChessBoard board, bool legal) {
+bool _canCastle(ChessPiece king, ChessPiece rook, ChessBoard board) {
   if (rook.moveCount != 0 || king.moveCount != 0) return false;
 
   final step = rook.tile < king.tile ? -1 : 1;
@@ -253,7 +244,6 @@ bool _canCastle(ChessPiece king, ChessPiece rook, ChessBoard board, bool legal) 
   for (var tile = transit; tile != rook.tile; tile += step) {
     if (board.tiles[tile] != null) return false;
   }
-  if (!legal) return true;
   // The usual legal-move filter checks the king on its final square. Put the
   // king on the transit square here so pawn attacks are evaluated correctly.
   return !kingInCheck(king.player, board) &&
@@ -296,13 +286,51 @@ bool _movePutsKingInCheck(ChessPiece piece, int move, ChessBoard board) {
   return check;
 }
 
+/// Looks outward from the king for an attacker, instead of generating every
+/// enemy move. The search asks this question at each move it makes.
 bool kingInCheck(Player player, ChessBoard board) {
-  var king = kingForPlayer(player, board);
-  if (king != null) {
-    for (var piece in piecesForPlayer(oppositePlayer(player), board)) {
-      if (movesForPiece(piece, board, legal: false).contains(king.tile)) {
-        return true;
+  final king = kingForPlayer(player, board);
+  if (king == null) return false;
+  final row = tileToRow(king.tile);
+  final col = tileToCol(king.tile);
+
+  bool attackedFrom(int row, int col, ChessPieceType type) {
+    if (!_inBounds(row, col)) return false;
+    final piece = board.tiles[_rowColToTile(row, col)];
+    return piece != null && piece.player != player && piece.type == type;
+  }
+
+  final pawnRow = row + (player == Player.player1 ? -1 : 1);
+  if (attackedFrom(pawnRow, col - 1, ChessPieceType.pawn) ||
+      attackedFrom(pawnRow, col + 1, ChessPieceType.pawn)) {
+    return true;
+  }
+  for (final jump in KNIGHT_MOVES) {
+    if (attackedFrom(row + jump.up, col + jump.right, ChessPieceType.knight)) {
+      return true;
+    }
+  }
+  for (final direction in KING_QUEEN_MOVES) {
+    final slider = direction.up == 0 || direction.right == 0
+        ? ChessPieceType.rook
+        : ChessPieceType.bishop;
+    var nextRow = row + direction.up;
+    var nextCol = col + direction.right;
+    var adjacent = true;
+    while (_inBounds(nextRow, nextCol)) {
+      final piece = board.tiles[_rowColToTile(nextRow, nextCol)];
+      if (piece != null) {
+        if (piece.player != player &&
+            (piece.type == slider ||
+                piece.type == ChessPieceType.queen ||
+                (adjacent && piece.type == ChessPieceType.king))) {
+          return true;
+        }
+        break;
       }
+      nextRow += direction.up;
+      nextCol += direction.right;
+      adjacent = false;
     }
   }
   return false;

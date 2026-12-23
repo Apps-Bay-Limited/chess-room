@@ -352,8 +352,12 @@ String _pieceTypeToFen(ChessPieceType type) {
 
 int boardValue(ChessBoard board) {
   int value = 0;
-  for (var piece in board.player1Pieces + board.player2Pieces) {
-    value += piece.value + squareValue(piece, _inEndGame(board));
+  final endGame = _inEndGame(board);
+  for (final piece in board.player1Pieces) {
+    value += piece.value + squareValue(piece, endGame);
+  }
+  for (final piece in board.player2Pieces) {
+    value += piece.value + squareValue(piece, endGame);
   }
   return value;
 }
@@ -369,7 +373,8 @@ MoveMeta push(Move move, ChessBoard board,
     movedPiece,
     takenPiece,
     board.enPassantPiece,
-    List.from(board.possibleOpenings),
+    // Filtering replaces this list, so the undo entry can share it.
+    board.possibleOpenings,
     previousHalfmoveClock: board.halfmoveClock,
   );
   final wasPawnMove = movedPiece.type == ChessPieceType.pawn;

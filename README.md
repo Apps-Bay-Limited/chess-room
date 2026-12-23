@@ -10,7 +10,7 @@ Welcome to the **Chess Room**! This repository contains the source code for the 
 - **Customizable Chess Boards**: Personalize the look and feel of your chessboard and pieces.
 - **Performance Analysis**: Track your progress and identify areas for improvement.
 - **Quick Play & Continue**: Start an AI match with your remembered settings or resume an automatically saved unfinished game. Local clocks pause while you are away.
-- **Daily Practice**: 71 offline daily puzzles and a 77-position training library, including mate-in-two combinations, hints, and explanations. Daily completion and streaks appear on the home screen.
+- **Daily Practice**: 71 offline daily puzzles and a 295-position training library, including mate-in-two combinations, hints, and explanations. Daily completion and streaks appear on the home screen.
 - **Refined Play & Learning**: A focused home screen, grouped settings, named AI levels, labeled clocks, optional board coordinates, and position-specific puzzle explanations in all seven languages.
 - **Practice Progress & Safer History**: Puzzle/opening completion totals, confirmation before deleting saved games, and a board-flip control during replay.
 

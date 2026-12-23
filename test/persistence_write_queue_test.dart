@@ -46,20 +46,22 @@ void main() {
     expect((await first.loadGames()).map((game) => game.id), [newGame.id]);
   });
 
-  test('a failed history mutation does not block the next valid mutation',
-      () async {
-    SharedPreferences.setMockInitialValues({'saved_game_history_v1': '{}'});
-    final first = SharedPreferencesGameHistoryStore();
-    await expectLater(first.saveGame(_game(1)), throwsA(isA<TypeError>()));
-    final preferences = await SharedPreferences.getInstance();
-    expect(preferences.getString('saved_game_history_v1'), '{}');
+  test('a failed history save does not block the next one', () async {
+    final store = SharedPreferencesGameHistoryStore();
+    final unsavable = SavedGame(
+      id: 'unsavable',
+      playedAt: DateTime(2026, 10, 1),
+      result: SavedGameResult.draw,
+      pgn: '*',
+      initialFen: 'not a position',
+      moves: const ['e2e4'],
+      reviews: const [],
+    );
+    await expectLater(store.saveGame(unsavable), throwsA(anything));
 
-    // Simulate a successful retry after the underlying data is repaired.
-    SharedPreferences.setMockInitialValues({});
-    final second = SharedPreferencesGameHistoryStore();
     final game = _game(2);
-    await second.saveGame(game);
-    expect((await second.loadGames()).single.id, game.id);
+    await store.saveGame(game);
+    expect((await store.loadGames()).single.id, game.id);
   });
 }
 

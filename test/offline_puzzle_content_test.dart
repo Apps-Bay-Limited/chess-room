@@ -2,6 +2,8 @@ import 'package:chess_room/features/daily_puzzle/daily_puzzle.dart';
 import 'package:chess_room/features/daily_puzzle/puzzle_session.dart';
 import 'package:chess_room/features/puzzle_library/themed_puzzle.dart';
 import 'package:chess_room/logic/chess_board.dart';
+import 'package:chess_room/logic/chess_notation.dart';
+import 'package:chess_room/logic/chess_piece.dart';
 import 'package:chess_room/logic/move_calculation/move_calculation.dart';
 import 'package:chess_room/logic/shared_functions.dart';
 import 'package:chess_room/views/components/main_menu_view/game_options/side_picker.dart';
@@ -50,7 +52,10 @@ void main() {
         isNot(puzzleForDate(first.add(const Duration(days: 7))).id));
   });
 
-  for (final puzzle in dailyPuzzles) {
+  final matingPuzzles = themedPuzzles.where((puzzle) =>
+      puzzle.motif != PuzzleMotif.fork &&
+      puzzle.motif != PuzzleMotif.promotion);
+  for (final puzzle in matingPuzzles) {
     test('${puzzle.id} is legal and ends with checkmate', () {
       final position = chessPositionFromFen(puzzle.fen);
       expect(kingInCheck(Player.player1, position.board), isFalse);
@@ -100,6 +105,59 @@ void main() {
       });
     }
   }
+
+  final matchPuzzles =
+      themedPuzzles.where((puzzle) => puzzle.id.startsWith('match-'));
+
+  test('the library lasts a free player about three months', () {
+    expect(themedPuzzles.length, greaterThanOrEqualTo(90 * 3));
+    expect(themedPuzzles.map((puzzle) => puzzle.id).toSet().length,
+        themedPuzzles.length);
+    expect(themedPuzzles.map((puzzle) => puzzle.fen).toSet().length,
+        themedPuzzles.length);
+    expect(matchPuzzles.where((puzzle) => puzzle.fen.contains(' b ')).length,
+        greaterThanOrEqualTo(matchPuzzles.length ~/ 3));
+  });
+
+  test('match forks attack the king and a heavy piece at once', () {
+    for (final puzzle in matchPuzzles
+        .where((puzzle) => puzzle.motif == PuzzleMotif.fork)) {
+      final position = chessPositionFromFen(puzzle.fen);
+      final board = position.board;
+      final opponent = oppositePlayer(position.activePlayer);
+      final move = moveFromUci(puzzle.solution);
+      expect(allMoves(position.activePlayer, board, 1), contains(move),
+          reason: puzzle.id);
+      push(move, board);
+      expect(kingInCheck(opponent, board), isTrue, reason: puzzle.id);
+      final targets = movesForPiece(board.tiles[move.to]!, board)
+          .map((tile) => board.tiles[tile])
+          .where((piece) => piece?.player == opponent)
+          .map((piece) => piece!.type);
+      expect(
+          targets,
+          anyOf(contains(ChessPieceType.queen), contains(ChessPieceType.rook)),
+          reason: puzzle.id);
+    }
+  });
+
+  test('match promotions are legal and start without check', () {
+    for (final puzzle in matchPuzzles
+        .where((puzzle) => puzzle.motif == PuzzleMotif.promotion)) {
+      final position = chessPositionFromFen(puzzle.fen);
+      final move = moveFromUci(puzzle.solution);
+      expect(move.promotionType, ChessPieceType.queen, reason: puzzle.id);
+      expect(kingInCheck(position.activePlayer, position.board), isFalse,
+          reason: puzzle.id);
+      expect(
+          allMoves(position.activePlayer, position.board, 1).where((legal) =>
+              legal.from == move.from &&
+              legal.to == move.to &&
+              legal.promotionType == move.promotionType),
+          hasLength(1),
+          reason: puzzle.id);
+    }
+  });
 
   test('library preserves original IDs and adds the daily compositions', () {
     expect(themedPuzzles.length, greaterThan(dailyPuzzles.length));
