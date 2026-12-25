@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-import 'chess_piece_sprite.dart';
+import 'piece_motion.dart';
 
 enum SpecialMove { castle, promotion, enPassant }
 
@@ -47,7 +47,7 @@ class SpecialMoveEffect {
       final offset =
           (rect.center.dy < size * 4 ? 1 : -1) *
           size *
-          ChessPieceSprite.castleLift *
+          PieceMotion.castleLift *
           (1 - _approach * _approach);
       final press = _age < beat
           ? 0.0

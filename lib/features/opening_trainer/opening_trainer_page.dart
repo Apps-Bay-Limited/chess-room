@@ -251,7 +251,6 @@ class _OpeningSessionPageState extends State<OpeningSessionPage> {
     if (selected == null) return;
     final expected = _expectedMove;
     if (Move(selected, tile) == expected) {
-      HapticFeedback.mediumImpact();
       push(expected, _board);
       final finished = _moveIndex == widget.course.moves.length - 1;
       if (finished) {
@@ -447,7 +446,7 @@ class _OpeningSessionPageState extends State<OpeningSessionPage> {
             ),
           ],
           board: PositionBoard(
-            key: ValueKey('opening-board-$_moveIndex'),
+            key: const ValueKey('opening-board'),
             board: _board,
             pieceTheme: widget.pieceTheme,
             selectedTile: _selectedTile,
@@ -455,6 +454,8 @@ class _OpeningSessionPageState extends State<OpeningSessionPage> {
             highlightedTiles: highlighted == null
                 ? const {}
                 : {highlighted.from, highlighted.to},
+            movablePlayer: player,
+            animateMoves: true,
             onTileTap: _complete ? null : _onTileTap,
           ),
           afterBoard: [

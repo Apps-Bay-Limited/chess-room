@@ -111,8 +111,6 @@
   "Full_Game_Review" : "完整覆盤",
   "Review_Move_Title" : "第 {current}/{total} 步：{classification}",
   "@Review_Move_Title": {"placeholders": {"current": {}, "total": {}, "classification": {}}},
-  "Previous" : "上一步",
-  "Next" : "下一步",
   "Blunder" : "嚴重失誤",
   "Mistake" : "失誤",
   "Inaccuracy" : "不準確",
@@ -364,5 +362,9 @@
   "Pause_Replay" : "暫停",
   "Board_Display" : "棋盤顯示",
   "Assists_And_Feedback" : "輔助與回饋",
-  "Play_Vs_AI_From_Here" : "從目前局面與 AI 對弈"
+  "Play_Vs_AI_From_Here" : "從目前局面與 AI 對弈",
+  "Draw_Stalemate" : "和棋 · 逼和",
+  "Time_Ran_Out" : "超時",
+  "Review" : "復盤",
+  "Share" : "分享"
 }

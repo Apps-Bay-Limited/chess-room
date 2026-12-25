@@ -7,24 +7,27 @@ import 'package:chess_room/logic/chess_game.dart';
 import 'package:chess_room/logic/chess_notation.dart';
 import 'package:chess_room/model/app_model.dart';
 import 'package:chess_room/model/in_progress_game.dart';
+import 'package:chess_room/model/match_result.dart';
 import 'package:chess_room/util/app_design.dart';
 import 'package:chess_room/views/components/chess_view/chess_board_widget.dart';
 import 'package:chess_room/views/components/chess_view/game_controls.dart';
+import 'package:chess_room/views/components/chess_view/match_result_panel.dart';
 import 'package:chess_room/views/components/chess_view/promotion_dialog.dart';
 import 'package:chess_room/views/components/shared/ui_sound.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart' show Tooltip;
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../generated/l10n.dart';
 import 'components/chess_view/game_info_and_controls/game_status.dart';
 import 'components/chess_view/game_info_and_controls/moves_undo_redo_row/move_list.dart';
+import 'components/chess_view/game_info_and_controls/timer_widget.dart';
 import 'components/chess_view/game_info_and_controls/timers.dart';
 import 'components/shared/app_page.dart';
 import 'components/shared/banner_ad_slot.dart';
 import 'components/shared/board_coordinates.dart';
 import 'components/shared/game_surface.dart';
-import 'components/shared/menu_button.dart';
 
 class ChessView extends StatefulWidget {
   final AppModel appModel;
@@ -40,8 +43,10 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
   final _matchScrollController = ScrollController();
   // Reparent the live Flame widget when the window crosses the layout breakpoint.
   final _boardKey = GlobalKey();
+  final _shareKey = GlobalKey<ResultShareSectionState>();
   ChessGame? _routeGame;
   bool _didLeave = false;
+  bool _resultShown = false;
   Widget? _lastRenderedView;
 
   _ChessViewState(this.appModel);
@@ -91,20 +96,18 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
     }
   }
 
-  void _triggerUndoShortcut(AppModel appModel) {
+  /// Takes the last move back, or against the AI the last two. Null when the
+  /// player may not or there is nothing to take back.
+  VoidCallback? _undoAction(AppModel appModel) {
     final game = appModel.game;
     if (!appModel.allowUndoRedo ||
         game == null ||
         (appModel.playingWithAI && appModel.isAIsTurn)) {
-      return;
+      return null;
     }
-    final requiredMoves = appModel.playingWithAI ? 2 : 1;
-    if (game.board.moveStack.length < requiredMoves) return;
-    if (appModel.playingWithAI) {
-      game.undoTwoMoves();
-    } else {
-      game.undoMove();
-    }
+    final moves = game.board.moveStack.length;
+    if (appModel.playingWithAI) return moves >= 2 ? game.undoTwoMoves : null;
+    return moves >= 1 ? game.undoMove : null;
   }
 
   void _triggerRedoShortcut(AppModel appModel) {
@@ -159,9 +162,9 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
         return _lastRenderedView = CallbackShortcuts(
           bindings: {
             const SingleActivator(LogicalKeyboardKey.keyZ, meta: true): () =>
-                _triggerUndoShortcut(appModel),
+                _undoAction(appModel)?.call(),
             const SingleActivator(LogicalKeyboardKey.keyZ, control: true): () =>
-                _triggerUndoShortcut(appModel),
+                _undoAction(appModel)?.call(),
             const SingleActivator(
               LogicalKeyboardKey.keyZ,
               meta: true,
@@ -192,9 +195,21 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
                 child: Column(
                   children: [
                     Expanded(
-                      child: LayoutBuilder(
-                        builder: (context, constraints) =>
-                            _buildMatchContent(context, appModel, constraints),
+                      child: ValueListenableBuilder<bool>(
+                        valueListenable:
+                            appModel.game?.resultPending ??
+                            const AlwaysStoppedAnimation(false),
+                        builder: (context, pending, _) => LayoutBuilder(
+                          builder: (context, constraints) => _buildMatchContent(
+                            context,
+                            appModel,
+                            constraints,
+                            showResult:
+                                appModel.gameOver &&
+                                (!pending ||
+                                    MediaQuery.disableAnimationsOf(context)),
+                          ),
+                        ),
                       ),
                     ),
                     const BannerAdSlot(),
@@ -207,12 +222,8 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
       },
     );
     final media = MediaQuery.of(context);
-    // iOS reports Reduce Motion separately from Android’s animation flag.
-    final reduceMotion = View.of(
-      context,
-    ).platformDispatcher.accessibilityFeatures.reduceMotion;
     return MediaQuery(
-      data: reduceMotion ? media.copyWith(disableAnimations: true) : media,
+      data: media.copyWith(disableAnimations: reduceMotionOf(context)),
       child: match,
     );
   }
@@ -220,25 +231,37 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
   Widget _buildMatchContent(
     BuildContext context,
     AppModel appModel,
-    BoxConstraints constraints,
-  ) {
+    BoxConstraints constraints, {
+    required bool showResult,
+  }) {
     final width = constraints.maxWidth;
     final height = constraints.maxHeight;
-    final timed = appModel.timeLimit != 0;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final checkmateRevealPending =
-        appModel.game?.checkmateRevealPending ??
-        const AlwaysStoppedAnimation(false);
+    final clocksHeight = TimerWidget.heightOf(
+      context,
+      showTime: appModel.timeLimit != 0,
+    );
     // Reserve the coordinate gutter even when hidden to keep the touch grid
     // stationary when the player toggles labels.
     final gutter = BoardCoordinates.gutterHeight(context);
-    final controlsHeight =
-        2 * kMinTouchTarget +
-        2 * AppSpacing.md +
-        AppSpacing.lg +
-        gutter +
-        (timed ? 98 : 40);
-    final stackedWidth = (height - controlsHeight).clamp(240.0, 575.0);
+    // Everything around the board. None of it changes size during a match, so
+    // the board never moves under the player's finger.
+    double heightAroundBoard(int controlRows) =>
+        AppSpacing.md +
+        GameControls.heightOf(controlRows) +
+        AppSpacing.sm +
+        clocksHeight +
+        AppSpacing.xs +
+        kMinTouchTarget +
+        gutter;
+    final fullWidth = math.min(width - 2 * AppSpacing.xl, 575.0);
+    var controlRows = GameControls.rowsFor(context, appModel, fullWidth);
+    // A larger board is worth more than the suggestion button's label.
+    if (height - heightAroundBoard(controlRows) < fullWidth) controlRows = 1;
+    final stackedWidth = (height - heightAroundBoard(controlRows)).clamp(
+      240.0,
+      575.0,
+    );
     const gap = AppSpacing.xl + AppSpacing.xs;
     final usableWidth = width - 2 * AppSpacing.xl - gap;
     final maxBoard = math.min(680.0, height - 2 * AppSpacing.md - gutter);
@@ -251,46 +274,44 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
         width > height &&
         boardSide > 0 &&
         (boardSide >= stackedWidth || height < 480);
+    if (sideBySide) {
+      controlRows =
+          boardSide < 440 && GameControls.iconsFit(appModel, panelWidth)
+          ? 1
+          : GameControls.rowsFor(context, appModel, panelWidth);
+    }
+    final controlsHeight = GameControls.heightOf(controlRows);
+    _scrollToNewResult(showResult, reduceMotion: reduceMotion);
 
     final controls = GameControls(
       appModel: appModel,
-      compact: sideBySide && boardSide < 440,
+      singleRow: controlRows == 1,
     );
     final clocks = Timers(appModel);
-    final statusRow = LayoutBuilder(
-      builder: (context, constraints) {
-        final status = ValueListenableBuilder<bool>(
-          valueListenable: checkmateRevealPending,
-          builder: (context, pending, _) =>
-              GameStatus(showResult: !pending || reduceMotion),
-        );
-        final coordinates = _BoardCoordinatesButton(
-          isSelected: appModel.showBoardCoordinates,
-          onPressed: () {
-            HapticFeedback.selectionClick();
-            unawaited(
-              appModel.setShowBoardCoordinates(!appModel.showBoardCoordinates),
-            );
-          },
-        );
-        final captionSize = MediaQuery.textScalerOf(context).scale(12);
-        if (constraints.maxWidth < 340 || captionSize > 16) {
-          return Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xs,
-            children: [status, coordinates],
-          );
-        }
-        return Row(
+    final statusRow = SizedBox(
+      height: kMinTouchTarget,
+      child: LayoutBuilder(
+        builder: (context, constraints) => Row(
           children: [
-            Expanded(child: status),
+            Expanded(child: GameStatus(showResult: showResult)),
             const SizedBox(width: AppSpacing.sm),
-            coordinates,
+            _BoardCoordinatesButton(
+              isSelected: appModel.showBoardCoordinates,
+              iconOnly:
+                  constraints.maxWidth < 340 ||
+                  MediaQuery.textScalerOf(context).scale(12) > 16,
+              onPressed: () {
+                HapticFeedback.selectionClick();
+                unawaited(
+                  appModel.setShowBoardCoordinates(
+                    !appModel.showBoardCoordinates,
+                  ),
+                );
+              },
+            ),
           ],
-        );
-      },
+        ),
+      ),
     );
     final board = ChessBoardWidget(
       appModel,
@@ -302,23 +323,32 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
         const SizedBox(height: AppSpacing.md),
         MoveList(
           appModel,
-          visibleRows: sideBySide && !appModel.gameOver && boardSide >= 440
+          showResult: showResult,
+          visibleRows: sideBySide && !showResult && boardSide >= 440
               ? ((boardSide - 340) / 30).floor().clamp(3, 10)
               : 0,
         ),
       ],
-      if (appModel.gameOver)
-        ValueListenableBuilder<bool>(
-          valueListenable: checkmateRevealPending,
-          builder: (context, pending, _) {
-            if (pending && !reduceMotion) return const SizedBox.shrink();
-            return _buildMatchResult(context, appModel, reduceMotion);
-          },
+      if (showResult) ...[
+        const SizedBox(height: AppSpacing.xl),
+        _FadeIn(
+          child: ResultShareSection(key: _shareKey, appModel: appModel),
         ),
+      ],
     ];
+
     if (sideBySide) {
-      // A scrollable sidebar keeps the entire board in reach, even while the
-      // player reads a long result or uses large accessibility text.
+      final resultHeight = MatchResultPanel.heightOf(context);
+      // Usually the result takes the place of the controls. A short window
+      // shows it first instead, where it needs no scrolling.
+      final resultInPlace =
+          kMinTouchTarget +
+              AppSpacing.sm +
+              clocksHeight +
+              AppSpacing.md +
+              resultHeight <=
+          boardSide + gutter;
+      final result = showResult ? _buildResultPanel(context, appModel) : null;
       return Center(
         child: SizedBox(
           height: boardSide + gutter,
@@ -328,17 +358,33 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
             children: [
               SizedBox(width: boardSide, child: board),
               const SizedBox(width: gap),
+              // A scrollable sidebar keeps the entire board in reach, even
+              // while the player uses large accessibility text.
               SizedBox(
                 width: panelWidth,
                 child: SingleChildScrollView(
                   controller: _matchScrollController,
                   child: Column(
                     children: [
+                      if (result != null && !resultInPlace) ...[
+                        SizedBox(
+                          height: resultHeight,
+                          child: _FadeIn(child: result),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                      ],
                       statusRow,
                       const SizedBox(height: AppSpacing.sm),
                       clocks,
-                      const SizedBox(height: AppSpacing.md),
-                      controls,
+                      if (result == null || resultInPlace) ...[
+                        const SizedBox(height: AppSpacing.md),
+                        _ResultSwitcher(
+                          liveHeight: controlsHeight,
+                          live: controls,
+                          resultHeight: resultHeight,
+                          result: result,
+                        ),
+                      ],
                       ...footer,
                     ],
                   ),
@@ -350,6 +396,12 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
       );
     }
 
+    // The result covers the controls, and the clocks too where a small screen
+    // or large text leaves it no room otherwise.
+    final coversClocks = !MatchResultPanel.fits(context, controlsHeight);
+    final slotHeight =
+        controlsHeight + (coversClocks ? AppSpacing.sm + clocksHeight : 0);
+    final clocksBelow = <Widget>[const SizedBox(height: AppSpacing.sm), clocks];
     return SingleChildScrollView(
       controller: _matchScrollController,
       padding: const EdgeInsets.fromLTRB(
@@ -362,9 +414,15 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
         maxWidth: stackedWidth,
         child: Column(
           children: [
-            controls,
-            const SizedBox(height: AppSpacing.sm),
-            clocks,
+            _ResultSwitcher(
+              liveHeight: slotHeight,
+              live: coversClocks
+                  ? Column(children: [controls, ...clocksBelow])
+                  : controls,
+              resultHeight: slotHeight,
+              result: showResult ? _buildResultPanel(context, appModel) : null,
+            ),
+            if (!coversClocks) ...clocksBelow,
             const SizedBox(height: AppSpacing.xs),
             statusRow,
             board,
@@ -375,89 +433,67 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
     );
   }
 
-  Widget _buildMatchResult(
-    BuildContext context,
-    AppModel appModel,
-    bool reduceMotion,
-  ) {
+  /// Brings the result into view if the player had scrolled down.
+  void _scrollToNewResult(bool showResult, {required bool reduceMotion}) {
+    if (_resultShown == showResult) return;
+    _resultShown = showResult;
+    if (!showResult) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          !_matchScrollController.hasClients ||
+          _matchScrollController.offset <= 0) {
+        return;
+      }
+      if (reduceMotion) {
+        _matchScrollController.jumpTo(0);
+      } else {
+        unawaited(
+          _matchScrollController.animateTo(
+            0,
+            duration: AppDurations.medium,
+            curve: Curves.easeOutCubic,
+          ),
+        );
+      }
+    });
+  }
+
+  Widget? _buildResultPanel(BuildContext context, AppModel appModel) {
     final finishedGame = appModel.game;
-    if (finishedGame == null) return const SizedBox.shrink();
-    final strings = S.of(context);
-    final result = Column(
-      children: [
-        const SizedBox(height: AppSpacing.xl),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final hasReview = appModel.moveReviewRecords.isNotEmpty;
-            final showSideBySide =
-                hasReview &&
-                constraints.maxWidth >= 360 &&
-                MediaQuery.textScalerOf(context).scale(16) <= 20;
-            final actionWidth = showSideBySide
-                ? (constraints.maxWidth - AppSpacing.sm) / 2
-                : constraints.maxWidth;
-            return Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                MenuButton(
-                  key: const ValueKey('rematch-button'),
-                  label: strings.Rematch,
-                  icon: CupertinoIcons.arrow_2_circlepath,
-                  width: actionWidth,
-                  onTap: () {
-                    if (_didLeave ||
-                        !(ModalRoute.of(context)?.isCurrent ?? true) ||
-                        !appModel.rematch(context, finishedGame)) {
-                      return;
-                    }
-                    _routeGame = appModel.game;
-                    if (_matchScrollController.hasClients) {
-                      _matchScrollController.jumpTo(0);
-                    }
-                  },
-                ),
-                if (hasReview)
-                  MenuButton(
-                    key: const ValueKey('review-game-button'),
-                    label: strings.Review_Game,
-                    icon: CupertinoIcons.chart_bar_alt_fill,
-                    width: actionWidth,
-                    onTap: () => unawaited(
-                      openGameReview(
-                        context,
-                        records: appModel.moveReviewRecords,
-                        pieceTheme: appModel.pieceTheme,
-                        moves: finishedGame.board.moveStack
-                            .map(InProgressGame.copyStackMove)
-                            .map(moveToUci)
-                            .toList(growable: false),
-                        reviewPlayer: appModel.playingWithAI
-                            ? appModel.playerSide
-                            : null,
-                      ),
-                    ),
-                  ),
-              ],
-            );
-          },
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        ResultShareSection(appModel: appModel),
-      ],
-    );
-    final isCheckmate =
-        !appModel.stalemate &&
-        appModel.moveMetaList.lastOrNull?.isCheckmate == true;
-    if (reduceMotion || !isCheckmate) return result;
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: AppDurations.medium,
-      curve: Curves.easeOutCubic,
-      child: result,
-      builder: (context, opacity, child) =>
-          Opacity(opacity: opacity, child: child),
+    if (finishedGame == null) return null;
+    return MatchResultPanel(
+      result: MatchResult.of(appModel, S.of(context)),
+      pieceTheme: appModel.pieceTheme,
+      onRematch: () {
+        if (_didLeave ||
+            !(ModalRoute.of(context)?.isCurrent ?? true) ||
+            !appModel.rematch(context, finishedGame)) {
+          return;
+        }
+        _routeGame = appModel.game;
+        if (_matchScrollController.hasClients) {
+          _matchScrollController.jumpTo(0);
+        }
+      },
+      onReview: appModel.moveReviewRecords.isEmpty
+          ? null
+          : () => unawaited(
+              openGameReview(
+                context,
+                records: appModel.moveReviewRecords,
+                pieceTheme: appModel.pieceTheme,
+                moves: finishedGame.board.moveStack
+                    .map(InProgressGame.copyStackMove)
+                    .map(moveToUci)
+                    .toList(growable: false),
+                reviewPlayer: appModel.playingWithAI
+                    ? appModel.playerSide
+                    : null,
+              ),
+            ),
+      onShare: (origin) async =>
+          await _shareKey.currentState?.share(origin: origin),
+      onUndo: _undoAction(appModel),
     );
   }
 
@@ -473,18 +509,22 @@ class _ChessViewState extends State<ChessView> with WidgetsBindingObserver {
 
 class _BoardCoordinatesButton extends StatelessWidget {
   final bool isSelected;
+  final bool iconOnly;
   final VoidCallback onPressed;
 
   const _BoardCoordinatesButton({
     required this.isSelected,
+    required this.iconOnly,
     required this.onPressed,
   });
 
   @override
   Widget build(BuildContext context) {
     final color = isSelected ? AppColors.accentBright : AppColors.textSecondary;
-    return Semantics(
+    final label = S.of(context).Board_Coordinates;
+    final button = Semantics(
       toggled: isSelected,
+      label: iconOnly ? label : null,
       child: TactilePress(
         child: CupertinoButton(
           key: const ValueKey('board-coordinates-button'),
@@ -504,26 +544,100 @@ class _BoardCoordinatesButton extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(CupertinoIcons.number, size: 13, color: color),
-                  const SizedBox(width: 5),
-                  Flexible(
-                    child: Text(
-                      S.of(context).Board_Coordinates,
+                  Icon(
+                    CupertinoIcons.number,
+                    size: iconOnly ? 16 : 13,
+                    color: color,
+                  ),
+                  if (!iconOnly) ...[
+                    const SizedBox(width: 5),
+                    Text(
+                      label,
                       maxLines: 1,
                       softWrap: false,
-                      overflow: TextOverflow.ellipsis,
                       style: AppTypography.caption.copyWith(
                         color: color,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
           ),
         ),
       ),
+    );
+    if (!iconOnly) return button;
+    return Tooltip(message: label, excludeFromSemantics: true, child: button);
+  }
+}
+
+/// Swaps the live controls for the result in one slot.
+class _ResultSwitcher extends StatelessWidget {
+  final double liveHeight;
+  final Widget live;
+  final double resultHeight;
+  final Widget? result;
+
+  const _ResultSwitcher({
+    required this.liveHeight,
+    required this.live,
+    required this.resultHeight,
+    required this.result,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final height = result == null ? liveHeight : resultHeight;
+    return SizedBox(
+      height: height,
+      child: AnimatedSwitcher(
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : AppDurations.medium,
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        layoutBuilder: (current, previous) => Stack(
+          fit: StackFit.expand,
+          children: [
+            // What is fading out no longer answers to a tap.
+            for (final child in previous)
+              ExcludeSemantics(
+                key: child.key,
+                child: IgnorePointer(child: child),
+              ),
+            ?current,
+          ],
+        ),
+        child: OverflowBox(
+          key: ValueKey(result != null),
+          // Keeps its own size while the slot already has that of the other.
+          alignment: Alignment.topCenter,
+          minHeight: height,
+          maxHeight: height,
+          child: result ?? live,
+        ),
+      ),
+    );
+  }
+}
+
+class _FadeIn extends StatelessWidget {
+  final Widget child;
+
+  const _FadeIn({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: AppDurations.medium,
+      curve: Curves.easeOutCubic,
+      builder: (context, opacity, child) =>
+          Opacity(opacity: opacity, child: child),
+      child: child,
     );
   }
 }

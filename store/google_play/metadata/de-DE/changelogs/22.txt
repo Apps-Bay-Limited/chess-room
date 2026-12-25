@@ -1,0 +1,4 @@
+- Partien enden jetzt mit einer klaren Ergebnisanzeige: wer gewonnen hat und warum – Matt, Patt, Zeit oder Aufgabe – mit Analyse und Teilen nur einen Tipp entfernt.
+- Figuren lassen sich jetzt auch in Puzzles und im Eröffnungstraining ziehen. Züge gleiten, landen und klingen auf jedem Brett gleich, auch in Wiederholungen.
+- Stärkere KI, die gewonnene Endspiele verwertet statt durch Zugwiederholung Remis zu spielen.
+- Die Puzzle-Bibliothek wächst von 77 auf 295 Aufgaben.

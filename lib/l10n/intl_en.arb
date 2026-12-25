@@ -111,8 +111,6 @@
   "Full_Game_Review" : "Full Game Review",
   "Review_Move_Title" : "Move {current} of {total}: {classification}",
   "@Review_Move_Title": {"placeholders": {"current": {}, "total": {}, "classification": {}}},
-  "Previous" : "Previous",
-  "Next" : "Next",
   "Blunder" : "Blunder",
   "Mistake" : "Mistake",
   "Inaccuracy" : "Inaccuracy",
@@ -364,5 +362,9 @@
   "Pause_Replay" : "Pause",
   "Board_Display" : "Board display",
   "Assists_And_Feedback" : "Assists & feedback",
-  "Play_Vs_AI_From_Here" : "Play vs AI from here"
+  "Play_Vs_AI_From_Here" : "Play vs AI from here",
+  "Draw_Stalemate" : "Draw · Stalemate",
+  "Time_Ran_Out" : "Time ran out",
+  "Review" : "Review",
+  "Share" : "Share"
 }

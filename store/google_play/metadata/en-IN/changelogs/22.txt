@@ -1,0 +1,4 @@
+- Matches now end with a clear result panel showing who won and why: checkmate, stalemate, time or resignation, with Review and Share one tap away.
+- Drag pieces in puzzles and opening practice too. Moves glide, land and sound the same on every board, including replays.
+- Stronger AI that converts won endgames instead of drawing by repetition.
+- The puzzle library grows from 77 to 295 exercises.

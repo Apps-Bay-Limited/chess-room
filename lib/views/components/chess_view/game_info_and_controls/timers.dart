@@ -45,7 +45,7 @@ class Timers extends StatelessWidget {
         isActive: !appModel.gameOver && appModel.turn == side,
         activeLabel: strings.Clock_Active,
         showTime: showTime,
-        materialLineHeight: hasAnyMaterial ? CapturedMaterial.lineHeight : 0,
+        showMaterialLine: hasAnyMaterial,
         material: material.hasDetailsFor(side)
             ? CapturedMaterial(
                 material: material,
@@ -56,15 +56,12 @@ class Timers extends StatelessWidget {
       );
     }
 
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          playerCard(Player.player1, appModel.player1TimeLeft, Colors.white),
-          const SizedBox(width: 10),
-          playerCard(Player.player2, appModel.player2TimeLeft, Colors.black),
-        ],
-      ),
+    return Row(
+      children: [
+        playerCard(Player.player1, appModel.player1TimeLeft, Colors.white),
+        const SizedBox(width: 10),
+        playerCard(Player.player2, appModel.player2TimeLeft, Colors.black),
+      ],
     );
   }
 }

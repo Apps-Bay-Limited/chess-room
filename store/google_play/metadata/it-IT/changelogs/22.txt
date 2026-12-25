@@ -1,0 +1,4 @@
+- Le partite ora terminano con un pannello del risultato chiaro: chi ha vinto e perché (scacco matto, stallo, tempo o abbandono), con Analisi e Condividi a portata di tocco.
+- Trascina i pezzi anche nei problemi e nell'allenamento sulle aperture. Le mosse scorrono, atterrano e suonano allo stesso modo su ogni scacchiera, replay compresi.
+- IA più forte che converte i finali vinti invece di pattare per ripetizione.
+- La libreria dei problemi passa da 77 a 295 esercizi.

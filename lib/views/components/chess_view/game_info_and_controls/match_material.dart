@@ -110,11 +110,9 @@ class CapturedMaterial extends StatelessWidget {
       container: true,
       label: description,
       excludeSemantics: true,
-      child: Wrap(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
         spacing: AppSpacing.xs,
-        runSpacing: AppSpacing.xs,
-        alignment: WrapAlignment.center,
-        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           for (final (type, count) in captured)
             Row(

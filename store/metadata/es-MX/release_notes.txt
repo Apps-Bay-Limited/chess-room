@@ -1,4 +1,4 @@
-- La biblioteca de problemas pasa de 77 a 295 ejercicios, con nuevos mates, horquillas y promociones.
-- Desde el nivel medio, la IA remata los finales ganados en lugar de repetir jugadas hasta las tablas.
-- La dificultad extrema ahora calcula con más profundidad que la difícil.
-- Cada partida se guarda por separado: si un registro se daña, los demás no se ven afectados.
+- Las partidas ahora terminan con un panel de resultado claro: quién ganó y por qué (jaque mate, ahogado, tiempo o rendición), con Revisar y Compartir a un toque.
+- Ahora también puedes arrastrar piezas en los problemas y en la práctica de aperturas. Las jugadas se deslizan, aterrizan y suenan igual en todos los tableros, incluidas las repeticiones.
+- IA más fuerte que gana los finales ganados en vez de empatar por repetición.
+- La biblioteca de problemas crece de 77 a 295 ejercicios.

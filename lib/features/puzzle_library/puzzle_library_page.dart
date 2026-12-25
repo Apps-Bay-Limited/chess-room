@@ -329,11 +329,8 @@ class _PuzzleSessionPageState extends State<PuzzleSessionPage> {
     final selected = _selectedTile;
     if (selected == null) return;
     final correct = session.tryMove(selected, tile);
-    if (correct) {
-      HapticFeedback.mediumImpact();
-    } else {
-      HapticFeedback.lightImpact();
-    }
+    // The board answers a correct move itself, as the piece lands.
+    if (!correct) HapticFeedback.lightImpact();
     setState(() {
       _selectedTile = null;
       _wrong = !correct;
@@ -505,6 +502,8 @@ class _PuzzleSessionPageState extends State<PuzzleSessionPage> {
             : lastMove == null
                 ? const {}
                 : {lastMove.from, lastMove.to},
+        movablePlayer: _session.player,
+        animateMoves: true,
         onTileTap: canMove ? _onTileTap : null,
       ),
       afterBoard: [

@@ -27,7 +27,11 @@ import 'board_move_targets.dart';
 import 'chess_board.dart';
 import 'chess_piece.dart';
 import 'move_calculation/move_classes/move.dart';
+import 'move_feedback.dart';
 import 'move_impact.dart';
+import 'piece_drag.dart';
+import 'piece_motion.dart';
+import 'piece_painter.dart';
 import 'special_move_effect.dart';
 
 class _BoardRipple {
@@ -43,6 +47,12 @@ class _BoardRipple {
   });
 }
 
+ChessPiece? _victimOf(MoveStackObject entry) => entry.castled
+    ? null
+    : entry.enPassant
+    ? entry.enPassantPiece
+    : entry.takenPiece;
+
 class _MoveArrival {
   final MoveStackObject entry;
   final Offset travel;
@@ -53,11 +63,7 @@ class _MoveArrival {
   ChessPiece get piece => entry.movedPiece;
   bool get castled => entry.castled;
   ChessPiece? get castlePartner => castled ? entry.takenPiece : null;
-  ChessPiece? get capturedPiece => castled
-      ? null
-      : entry.enPassant
-      ? entry.enPassantPiece
-      : entry.takenPiece;
+  ChessPiece? get capturedPiece => _victimOf(entry);
   bool get striking => capturedPiece != null || checkedKingTile != null;
   // A promotion may also draw immediately (e.g. king and knight vs king).
   // Keep the transformation even when the draw owns the audio.
@@ -78,72 +84,39 @@ class _MoveArrival {
   });
 }
 
-class _PieceDrag {
-  final ChessPiece piece;
-  final Offset grabOffset;
-  Offset position;
-  int? target;
-  int? _lastGuide;
-  Offset _anchor = Offset.zero;
-  double _dwell = 0;
-  double _cooldown = 0.10;
-  double _rise = 0;
-  double _focus = 0;
-  double pulse = 0;
-
-  _PieceDrag(this.piece, this.position, this.grabOffset);
-
-  void hover(int? next, double tileSize) {
-    if (next == target) {
-      // Crossing a square slowly is still a sweep. Count dwell only while
-      // the finger stays within a small radius of the same point.
-      final tolerance = tileSize * 0.14;
-      if (next == null ||
-          next == _lastGuide ||
-          (position - _anchor).distanceSquared <= tolerance * tolerance) {
-        return;
-      }
-    }
-    target = next;
-    _anchor = position;
-    pulse = 0;
-    _dwell = 0;
-  }
-
-  double get focus => _focus * _focus * (3 - 2 * _focus);
-  double get lift => 0.07 + 0.11 * _rise * (2 - _rise) - 0.065 * focus;
-
-  // Return true once on settling inside a new legal square. No delayed work
-  // survives a pointer cancellation, quick release, or board replacement.
-  bool advance(double dt) {
-    _rise = (_rise + dt / 0.085).clamp(0.0, 1.0);
-    _focus = (_focus + (target == null ? -dt : dt) / 0.085).clamp(0.0, 1.0);
-    pulse = (pulse - dt / 0.14).clamp(0.0, 1.0);
-    _cooldown -= dt;
-    if (target == null || target == _lastGuide) return false;
-    _dwell += dt;
-    if (_dwell < 0.065 || _cooldown > 0) return false;
-    _lastGuide = target;
-    _cooldown = 0.14;
-    pulse = 1;
-    return true;
-  }
-}
-
-class _CheckmateFinish {
-  final ChessPiece piece;
-  final ChessPiece? castlePartner;
+/// The move that ended the match, from the moment it is made until the result
+/// may be shown. [holdSeconds] starts counting once its pieces have landed.
+class _FinalMove {
+  final bool mate;
   double? holdSeconds;
 
-  _CheckmateFinish(this.piece, this.castlePartner);
+  _FinalMove({required this.mate});
 }
+
+/// What the player may be told about the position. The rules are ahead of the
+/// picture while the last move is still in the air.
+typedef MatchCue = ({
+  /// The side whose king is visibly in check.
+  Player? checkedPlayer,
+
+  /// The move that ended the match has come down on the board.
+  bool finalMoveLanded,
+
+  /// The AI has only just been handed the turn. Announcing that it thinks
+  /// would flash by whenever it answers at once.
+  bool quietReply,
+});
 
 class ChessGame extends Game {
   static const _captureFadeDuration = 0.14;
   static const _rejectionDuration = 0.32;
   // Leave the second beat visible before the result panel comes in.
-  static const _checkmateHoldSeconds = 0.30;
+  static const _resultHoldSeconds = 0.30;
+  // Both count from the landing of the player's move.
   static const _minimumAiReplyTime = Duration(milliseconds: 250);
+  static const _quietReplyTime = Duration(milliseconds: 600);
+  // A short rest between two moves that are taken back or replayed together.
+  static const _replayPauseSeconds = 0.05;
 
   late double width;
   late double tileSize;
@@ -157,7 +130,12 @@ class ChessGame extends Game {
   BoardMoveTargets _targets = const BoardMoveTargets.empty();
   Iterable<int> get validMoves => _targets.squares;
   ChessPiece? selectedPiece;
+
+  /// The checked king according to the rules, known as soon as a move is made.
   int? checkHintTile;
+
+  /// The same king once the checking move has landed. This is what is drawn.
+  int? _shownCheckTile;
   Move? latestMove;
   Move? tipMove;
   int _aiRequestGeneration = 0;
@@ -166,10 +144,21 @@ class ChessGame extends Game {
   @visibleForTesting
   static Move? Function(Map) aiSearch = calculateAIMove;
 
-  final _checkmateRevealPending = ValueNotifier(false);
-  _CheckmateFinish? _checkmateFinish;
+  final _resultPending = ValueNotifier(false);
+  _FinalMove? _finalMove;
 
-  ValueListenable<bool> get checkmateRevealPending => _checkmateRevealPending;
+  /// Whether the match is decided but its last move should be seen first.
+  ValueListenable<bool> get resultPending => _resultPending;
+
+  final _cue = ValueNotifier<MatchCue>((
+    checkedPlayer: null,
+    finalMoveLanded: false,
+    quietReply: false,
+  ));
+  bool _quietReply = false;
+  Timer? _thinkingNotice;
+
+  ValueListenable<MatchCue> get cue => _cue;
 
   Player? get currentCheckedPlayer {
     final tile = checkHintTile;
@@ -178,7 +167,7 @@ class ChessGame extends Game {
 
   bool _justWoke = false;
   bool _reduceMotion = false;
-  _PieceDrag? _drag;
+  PieceDrag? _drag;
   int? _rejectedTile;
   double _rejectionAge = 0;
 
@@ -188,15 +177,13 @@ class ChessGame extends Game {
   final List<_MoveArrival> _arrivals = [];
   MoveImpact? _impact;
   SpecialMoveEffect? _special;
-  Timer? _secondImpact;
+  final _haptics = MoveHaptics();
   final List<_BoardRipple> _ripples = [];
   final List<String> _positionHistory = [];
   final Paint _restingShadow = Paint()
     ..color = const Color(0x33000000)
     ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5);
-  final Paint _elevatedShadow = Paint()
-    ..color = const Color(0x48000000)
-    ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5);
+  final Paint _elevatedShadow = elevatedPieceShadow();
 
   // Cached board texture images for physical-material Premium themes.
   String? _loadedTextureTheme;
@@ -227,6 +214,8 @@ class ChessGame extends Game {
         ? null
         : _displayMove(board.moveStack.last);
     _updateCheckHint(appModel.turn);
+    // A restored position has nothing in the air to wait for.
+    _showCheck();
     _rebuildPositionHistory();
   }
 
@@ -283,7 +272,7 @@ class ChessGame extends Game {
 
   void finishAnimations() {
     _clearMoveFeedback();
-    _finishCheckmateAfterBuild();
+    _finishCuesAfterBuild();
     _updatePieces(0, snap: true);
   }
 
@@ -298,7 +287,7 @@ class ChessGame extends Game {
   }
 
   void _clearMoveFeedback() {
-    _cancelSecondImpact();
+    _haptics.cancel();
     _impact = null;
     _special = null;
     _arrivals.clear();
@@ -367,24 +356,15 @@ class ChessGame extends Game {
     if (piece.tile != tipMove?.from) tipMove = null;
     if (piece != selectedPiece) _selectPiece(piece);
     if (piece != selectedPiece || validMoves.isEmpty) return;
-    _drag = _PieceDrag(piece, position, _tileCenter(piece.tile) - position);
+    _drag = PieceDrag(piece, position, home: _tileCenter(piece.tile));
   }
 
   void updateDrag(Offset position) {
     final drag = _drag;
     if (drag == null) return;
-    drag.position = position;
     final tile = _tileAt(position);
-    if (tile == null || _targets.engineTarget(tile) == null) {
-      drag.hover(null, tileSize);
-      return;
-    }
-    // Keep the full square droppable, but reserve the tick for its interior.
-    final inset = drag.target == tile ? 0.05 : 0.13;
-    drag.hover(
-      _cueRect(tile).deflate(tileSize * inset).contains(position) ? tile : null,
-      tileSize,
-    );
+    final legal = tile != null && _targets.engineTarget(tile) != null;
+    drag.moveTo(position, tile: tile, square: legal ? _cueRect(tile) : null);
   }
 
   void endDrag(Offset position) {
@@ -414,48 +394,40 @@ class ChessGame extends Game {
       spriteMap[drag.piece]?.glideFrom(
         _dragSpriteOrigin(drag),
         destination: drag.piece.tile,
-        duration: 0.16,
+        duration: PieceMotion.returnSeconds,
         fromDrag: true,
       );
     }
   }
 
-  int? _dragDestination(_PieceDrag drag) {
+  int? _dragDestination(PieceDrag drag) {
     final tile = _tileAt(drag.position);
     if (tile == null || tile == drag.piece.tile) return null;
     return _targets.engineTarget(tile);
   }
 
-  Offset _dragSpriteOrigin(_PieceDrag drag) {
-    var center = drag.position + drag.grabOffset;
+  Offset _dragCenter(PieceDrag drag) {
     final tile = _tileAt(drag.position);
-    if (!_reduceMotion && tile != null && _targets.engineTarget(tile) != null) {
-      // Ease the preview into a legal square. The pull reaches zero at the
-      // boundary, and the unmodified pointer still decides the move.
-      final target = _tileCenter(tile);
-      final offset = drag.position - target;
-      final distance = math.max(offset.dx.abs(), offset.dy.abs());
-      final pull =
-          (0.72 + 0.16 * drag.focus) *
-          (1 - 2 * distance / tileSize).clamp(0.0, 1.0);
-      center += (target - center) * pull;
-    }
-    final lift = _reduceMotion ? 0.0 : tileSize * drag.lift;
-    final margin = _dragSize / 2;
-    return Offset(
-      center.dx.clamp(margin, width - margin) - tileSize / 2,
-      (center.dy - lift).clamp(margin, width - margin) - tileSize / 2,
+    final legal = tile != null && _targets.engineTarget(tile) != null;
+    return drag.centerOn(
+      tileSize: tileSize,
+      size: _dragSize,
+      snap: legal ? _tileCenter(tile) : null,
+      reduceMotion: _reduceMotion,
     );
   }
 
+  Offset _dragSpriteOrigin(PieceDrag drag) =>
+      _dragCenter(drag) - Offset(tileSize / 2, tileSize / 2);
+
   double get _dragSize =>
-      (tileSize - 4) * (_reduceMotion ? 1 : ChessPieceSprite.dragScale);
+      (tileSize - 4) * (_reduceMotion ? 1 : PieceMotion.dragScale);
 
   @override
   void render(Canvas canvas) {
     final highContrast = appModel.highContrastBoardCues;
     _drawBoard(canvas);
-    if (appModel.showHints || _checkmateFinish != null) {
+    if (appModel.showHints || (_finalMove?.mate ?? false)) {
       _drawLatestMove(canvas);
       _drawCheckHint(canvas);
     }
@@ -468,7 +440,7 @@ class ChessGame extends Game {
     _impact?.paint(canvas, tileSize, appModel.theme.checkHint);
     if (highContrast) {
       final selected = selectedPiece;
-      final checked = checkHintTile;
+      final checked = _shownCheckTile;
       if (selected != null) {
         paintBoardCue(canvas, _cueRect(selected.tile), BoardCue.selected);
       }
@@ -512,7 +484,8 @@ class ChessGame extends Game {
       _rejectedTile == null &&
       _impact == null &&
       _special == null &&
-      _checkmateFinish == null &&
+      _finalMove == null &&
+      _shownCheckTile == checkHintTile &&
       _arrivals.isEmpty &&
       _ripples.isEmpty &&
       !board.player1Pieces
@@ -558,13 +531,18 @@ class ChessGame extends Game {
     }
     _updatePieces(t);
     _updateArrivals(t);
-    _updateCheckmateFinish(t);
+    if (_shownCheckTile != checkHintTile && !_hasPiecesInFlight) _showCheck();
+    _updateFinalMove(t);
   }
+
+  bool get _hasPiecesInFlight => board.player1Pieces
+      .followedBy(board.player2Pieces)
+      .any((piece) => spriteMap[piece]?.isMoving ?? false);
 
   @override
   void onRemove() {
     _clearMoveFeedback();
-    _finishCheckmateAfterBuild();
+    _finishCuesAfterBuild();
     _invalidateBoardPicture();
     super.onRemove();
   }
@@ -634,7 +612,7 @@ class ChessGame extends Game {
       _rejectSquare(piece.tile);
       return;
     }
-    _cancelSecondImpact();
+    _haptics.cancel();
     appModel.playUiSound(UiSound.pieceLift);
     if (appModel.moveHaptics) unawaited(HapticFeedback.selectionClick());
     selectedPiece = piece;
@@ -658,14 +636,18 @@ class ChessGame extends Game {
     _moveCompletion(meta, changeTurn: !meta.promotion, dropOrigin: dropOrigin);
   }
 
-  void startAIIfNeeded() {
+  void startAIIfNeeded() => _startAiMove();
+
+  /// Lets the AI answer. [afterFlight] is how long the player's own move still
+  /// travels, or null when there is no move to follow.
+  void _startAiMove({double? afterFlight}) {
     if (_aiOperation == null &&
         identical(appModel.game, this) &&
         appModel.isAIsTurn &&
         !appModel.gameOver &&
         !appModel.isGamePaused &&
         !board.tiles.any((piece) => piece?.type == ChessPieceType.promotion)) {
-      unawaited(_aiMove());
+      unawaited(_aiMove(afterFlight));
     }
   }
 
@@ -676,10 +658,21 @@ class ChessGame extends Game {
       !appModel.isGamePaused &&
       appModel.isAIsTurn;
 
-  Future<void> _aiMove() async {
+  Future<void> _aiMove(double? afterFlight) async {
     final generation = ++_aiRequestGeneration;
     final replyBeat = Completer<void>();
-    final timer = Timer(_minimumAiReplyTime, replyBeat.complete);
+    final landing = Duration(
+      microseconds: ((afterFlight ?? 0) * Duration.microsecondsPerSecond)
+          .round(),
+    );
+    final timer = Timer(landing + _minimumAiReplyTime, replyBeat.complete);
+    _thinkingNotice?.cancel();
+    _setQuietReply(afterFlight != null);
+    if (_quietReply) {
+      _thinkingNotice = Timer(landing + _quietReplyTime, () {
+        if (_aiRequestIsCurrent(generation)) _setQuietReply(false);
+      });
+    }
     void releaseBeat() {
       timer.cancel();
       if (!replyBeat.isCompleted) replyBeat.complete();
@@ -712,10 +705,19 @@ class ChessGame extends Game {
     } catch (error) {
       // The match stays saved. Ending it here would record a win nobody earned.
       debugPrint('AI move failed: $error');
+      _setQuietReply(false);
     } finally {
       releaseBeat();
-      if (identical(_aiOperation, operation)) _aiOperation = null;
+      if (identical(_aiOperation, operation)) {
+        _aiOperation = null;
+        _thinkingNotice?.cancel();
+      }
     }
+  }
+
+  void _setQuietReply(bool value) {
+    _quietReply = value;
+    _updateCue();
   }
 
   Future<Move?> _searchAiMove(int generation) async {
@@ -780,7 +782,8 @@ class ChessGame extends Game {
     _impact = null;
     _special = null;
     // Pause, rematch, replacement and disposal all cancel the current turn.
-    _cancelSecondImpact();
+    _haptics.cancel();
+    _thinkingNotice?.cancel();
     _aiRequestGeneration++;
     final operation = _aiOperation;
     _aiOperation = null;
@@ -789,7 +792,9 @@ class ChessGame extends Game {
   }
 
   void undoMove() {
-    board.redoStack.add(pop(board));
+    final standing = _standingVictims;
+    final undone = pop(board);
+    board.redoStack.add(undone);
     appModel.popMoveReview();
     if (appModel.moveMetaList.length > 1) {
       var meta = appModel.moveMetaList[appModel.moveMetaList.length - 2];
@@ -797,12 +802,14 @@ class ChessGame extends Game {
     } else {
       _undoOpeningMove(changeTurn: true);
     }
+    _playBack([undone], standing);
     unawaited(appModel.saveInProgressGame());
   }
 
   void undoTwoMoves() {
-    board.redoStack.add(pop(board));
-    board.redoStack.add(pop(board));
+    final standing = _standingVictims;
+    final undone = [pop(board), pop(board)];
+    board.redoStack.addAll(undone);
     appModel.popMoveReview();
     appModel.popMoveReview();
     appModel.popMoveMeta();
@@ -816,14 +823,72 @@ class ChessGame extends Game {
     } else {
       _undoOpeningMove(changeTurn: false);
     }
+    _playBack(undone, standing);
     unawaited(appModel.saveInProgressGame());
+  }
+
+  /// Captured pieces that have not been hit yet, so they are still in view.
+  Set<ChessPiece> get _standingVictims => {
+    for (final arrival in _arrivals)
+      if (arrival.impactAge == null) ?arrival.capturedPiece,
+  };
+
+  /// Walks the pieces of [undone] back, one move after the other. The board
+  /// itself already holds the final position.
+  void _playBack(List<MoveStackObject> undone, Set<ChessPiece> standing) {
+    if (_reduceMotion) return;
+    var delay = 0.0;
+    for (final entry in undone) {
+      final flight = _startFlight(entry, delay: delay);
+      final victim = _victimOf(entry);
+      if (victim != null && !standing.contains(victim)) {
+        spriteMap[victim]?.appear(duration: flight, delay: delay);
+      }
+      delay += flight + _replayPauseSeconds;
+    }
+  }
+
+  /// Plays the last [count] moves again after a redo, without any sound.
+  void _playForward(int count) {
+    if (_reduceMotion) return;
+    var delay = 0.0;
+    final moves = board.moveStack;
+    for (final entry in moves.sublist(moves.length - count)) {
+      delay += _startFlight(entry, delay: delay) + _replayPauseSeconds;
+      // Keeps a captured piece in view until its capturer lands.
+      _arrivals.add(_arrivalFor(entry, null));
+    }
+  }
+
+  double _startFlight(MoveStackObject entry, {required double delay}) {
+    final duration = _flightSeconds(entry);
+    for (final piece in [
+      entry.movedPiece,
+      if (entry.castled) entry.takenPiece,
+    ]) {
+      final pose = spriteMap[piece];
+      pose?.glideFrom(
+        Offset(pose.spriteX, pose.spriteY),
+        destination: piece!.tile,
+        duration: duration,
+        delay: delay,
+      );
+    }
+    return duration;
+  }
+
+  double _flightSeconds(MoveStackObject entry) {
+    final travel = _tileCenter(entry.move.to) - _tileCenter(entry.move.from);
+    return PieceMotion.travelSeconds(
+      math.max(travel.dx.abs(), travel.dy.abs()) / tileSize,
+    );
   }
 
   void _undoOpeningMove({required bool changeTurn}) {
     _cancelTip();
     tipMove = null;
     _clearMoveFeedback();
-    _revealCheckmate();
+    _showResult();
     if (_reduceMotion) _updatePieces(0);
     selectedPiece = null;
     _targets = const BoardMoveTargets.empty();
@@ -839,6 +904,7 @@ class ChessGame extends Game {
     final moveStackObject = board.redoStack.removeLast();
     appModel.pushMoveReview(_reviewForMove(moveStackObject.move));
     _moveCompletion(pushMSO(moveStackObject, board), clearRedo: false);
+    _playForward(1);
   }
 
   void redoTwoMoves() {
@@ -856,6 +922,7 @@ class ChessGame extends Game {
       clearRedo: false,
       updateMetaList: true,
     );
+    _playForward(2);
   }
 
   MoveReviewRecord _reviewForMove(Move move) {
@@ -915,7 +982,7 @@ class ChessGame extends Game {
     // A fast AI reply can start during the final milliseconds of the
     // castling or promotion chord. Finish it until the reply lands.
     if (!appModel.isAIsTurn || undoing || !clearRedo) {
-      _cancelSecondImpact();
+      _haptics.cancel();
       _special = null;
     }
     _impact = null;
@@ -936,13 +1003,13 @@ class ChessGame extends Game {
         meta.promotion &&
         meta.promotionType == ChessPieceType.promotion;
     if (choosingPromotion) {
-      checkHintTile = null;
+      _setCheckHint(null);
     } else {
       _updateCheckHint(nextPlayer);
     }
     var endedByAutoDraw = false;
     if (undoing) {
-      _revealCheckmate();
+      _showResult();
       _rebuildPositionHistory();
     } else if (!choosingPromotion) {
       _positionHistory.add(positionRepetitionKey(board, nextPlayer));
@@ -955,13 +1022,7 @@ class ChessGame extends Game {
       if (noLegalMoves) {
         appModel.stalemate = meta.isStalemate;
         appModel.drawReason = meta.isStalemate ? DrawReason.stalemate : null;
-        if (inCheck && !_reduceMotion) {
-          _checkmateFinish = _CheckmateFinish(
-            entry.movedPiece,
-            entry.castled ? entry.takenPiece : null,
-          );
-          _checkmateRevealPending.value = true;
-        }
+        _holdResult(mate: inCheck);
         // The landing owns both sound and haptics, even with reduced motion.
         appModel.endGame(playHaptic: false, playSound: false);
       } else {
@@ -974,6 +1035,7 @@ class ChessGame extends Game {
           endedByAutoDraw = true;
           appModel.stalemate = false;
           appModel.drawReason = autoDraw;
+          _holdResult(mate: false);
           appModel.endGame(playHaptic: false, playSound: false);
         }
       }
@@ -1009,69 +1071,102 @@ class ChessGame extends Game {
     }
     selectedPiece = null;
     if (appModel.isAIsTurn && clearRedo && changeTurn) {
-      startAIIfNeeded();
+      // A promoted pawn has already arrived when its new piece is chosen.
+      final landed = _reduceMotion || !updateMetaList;
+      _startAiMove(
+        afterFlight: landed
+            ? 0
+            : _moveFlightSeconds(
+                entry,
+                dropped: dropOrigin != null,
+                striking: meta.took || meta.isCheck,
+              ),
+      );
     }
     unawaited(appModel.saveInProgressGame());
   }
 
-  void _updateCheckHint(Player player) {
-    checkHintTile = kingInCheck(player, board)
-        ? kingForPlayer(player, board)?.tile
-        : null;
+  void _updateCheckHint(Player player) => _setCheckHint(
+    kingInCheck(player, board) ? kingForPlayer(player, board)?.tile : null,
+  );
+
+  void _setCheckHint(int? tile) {
+    checkHintTile = tile;
+    // A check is news only once the move that gives it has landed.
+    _shownCheckTile = _reduceMotion ? tile : null;
+    _updateCue();
   }
 
-  void _updateCheckmateFinish(double dt) {
-    final finish = _checkmateFinish;
-    if (finish == null ||
+  void _showCheck() {
+    _shownCheckTile = checkHintTile;
+    _updateCue();
+  }
+
+  void _updateCue() {
+    final checked = _shownCheckTile;
+    _cue.value = (
+      checkedPlayer: checked == null ? null : board.tiles[checked]?.player,
+      finalMoveLanded: _finalMove?.holdSeconds != null,
+      quietReply: _quietReply,
+    );
+  }
+
+  /// Keeps the result back until the last move has been seen.
+  void _holdResult({required bool mate}) {
+    if (_reduceMotion) return;
+    _finalMove = _FinalMove(mate: mate);
+    _resultPending.value = true;
+  }
+
+  void _updateFinalMove(double dt) {
+    final finalMove = _finalMove;
+    if (finalMove == null ||
         appModel.isGamePaused ||
         !identical(appModel.game, this)) {
       return;
     }
-    final remaining = finish.holdSeconds;
+    final remaining = finalMove.holdSeconds;
     if (remaining == null) {
-      if ((spriteMap[finish.piece]?.isMoving ?? false) ||
-          (spriteMap[finish.castlePartner]?.isMoving ?? false)) {
-        return;
-      }
-      finish.holdSeconds = _checkmateHoldSeconds;
+      if (_hasPiecesInFlight) return;
+      finalMove.holdSeconds = _resultHoldSeconds;
+      _updateCue();
     } else if (remaining <= dt) {
-      _revealCheckmate();
+      _showResult();
     } else {
-      finish.holdSeconds = remaining - dt;
+      finalMove.holdSeconds = remaining - dt;
     }
   }
 
-  void _finishCheckmateAfterBuild() {
-    final finish = _checkmateFinish;
-    if (finish == null) return;
-    // Motion preferences can be applied while ChessBoardWidget is building.
-    scheduleMicrotask(() {
-      if (identical(finish, _checkmateFinish)) _revealCheckmate();
-    });
+  void _showResult() {
+    _finalMove = null;
+    _resultPending.value = false;
+    _updateCue();
   }
 
-  void _revealCheckmate() {
-    _checkmateFinish = null;
-    _checkmateRevealPending.value = false;
+  void _finishCuesAfterBuild() {
+    final finalMove = _finalMove;
+    if (finalMove == null && _shownCheckTile == checkHintTile) return;
+    // Motion preferences can be applied while ChessBoardWidget is building.
+    scheduleMicrotask(() {
+      _showCheck();
+      if (identical(finalMove, _finalMove)) _showResult();
+    });
   }
 
   Move _displayMove(MoveStackObject entry) =>
       entry.castled ? Move(entry.move.from, entry.movedPiece.tile) : entry.move;
 
-  UiSound _moveSound(MoveMeta meta, MoveStackObject entry, bool autoDraw) {
-    // The engine also sets isCheckmate on stalemate (no legal moves).
-    if (autoDraw || meta.isStalemate) return UiSound.gameOver;
-    if (meta.isCheckmate) {
-      return meta.took ? UiSound.captureCheckmate : UiSound.checkmate;
-    }
-    if (meta.isCheck) {
-      return meta.took ? UiSound.pieceCaptureCheck : UiSound.pieceCheck;
-    }
-    if (meta.promotion) return UiSound.piecePromote;
-    if (entry.castled) return UiSound.pieceCastle;
-    if (entry.enPassant) return UiSound.pieceEnPassant;
-    return meta.took ? UiSound.pieceCapture : UiSound.pieceMove;
-  }
+  UiSound _moveSound(MoveMeta meta, MoveStackObject entry, bool autoDraw) =>
+      moveSound(
+        capture: meta.took,
+        castled: entry.castled,
+        enPassant: entry.enPassant,
+        promotion: meta.promotion,
+        check: meta.isCheck,
+        mate: meta.isCheckmate,
+        // The engine also sets isCheckmate on stalemate (no legal moves).
+        draw: autoDraw || meta.isStalemate,
+      );
 
   _MoveArrival _arrivalFor(MoveStackObject entry, UiSound? sound) {
     return _MoveArrival(
@@ -1080,6 +1175,19 @@ class ChessGame extends Game {
       checkedKingTile: checkHintTile,
       sound: sound,
     );
+  }
+
+  /// How long a newly made move is in the air before it lands.
+  double _moveFlightSeconds(
+    MoveStackObject entry, {
+    required bool dropped,
+    required bool striking,
+  }) {
+    if (entry.castled) return PieceMotion.castleSeconds;
+    if (dropped) return PieceMotion.dropSeconds;
+    if (!striking) return _flightSeconds(entry);
+    final travel = _tileCenter(entry.move.to) - _tileCenter(entry.move.from);
+    return PieceMotion.strikeSeconds(travel.distance / tileSize);
   }
 
   void _queueArrival(
@@ -1095,11 +1203,11 @@ class ChessGame extends Game {
     }
     // Castle partners cross together. The rook settles on the second beat.
     if (arrival.castled || dropOrigin != null || arrival.striking) {
-      final duration = arrival.castled
-          ? 0.17
-          : dropOrigin != null
-          ? 0.085
-          : 0.112 + 0.013 * (arrival.travel.distance / tileSize).clamp(1, 6);
+      final duration = _moveFlightSeconds(
+        entry,
+        dropped: dropOrigin != null,
+        striking: arrival.striking,
+      );
       for (final piece in [arrival.piece, ?arrival.castlePartner]) {
         final pose = spriteMap[piece]!;
         final released = piece == arrival.piece && dropOrigin != null;
@@ -1216,46 +1324,19 @@ class ChessGame extends Game {
     }
   }
 
-  void _cancelSecondImpact() {
-    _secondImpact?.cancel();
-    _secondImpact = null;
-  }
-
   bool _isCurrentMove(UiSound sound) =>
       !appModel.isGamePaused &&
       identical(appModel.game, this) &&
       appModel.gameOver == sound.endsMatch;
 
   void _playMoveFeedback(UiSound sound) {
-    _cancelSecondImpact();
+    _haptics.cancel();
     appModel.playUiSound(sound);
     if (!appModel.moveHaptics) return;
-
-    // The second impulse coincides with the second note in the sound file.
-    // It never blocks a reply or depends on the sprite animation clock.
-    final impact = switch (sound) {
-      UiSound.checkmate ||
-      UiSound.captureCheckmate => HapticFeedback.heavyImpact,
-      UiSound.pieceCaptureCheck ||
-      UiSound.pieceCapture ||
-      UiSound.pieceCastle ||
-      UiSound.gameOver => HapticFeedback.mediumImpact,
-      _ => HapticFeedback.lightImpact,
-    };
-    unawaited(impact());
-    final secondBeat = sound.secondBeat;
-    if (secondBeat != null) {
-      _secondImpact = Timer(secondBeat, () {
-        _secondImpact = null;
-        if (appModel.moveHaptics && _isCurrentMove(sound)) {
-          unawaited(
-            sound == UiSound.pieceCastle
-                ? HapticFeedback.lightImpact()
-                : HapticFeedback.mediumImpact(),
-          );
-        }
-      });
-    }
+    _haptics.play(
+      sound,
+      stillCurrent: () => appModel.moveHaptics && _isCurrentMove(sound),
+    );
   }
 
   int? _tileAt(Offset position) {
@@ -1427,6 +1508,8 @@ class ChessGame extends Game {
     }
   }
 
+  double get _pieceSize => tileSize - 4;
+
   void _drawCapturedPieces(Canvas canvas) {
     for (final arrival in _arrivals) {
       final victim = arrival.capturedPiece;
@@ -1436,44 +1519,19 @@ class ChessGame extends Game {
       if (pose == null || sprite == null) continue;
       final age = arrival.impactAge;
       final elapsed = (age ?? 0) - arrival.removalDelay;
-      final progress = age == null || elapsed < 0
-          ? 0.0
-          : 0.07 + 0.93 * elapsed / _captureFadeDuration;
-      final remaining = 1 - progress;
-      final eased = 1 - remaining * remaining;
-      final size = (tileSize - 4) * (1 - 0.46 * eased);
-      final push = arrival.entry.enPassant
-          ? Offset(arrival.travel.dx.sign * tileSize * 0.56 * eased, 0)
-          : Offset.fromDirection(
-              arrival.travel.direction,
-              tileSize * 0.54 * eased,
-            );
-      final center = Offset(
-        pose.spriteX + tileSize / 2 + push.dx,
-        pose.spriteY +
-            tileSize / 2 +
-            push.dy -
-            tileSize * (pose.liftHeight + 0.095 * math.sin(math.pi * progress)),
-      );
-      if (progress > 0) {
-        _rotateAbout(canvas, center, (push.dx < 0 ? -0.43 : 0.43) * eased);
-      }
-      sprite.renderRect(
+      paintCapturedPiece(
         canvas,
-        Rect.fromCenter(center: center, width: size, height: size),
-        overridePaint: Paint()
-          ..filterQuality = FilterQuality.medium
-          ..color = Color.fromRGBO(255, 255, 255, remaining),
+        sprite,
+        pose,
+        tileSize: tileSize,
+        size: _pieceSize,
+        travel: arrival.travel,
+        enPassant: arrival.entry.enPassant,
+        progress: age == null || elapsed < 0
+            ? 0
+            : 0.07 + 0.93 * elapsed / _captureFadeDuration,
       );
-      if (progress > 0) canvas.restore();
     }
-  }
-
-  void _rotateAbout(Canvas canvas, Offset pivot, double angle) {
-    canvas.save();
-    canvas.translate(pivot.dx, pivot.dy);
-    canvas.rotate(angle);
-    canvas.translate(-pivot.dx, -pivot.dy);
   }
 
   void _drawPieces(Canvas canvas) {
@@ -1485,101 +1543,36 @@ class ChessGame extends Game {
         final pieceSprite = spriteMap[piece];
         final loadedSprite = pieceSprite?.sprite;
         if (pieceSprite == null || loadedSprite == null) continue;
-
         if (pieceSprite.isElevated != elevated) continue;
-        final release = pieceSprite.releaseWeight;
-        final selection = pieceSprite.pickup * (1 - release);
-        final lift = pieceSprite.lift;
-        final settle = pieceSprite.settle;
-        final baseSize = tileSize - 4;
-        final size =
-            baseSize *
-            (1 +
-                0.07 * lift * (1 - selection.clamp(0.0, 1.0)) +
-                0.08 * selection +
-                (ChessPieceSprite.dragScale - 1) * release);
-        final center = Offset(
-          pieceSprite.spriteX + tileSize / 2,
-          pieceSprite.spriteY + tileSize / 2,
-        );
-        final drawHeight = size * (1 - settle);
-        // Keep the base near the square as the piece compresses on contact.
-        final drawCenter = Offset(
-          center.dx,
-          math.max(
-            drawHeight / 2,
-            center.dy -
-                tileSize * (pieceSprite.liftHeight + 0.075 * selection) +
-                (size - drawHeight) / 3,
-          ),
-        );
 
-        canvas.drawOval(
-          Rect.fromCenter(
-            center: center.translate(
-              0,
-              tileSize * (0.36 + 0.04 * selection + 0.13 * release),
-            ),
-            width:
-                tileSize *
-                (0.54 + 0.08 * selection + 0.08 * release + 0.38 * settle),
-            height: tileSize * 0.22,
-          ),
-          elevated ? _elevatedShadow : _restingShadow,
-        );
-        // A quiet move sends a short ripple across the board under the base.
-        final contact = pieceSprite.contactWeight;
-        if (contact > 0) {
-          final spread = 1 - contact * contact;
-          canvas.drawOval(
-            Rect.fromCenter(
-              center: center.translate(0, tileSize * 0.34),
-              width: tileSize * (0.64 + 0.48 * spread),
-              height: tileSize * (0.16 + 0.13 * spread),
-            ),
-            Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = tileSize * (0.016 + 0.027 * contact)
-              ..color = const Color(
-                0xffffe2a7,
-              ).withValues(alpha: contact * 0.86),
-          );
-        }
-        final tilt = piece.tile == checkHintTile
-            ? _impact?.kingTilt ?? 0.0
-            : 0.0;
-        if (tilt != 0) {
-          _rotateAbout(canvas, center.translate(0, size * 0.38), tilt);
-        }
-        final rect = Rect.fromCenter(
-          center: drawCenter,
-          width: size * (1 + 0.65 * settle),
-          height: drawHeight,
-        );
         final special = _special;
-        final sprite = special != null && special.showsPawn(piece.tile)
-            ? pieceSprite.pawnSprite ?? loadedSprite
-            : loadedSprite;
-        // Separate same-colour silhouettes while the rook crosses the king
-        // and the pawns behind it. The rim shrinks away before contact.
-        if (pieceSprite.isCastling && lift > 0) {
-          sprite.renderRect(
-            canvas,
-            rect.inflate(size * 0.043 * lift),
-            overridePaint: Paint()
-              ..filterQuality = FilterQuality.medium
-              ..colorFilter = piece.player == Player.player1
-                  ? const ColorFilter.mode(Color(0xffa46127), BlendMode.srcIn)
-                  : const ColorFilter.mode(Color(0xffffd27a), BlendMode.srcIn),
-          );
-        }
-        sprite.renderRect(
+        paintPiece(
           canvas,
-          special?.pose(piece.tile, rect, tileSize) ?? rect,
+          special != null && special.showsPawn(piece.tile)
+              ? pieceSprite.pawnSprite ?? loadedSprite
+              : loadedSprite,
+          pieceSprite,
+          tileSize: tileSize,
+          size: _pieceSize,
+          shadow: _shadowPaint(
+            elevated: elevated,
+            opacity: pieceSprite.opacity,
+          ),
+          rim: castlingRim(piece.player),
+          tilt: piece.tile == checkHintTile ? _impact?.kingTilt ?? 0 : 0,
+          reshape: special == null
+              ? null
+              : (rect) => special.pose(piece.tile, rect, tileSize),
         );
-        if (tilt != 0) canvas.restore();
       }
     }
+  }
+
+  Paint _shadowPaint({required bool elevated, required double opacity}) {
+    final shadow = elevated ? _elevatedShadow : _restingShadow;
+    if (opacity == 1) return shadow;
+    return Paint.from(shadow)
+      ..color = shadow.color.withValues(alpha: shadow.color.a * opacity);
   }
 
   void _drawDropTarget(Canvas canvas) {
@@ -1587,46 +1580,17 @@ class ChessGame extends Game {
     if (drag == null) return;
     final tile = _tileAt(drag.position);
     if (tile == drag.piece.tile) return;
-    // A quiet silhouette anchors the source when several pieces look alike.
-    spriteMap[drag.piece]?.sprite?.renderRect(
-      canvas,
-      _cueRect(drag.piece.tile).deflate(2),
-      overridePaint: Paint()
-        ..filterQuality = FilterQuality.medium
-        ..color = const Color(0x40FFFFFF),
-    );
-    if (tile == null) return;
-    final legal = _dragDestination(drag) != null;
-    final color = legal ? AppColors.accentBright : AppColors.error;
-    final rect = _cueRect(tile);
-    final pulse = _reduceMotion ? 0.0 : drag.pulse;
-    canvas.drawRect(
-      rect,
-      Paint()..color = color.withValues(alpha: 0.22 + 0.16 * pulse),
-    );
-    canvas.drawRect(
-      rect.deflate(1.5),
-      Paint()
-        ..color = color.withValues(alpha: 0.9)
-        ..strokeWidth = 2.5
-        ..style = PaintingStyle.stroke,
-    );
-    if (pulse > 0) {
-      // A small pinch at the corners is visible beyond the finger.
-      final inset = tileSize * (0.075 + 0.06 * pulse);
-      final arm = tileSize * (0.105 + 0.09 * pulse);
-      final highlight = Paint()
-        ..color = const Color(0xfffff2c9).withValues(alpha: pulse)
-        ..strokeWidth = tileSize * 0.05
-        ..strokeCap = StrokeCap.round;
-      for (final dx in const [-1.0, 1.0]) {
-        for (final dy in const [-1.0, 1.0]) {
-          final corner = rect.center + Offset(dx, dy) * (tileSize / 2 - inset);
-          canvas.drawLine(corner, corner.translate(-arm * dx, 0), highlight);
-          canvas.drawLine(corner, corner.translate(0, -arm * dy), highlight);
-        }
-      }
+    final sprite = spriteMap[drag.piece]?.sprite;
+    if (sprite != null) {
+      paintOriginGhost(canvas, sprite, _cueRect(drag.piece.tile).deflate(2));
     }
+    if (tile == null) return;
+    paintDropTarget(
+      canvas,
+      _cueRect(tile),
+      legal: _dragDestination(drag) != null,
+      pulse: _reduceMotion ? 0 : drag.pulse,
+    );
   }
 
   void _drawDraggedPiece(Canvas canvas) {
@@ -1634,23 +1598,14 @@ class ChessGame extends Game {
     if (drag == null) return;
     final sprite = spriteMap[drag.piece]?.sprite;
     if (sprite == null) return;
-    final origin = _dragSpriteOrigin(drag);
-    final center = origin.translate(tileSize / 2, tileSize / 2);
-    final size = _dragSize;
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: center.translate(
-          0,
-          tileSize * (0.36 + (_reduceMotion ? 0 : drag.lift)),
-        ),
-        width: tileSize * (_reduceMotion ? 0.54 : 0.60 + 0.04 * drag.focus),
-        height: tileSize * 0.22,
-      ),
-      _elevatedShadow,
-    );
-    sprite.renderRect(
+    paintDraggedPiece(
       canvas,
-      Rect.fromCenter(center: center, width: size, height: size),
+      sprite,
+      drag,
+      center: _dragCenter(drag),
+      tileSize: tileSize,
+      size: _dragSize,
+      reduceMotion: _reduceMotion,
     );
   }
 
@@ -1780,9 +1735,10 @@ class ChessGame extends Game {
   }
 
   void _drawCheckHint(Canvas canvas) {
-    if (checkHintTile == null) return;
-    final x = getXFromTile(checkHintTile!, tileSize, appModel);
-    final y = getYFromTile(checkHintTile!, tileSize, appModel);
+    final checked = _shownCheckTile;
+    if (checked == null) return;
+    final x = getXFromTile(checked, tileSize, appModel);
+    final y = getYFromTile(checked, tileSize, appModel);
     final rect = Rect.fromLTWH(x, y, tileSize, tileSize);
     final gradient = RadialGradient(
       colors: [

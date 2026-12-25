@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:chess_room/generated/l10n.dart';
 import 'package:chess_room/logic/board_move_targets.dart';
 import 'package:chess_room/logic/chess_board.dart';
@@ -258,9 +256,9 @@ class _TurningPointPageState extends State<TurningPointPage> {
           checkedTile: visible == null
               ? _initialCheckedTile
               : visible.checkedTile,
-          onTileTap: attempt == null && suggested != null
-              ? (tile) => unawaited(_handleTap(tile))
-              : null,
+          movablePlayer: _position.activePlayer,
+          animateMoves: true,
+          onTileTap: attempt == null && suggested != null ? _handleTap : null,
         ),
         afterBoard: [
           if (compare) ...[

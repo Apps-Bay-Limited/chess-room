@@ -1,0 +1,4 @@
+- Les parties se terminent par un panneau de résultat clair : qui a gagné et pourquoi (mat, pat, temps ou abandon), avec Analyser et Partager en un geste.
+- Faites glisser les pièces aussi dans les problèmes et l'entraînement aux ouvertures. Les coups glissent, se posent et sonnent pareil sur chaque échiquier, rediffusions comprises.
+- IA plus forte qui conclut les finales gagnantes au lieu de faire nulle par répétition.
+- La bibliothèque de problèmes passe de 77 à 295 exercices.

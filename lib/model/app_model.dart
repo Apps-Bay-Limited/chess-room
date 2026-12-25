@@ -141,6 +141,14 @@ class AppModel extends ChangeNotifier {
 
   bool get isDraw => stalemate || drawReason != null;
 
+  /// Whether the finished match was decided by a clock running out.
+  bool get lostOnTime =>
+      gameOver &&
+      !isDraw &&
+      !resigned &&
+      _activeTimeLimit > 0 &&
+      (player1TimeLeft == Duration.zero || player2TimeLeft == Duration.zero);
+
   int get activeTimeIncrement => _activeTimeIncrement;
 
   String get activeInitialFen => _activeInitialFen;
@@ -679,12 +687,7 @@ class AppModel extends ChangeNotifier {
         DrawReason.stalemate || null => 'Stalemate',
       };
     }
-    if (_activeTimeLimit > 0 &&
-        (player1TimeLeft == Duration.zero ||
-            player2TimeLeft == Duration.zero)) {
-      return 'Time forfeit';
-    }
-    return 'Normal';
+    return lostOnTime ? 'Time forfeit' : 'Normal';
   }
 
   void undoEndGame() {

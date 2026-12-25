@@ -159,3 +159,8 @@ LinearGradient readablePageGradient(LinearGradient gradient) {
 /// Minimum touch target per HIG (44pt) / Material (48dp); use 48 as the
 /// single cross-platform floor so interactive controls never fall below it.
 const double kMinTouchTarget = 48;
+
+/// iOS reports Reduce Motion separately from Android’s animation flag.
+bool reduceMotionOf(BuildContext context) =>
+    MediaQuery.disableAnimationsOf(context) ||
+    View.of(context).platformDispatcher.accessibilityFeatures.reduceMotion;

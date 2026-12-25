@@ -151,11 +151,8 @@ class _DailyPuzzlePageState extends State<DailyPuzzlePage>
     final selected = _selectedTile;
     if (selected == null) return;
     final correct = session.tryMove(selected, tile);
-    if (correct) {
-      HapticFeedback.mediumImpact();
-    } else {
-      HapticFeedback.lightImpact();
-    }
+    // The board answers a correct move itself, as the piece lands.
+    if (!correct) HapticFeedback.lightImpact();
     setState(() {
       _selectedTile = null;
       _wrongMove = !correct;
@@ -308,6 +305,9 @@ class _DailyPuzzlePageState extends State<DailyPuzzlePage>
                 : lastMove == null
                     ? const {}
                     : {lastMove.from, lastMove.to},
+            movablePlayer: _session.player,
+            // A puzzle solved earlier today opens on its final position.
+            animateMoves: !_loading,
             onTileTap: canMove ? _onTileTap : null,
           ),
           afterBoard: [

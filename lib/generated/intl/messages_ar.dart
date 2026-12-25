@@ -234,6 +234,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Draw_Insufficient_Material": MessageLookupByLibrary.simpleMessage(
       "تعادل · قطع غير كافية",
     ),
+    "Draw_Stalemate": MessageLookupByLibrary.simpleMessage("تعادل · بالخنق"),
     "Draw_Threefold_Repetition": MessageLookupByLibrary.simpleMessage(
       "تعادل · تكرار الموقف ثلاث مرات",
     ),
@@ -340,7 +341,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "عرض النقلات الملعوبة في شريط أثناء المباراة.",
     ),
     "Move_Of": m7,
-    "Next": MessageLookupByLibrary.simpleMessage("التالي"),
     "Next_Move": MessageLookupByLibrary.simpleMessage("النقلة التالية"),
     "Next_Puzzle": MessageLookupByLibrary.simpleMessage("اللغز التالي"),
     "No_Increment": MessageLookupByLibrary.simpleMessage("بدون"),
@@ -485,7 +485,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "فتح النسخة المميزة",
     ),
     "Premium_Unlock_With_Price": m15,
-    "Previous": MessageLookupByLibrary.simpleMessage("السابق"),
     "Previous_Move": MessageLookupByLibrary.simpleMessage("النقلة السابقة"),
     "Privacy_Choices": MessageLookupByLibrary.simpleMessage("خيارات الخصوصية"),
     "Purchase_Cancelled": MessageLookupByLibrary.simpleMessage(
@@ -599,12 +598,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "Retry_Turning_Point": MessageLookupByLibrary.simpleMessage(
       "أعد المحاولة في اللحظة الحاسمة",
     ),
+    "Review": MessageLookupByLibrary.simpleMessage("مراجعة"),
     "Review_Game": MessageLookupByLibrary.simpleMessage("مراجعة المباراة"),
     "Review_Move_Title": m29,
     "Saving_Ambulance": MessageLookupByLibrary.simpleMessage(
       "إنقاذ سيارة الإسعاف",
     ),
     "Settings": MessageLookupByLibrary.simpleMessage("الإعدادات"),
+    "Share": MessageLookupByLibrary.simpleMessage("مشاركة"),
     "Share_Result": MessageLookupByLibrary.simpleMessage("مشاركة النتيجة"),
     "Sharing_Result": MessageLookupByLibrary.simpleMessage(
       "جارٍ إنشاء بطاقة النتيجة…",
@@ -634,6 +635,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Theme_Rook_Mate": MessageLookupByLibrary.simpleMessage("مات بالرخ"),
     "Time_Increment": MessageLookupByLibrary.simpleMessage("الزيادة الزمنية"),
     "Time_Limit": MessageLookupByLibrary.simpleMessage("الحد الزمني"),
+    "Time_Ran_Out": MessageLookupByLibrary.simpleMessage("انتهى الوقت"),
     "Tip": MessageLookupByLibrary.simpleMessage("اقتراح نقلة"),
     "Tip_Button": MessageLookupByLibrary.simpleMessage("زر اقتراح النقلة"),
     "Tip_Button_Description": MessageLookupByLibrary.simpleMessage(

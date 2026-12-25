@@ -871,16 +871,6 @@ class S {
     );
   }
 
-  /// `Previous`
-  String get Previous {
-    return Intl.message('Previous', name: 'Previous', desc: '', args: []);
-  }
-
-  /// `Next`
-  String get Next {
-    return Intl.message('Next', name: 'Next', desc: '', args: []);
-  }
-
   /// `Blunder`
   String get Blunder {
     return Intl.message('Blunder', name: 'Blunder', desc: '', args: []);
@@ -2824,6 +2814,36 @@ class S {
       desc: '',
       args: [],
     );
+  }
+
+  /// `Draw · Stalemate`
+  String get Draw_Stalemate {
+    return Intl.message(
+      'Draw · Stalemate',
+      name: 'Draw_Stalemate',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Time ran out`
+  String get Time_Ran_Out {
+    return Intl.message(
+      'Time ran out',
+      name: 'Time_Ran_Out',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Review`
+  String get Review {
+    return Intl.message('Review', name: 'Review', desc: '', args: []);
+  }
+
+  /// `Share`
+  String get Share {
+    return Intl.message('Share', name: 'Share', desc: '', args: []);
   }
 }
 

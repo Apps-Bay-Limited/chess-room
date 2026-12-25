@@ -9,12 +9,59 @@ import 'game_info_and_controls/moves_undo_redo_row/restart_game_button.dart';
 import 'game_info_and_controls/moves_undo_redo_row/rounded_icon_button.dart';
 import 'game_tip_button.dart';
 
+/// The match actions, on one or two rows.
+///
+/// Every button stays for the whole match and is only disabled, so the card
+/// never changes its height above the board.
 class GameControls extends StatelessWidget {
+  static const _padding = EdgeInsets.symmetric(horizontal: AppSpacing.xs);
+  static const _dividerHeight = 0.7;
+
   final AppModel appModel;
 
-  final bool compact;
+  /// Leaves the suggestion button its icon only, rather than giving its label
+  /// a second row.
+  final bool singleRow;
 
-  const GameControls({super.key, required this.appModel, this.compact = false});
+  const GameControls({
+    super.key,
+    required this.appModel,
+    this.singleRow = false,
+  });
+
+  /// How many rows the card needs to show the suggestion label at [width].
+  static int rowsFor(BuildContext context, AppModel appModel, double width) =>
+      !appModel.showTipButton ||
+          _tipLabelFits(context, appModel, width - _padding.horizontal)
+      ? 1
+      : 2;
+
+  static double heightOf(int rows) =>
+      rows * kMinTouchTarget + (rows - 1) * _dividerHeight;
+
+  /// Whether every button keeps a full touch target on a single row.
+  static bool iconsFit(AppModel appModel, double width) =>
+      width - _padding.horizontal >=
+      (_iconCount(appModel) + 1) * kMinTouchTarget + 2;
+
+  static int _iconCount(AppModel appModel) =>
+      (appModel.allowUndoRedo ? 2 : 0) +
+      1 +
+      (appModel.game == null
+          ? 0
+          : appModel.playingWithAI
+          ? 1
+          : 2);
+
+  static bool _tipLabelFits(
+    BuildContext context,
+    AppModel appModel,
+    double width,
+  ) {
+    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    final icons = _iconCount(appModel) * kMinTouchTarget + 16;
+    return width - icons >= 168 * textScale;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -23,8 +70,6 @@ class GameControls extends StatelessWidget {
     final againstAI = appModel.playingWithAI;
     final canChangeMoves = game != null && !(againstAI && appModel.isAIsTurn);
     final movesPerTurn = againstAI ? 2 : 1;
-    final showTip = !appModel.gameOver && appModel.showTipButton;
-    final showMatchEndActions = !appModel.gameOver && game != null;
     final undo = canChangeMoves && game.board.moveStack.length >= movesPerTurn
         ? (againstAI ? game.undoTwoMoves : game.undoMove)
         : null;
@@ -49,53 +94,48 @@ class GameControls extends StatelessWidget {
 
     final matchButtons = <Widget>[
       RestartGameButton(appModel: appModel),
-      if (showMatchEndActions) ...[
+      if (game != null) ...[
         if (!againstAI) OfferDrawButton(appModel: appModel),
         ResignGameButton(appModel: appModel),
       ],
     ];
 
-    final iconCount = historyButtons.length + matchButtons.length;
+    const separator = SizedBox(
+      width: 1,
+      height: 20,
+      child: ColoredBox(color: AppColors.dividerSoft),
+    );
     final groupedIcons = <Widget>[
       for (final button in historyButtons) Expanded(child: button),
-      if (historyButtons.isNotEmpty && matchButtons.isNotEmpty)
-        const SizedBox(
-          width: 1,
-          height: 20,
-          child: ColoredBox(color: AppColors.dividerSoft),
-        ),
+      if (historyButtons.isNotEmpty) separator,
       for (final button in matchButtons) Expanded(child: button),
     ];
 
     return GameCard(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+      padding: _padding,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final iconOnly =
-              compact &&
-              constraints.maxWidth >= (iconCount + 1) * kMinTouchTarget + 2;
-          final tipButton = showTip
-              ? GameTipButton(
-                  key: const ValueKey('game-tip-button'),
-                  label: strings.Tip,
-                  iconOnly: iconOnly,
-                  isLoading: appModel.tipInProgress,
-                  onTap: appModel.isAIsTurn || appModel.tipInProgress
-                      ? null
-                      : game?.showTip,
-                )
-              : null;
+          if (!appModel.showTipButton) return Row(children: groupedIcons);
+          final labelFits = _tipLabelFits(
+            context,
+            appModel,
+            constraints.maxWidth,
+          );
+          final iconOnly = singleRow && !labelFits;
+          final tipButton = GameTipButton(
+            key: const ValueKey('game-tip-button'),
+            label: strings.Tip,
+            iconOnly: iconOnly,
+            isLoading: appModel.tipInProgress,
+            onTap:
+                appModel.gameOver ||
+                    appModel.isAIsTurn ||
+                    appModel.tipInProgress
+                ? null
+                : game?.showTip,
+          );
 
-          final tipTextScale = MediaQuery.textScalerOf(context).scale(14) / 14;
-          final iconWidthEstimate = iconCount * kMinTouchTarget + 16;
-          // Keep the suggestion label on a single clean line by giving it its
-          // own compact row whenever the icon groups leave tight width.
-          final stackTip =
-              tipButton != null &&
-              !iconOnly &&
-              (constraints.maxWidth - iconWidthEstimate < 168 * tipTextScale);
-
-          if (stackTip) {
+          if (!labelFits && !iconOnly) {
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -105,18 +145,11 @@ class GameControls extends StatelessWidget {
               ],
             );
           }
-
           return Row(
             children: [
               ...groupedIcons,
-              if (tipButton != null) ...[
-                const SizedBox(
-                  width: 1,
-                  height: 20,
-                  child: ColoredBox(color: AppColors.dividerSoft),
-                ),
-                Expanded(flex: iconOnly ? 1 : 3, child: tipButton),
-              ],
+              separator,
+              Expanded(flex: iconOnly ? 1 : 3, child: tipButton),
             ],
           );
         },

@@ -34,10 +34,12 @@ class GameTipButton extends StatelessWidget {
               }
             : null,
         minimumSize: const Size(kMinTouchTarget, kMinTouchTarget),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
+        padding: iconOnly
+            ? EdgeInsets.zero
+            : const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
+              ),
         borderRadius: BorderRadius.circular(AppRadius.md),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,

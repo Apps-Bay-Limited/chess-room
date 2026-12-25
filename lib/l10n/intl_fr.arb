@@ -110,8 +110,6 @@
   "Full_Game_Review" : "Analyse complète de la partie",
   "Review_Move_Title" : "Coup {current} sur {total} : {classification}",
   "@Review_Move_Title": {"placeholders": {"current": {}, "total": {}, "classification": {}}},
-  "Previous" : "Précédent",
-  "Next" : "Suivant",
   "Blunder" : "Gaffe",
   "Mistake" : "Erreur",
   "Inaccuracy" : "Imprécision",
@@ -363,5 +361,9 @@
   "Pause_Replay" : "Pause",
   "Board_Display" : "Affichage du plateau",
   "Assists_And_Feedback" : "Aides et retours",
-  "Play_Vs_AI_From_Here" : "Jouer contre l’IA à partir d’ici"
+  "Play_Vs_AI_From_Here" : "Jouer contre l’IA à partir d’ici",
+  "Draw_Stalemate" : "Nulle · Pat",
+  "Time_Ran_Out" : "Temps écoulé",
+  "Review" : "Analyser",
+  "Share" : "Partager"
 }

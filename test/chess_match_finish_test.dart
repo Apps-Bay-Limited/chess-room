@@ -7,6 +7,7 @@ import 'package:chess_room/logic/chess_notation.dart';
 import 'package:chess_room/logic/chess_piece.dart';
 import 'package:chess_room/model/app_model.dart';
 import 'package:chess_room/views/chess_view.dart';
+import 'package:chess_room/views/components/chess_view/game_tip_button.dart';
 import 'package:chess_room/views/components/main_menu_view/game_options/side_picker.dart';
 import 'package:flame/flame.dart';
 import 'package:flame/game.dart';
@@ -38,11 +39,12 @@ void main() {
     final sprite = game.spriteMap[queen]!;
     expect(model.gameOver, isTrue);
     expect(model.timer?.isActive ?? false, isFalse);
-    expect(_tip, findsNothing);
+    // The button stays, so the board does not move up, but it is off.
+    expect(tester.widget<GameTipButton>(_tip).onTap, isNull);
     expect(sprite.isMoving, isTrue);
     expect(_review, findsNothing);
     expect(find.text(S.current.Black_Wins), findsNothing);
-    expect(find.text(S.current.Theme_Checkmate), findsOneWidget);
+    expect(find.text(S.current.Theme_Checkmate), findsNothing);
 
     for (var frame = 0; frame < 20 && sprite.isMoving; frame++) {
       await tester.pump(_frame);
@@ -51,6 +53,7 @@ void main() {
     expect(sprite.isMoving, isFalse);
     await _pumpFrames(tester, 6);
     expect(_review, findsNothing);
+    expect(find.text(S.current.Theme_Checkmate), findsOneWidget);
     expect(find.text(S.current.Black_Wins), findsNothing);
 
     await _pumpFrames(tester, 24);
@@ -129,6 +132,7 @@ void main() {
     expect(game.appModel.gameOver, isTrue);
     expect(_review, findsOneWidget);
     expect(find.text(S.current.White_Wins), findsWidgets);
+    expect(find.text(S.current.Time_Ran_Out), findsOneWidget);
     expect(find.text(S.current.Theme_Checkmate), findsNothing);
   });
 

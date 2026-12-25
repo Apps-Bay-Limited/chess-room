@@ -110,8 +110,6 @@
   "Full_Game_Review" : "مراجعة كاملة للمباراة",
   "Review_Move_Title" : "النقلة {current} من {total}: {classification}",
   "@Review_Move_Title": {"placeholders": {"current": {}, "total": {}, "classification": {}}},
-  "Previous" : "السابق",
-  "Next" : "التالي",
   "Blunder" : "خطأ فادح",
   "Mistake" : "خطأ",
   "Inaccuracy" : "عدم دقة",
@@ -363,5 +361,9 @@
   "Pause_Replay" : "إيقاف مؤقت",
   "Board_Display" : "عرض الرقعة",
   "Assists_And_Feedback" : "المساعدة والصوت",
-  "Play_Vs_AI_From_Here" : "العب ضد الذكاء الاصطناعي من هنا"
+  "Play_Vs_AI_From_Here" : "العب ضد الذكاء الاصطناعي من هنا",
+  "Draw_Stalemate" : "تعادل · بالخنق",
+  "Time_Ran_Out" : "انتهى الوقت",
+  "Review" : "مراجعة",
+  "Share" : "مشاركة"
 }

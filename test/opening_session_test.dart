@@ -26,7 +26,7 @@ void main() {
     expect(find.text(S.current.Opening_Try_Again), findsNothing);
     await _tapSquare(tester, 'e4');
     expect(_board(tester).selectedTile, isNull);
-    expect(find.byKey(const ValueKey('opening-board-1')), findsOneWidget);
+    expect(_board(tester).board.moveStack, hasLength(1));
   });
 
   testWidgets('hints explain only the requested move and reset on restart', (

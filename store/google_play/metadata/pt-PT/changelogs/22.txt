@@ -1,0 +1,4 @@
+- As partidas terminam agora com um painel de resultado claro: quem ganhou e porquê (xeque-mate, afogamento, tempo ou desistência), com Rever e Partilhar a um toque.
+- Arraste as peças também nos problemas e no treino de aberturas. Os lances deslizam, pousam e soam da mesma forma em todos os tabuleiros, incluindo as repetições.
+- IA mais forte, que converte finais ganhos em vez de empatar por repetição.
+- A biblioteca de problemas passa de 77 para 295 exercícios.

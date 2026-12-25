@@ -224,11 +224,12 @@ class _GameReplayPageState extends State<GameReplayPage> {
               ),
             ],
             board: PositionBoard(
-              key: ValueKey('replay-board-$_moveIndex'),
+              key: const ValueKey('replay-board'),
               board: _position.board,
               pieceTheme: widget.pieceTheme,
               flipped: _flipped,
               highlightedTiles: highlightedTiles,
+              animateMoves: true,
             ),
             afterBoard: [
               if (_sanMoves.isNotEmpty) ...[

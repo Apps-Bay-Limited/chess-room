@@ -245,6 +245,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Draw_Insufficient_Material": MessageLookupByLibrary.simpleMessage(
       "Nulle · Matériel insuffisant",
     ),
+    "Draw_Stalemate": MessageLookupByLibrary.simpleMessage("Nulle · Pat"),
     "Draw_Threefold_Repetition": MessageLookupByLibrary.simpleMessage(
       "Nulle · Triple répétition",
     ),
@@ -361,7 +362,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Afficher les coups joués en bandeau pendant la partie.",
     ),
     "Move_Of": m7,
-    "Next": MessageLookupByLibrary.simpleMessage("Suivant"),
     "Next_Move": MessageLookupByLibrary.simpleMessage("Coup suivant"),
     "Next_Puzzle": MessageLookupByLibrary.simpleMessage("Problème suivant"),
     "No_Increment": MessageLookupByLibrary.simpleMessage("Aucun"),
@@ -516,7 +516,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Premium_Unlock": MessageLookupByLibrary.simpleMessage("Débloquer Premium"),
     "Premium_Unlock_With_Price": m15,
-    "Previous": MessageLookupByLibrary.simpleMessage("Précédent"),
     "Previous_Move": MessageLookupByLibrary.simpleMessage("Coup précédent"),
     "Privacy_Choices": MessageLookupByLibrary.simpleMessage(
       "Options de confidentialité",
@@ -638,12 +637,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "Retry_Turning_Point": MessageLookupByLibrary.simpleMessage(
       "Rejouer le moment décisif",
     ),
+    "Review": MessageLookupByLibrary.simpleMessage("Analyser"),
     "Review_Game": MessageLookupByLibrary.simpleMessage("Analyser la partie"),
     "Review_Move_Title": m29,
     "Saving_Ambulance": MessageLookupByLibrary.simpleMessage(
       "Sauver l’ambulance",
     ),
     "Settings": MessageLookupByLibrary.simpleMessage("Réglages"),
+    "Share": MessageLookupByLibrary.simpleMessage("Partager"),
     "Share_Result": MessageLookupByLibrary.simpleMessage(
       "Partager le résultat",
     ),
@@ -681,6 +682,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Theme_Rook_Mate": MessageLookupByLibrary.simpleMessage("Mat à la tour"),
     "Time_Increment": MessageLookupByLibrary.simpleMessage("Incrément"),
     "Time_Limit": MessageLookupByLibrary.simpleMessage("Limite de temps"),
+    "Time_Ran_Out": MessageLookupByLibrary.simpleMessage("Temps écoulé"),
     "Tip": MessageLookupByLibrary.simpleMessage("Suggérer un coup"),
     "Tip_Button": MessageLookupByLibrary.simpleMessage("Bouton de suggestion"),
     "Tip_Button_Description": MessageLookupByLibrary.simpleMessage(

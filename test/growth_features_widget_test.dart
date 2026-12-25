@@ -8,6 +8,7 @@ import 'package:chess_room/logic/chess_board.dart';
 import 'package:chess_room/model/game_review.dart';
 import 'package:chess_room/util/app_design.dart';
 import 'package:chess_room/views/components/main_menu_view/game_options/side_picker.dart';
+import 'package:chess_room/views/components/shared/position_board.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -90,11 +91,14 @@ void main() {
 
     expect(find.text('a1 → a8'), findsOneWidget);
     expect(find.text('a1 → a2'), findsOneWidget);
-    expect(find.byKey(const ValueKey('review-best-board')), findsOneWidget);
+    PositionBoard board() => tester.widget(find.byType(PositionBoard));
+    expect(board().suggestion, moveFromUci('a1a8'));
+    expect(board().highlightedTiles, {56, 0});
     await tester.tap(find.text('Played').first);
     await tester.pump();
 
-    expect(find.byKey(const ValueKey('review-played-board')), findsOneWidget);
+    expect(board().suggestion, isNull);
+    expect(board().highlightedTiles, {56, 48});
   });
 
   testWidgets('result card renders the branded result and move count',

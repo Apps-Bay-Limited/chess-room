@@ -11,7 +11,15 @@ class MoveList extends StatefulWidget {
   final AppModel appModel;
   final int visibleRows;
 
-  const MoveList(this.appModel, {super.key, this.visibleRows = 0});
+  /// Whether a finished match may already show its score.
+  final bool showResult;
+
+  const MoveList(
+    this.appModel, {
+    super.key,
+    this.visibleRows = 0,
+    this.showResult = true,
+  });
 
   @override
   State<MoveList> createState() => _MoveListState();
@@ -60,7 +68,8 @@ class _MoveListState extends State<MoveList> {
   Widget _strip(int offset, int firstNumber) {
     final model = widget.appModel;
     final moves = model.moveMetaList;
-    final result = !model.gameOver
+    final finished = model.gameOver && widget.showResult;
+    final result = !finished
         ? null
         : model.isDraw
         ? '½–½'
@@ -75,7 +84,7 @@ class _MoveListState extends State<MoveList> {
         child: Align(
           alignment: Alignment.centerLeft,
           child: ListView.separated(
-            key: ValueKey(model.gameOver),
+            key: ValueKey(finished),
             controller: _controller,
             padding: EdgeInsets.zero,
             scrollDirection: Axis.horizontal,

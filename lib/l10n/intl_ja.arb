@@ -110,8 +110,6 @@
   "Full_Game_Review" : "対局の完全レビュー",
   "Review_Move_Title" : "{total}手中{current}手目：{classification}",
   "@Review_Move_Title": {"placeholders": {"current": {}, "total": {}, "classification": {}}},
-  "Previous" : "前へ",
-  "Next" : "次へ",
   "Blunder" : "大悪手",
   "Mistake" : "ミス",
   "Inaccuracy" : "不正確",
@@ -363,5 +361,9 @@
   "Pause_Replay" : "一時停止",
   "Board_Display" : "盤面表示",
   "Assists_And_Feedback" : "アシスト・サウンド",
-  "Play_Vs_AI_From_Here" : "この局面からAIと対局"
+  "Play_Vs_AI_From_Here" : "この局面からAIと対局",
+  "Draw_Stalemate" : "引き分け · ステイルメイト",
+  "Time_Ran_Out" : "時間切れ",
+  "Review" : "振り返る",
+  "Share" : "共有"
 }

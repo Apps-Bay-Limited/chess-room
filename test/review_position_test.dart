@@ -113,7 +113,12 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.byKey(const ValueKey('review-retry-turning-point')));
+    final retryButton = find.byKey(
+      const ValueKey('review-retry-turning-point'),
+    );
+    await tester.ensureVisible(retryButton);
+    await tester.pumpAndSettle();
+    await tester.tap(retryButton);
     await tester.pumpAndSettle();
 
     final retry = tester.widget<TurningPointPage>(

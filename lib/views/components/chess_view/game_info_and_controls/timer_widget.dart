@@ -1,8 +1,15 @@
+import 'dart:math' as math;
+
 import 'package:chess_room/util/app_design.dart';
 import 'package:chess_room/util/chess_clock.dart';
+import 'package:chess_room/views/components/chess_view/game_info_and_controls/match_material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 
+/// One player's clock and captures.
+///
+/// The card keeps the same height for the whole match, because the board sits
+/// right below it.
 class TimerWidget extends StatelessWidget {
   final Duration timeLeft;
   final Color color;
@@ -11,7 +18,10 @@ class TimerWidget extends StatelessWidget {
   final String? activeLabel;
   final bool showTime;
   final Widget? material;
-  final double materialLineHeight;
+
+  /// Whether either player has captured something. Room for it is always kept;
+  /// until then the clock is centred in the card.
+  final bool showMaterialLine;
 
   const TimerWidget({
     super.key,
@@ -22,19 +32,28 @@ class TimerWidget extends StatelessWidget {
     this.activeLabel,
     this.showTime = true,
     this.material,
-    this.materialLineHeight = 0,
+    this.showMaterialLine = false,
   });
+
+  static double heightOf(BuildContext context, {required bool showTime}) {
+    final lines = _Lines(MediaQuery.textScalerOf(context));
+    return 2 * _verticalPadding(showTime) +
+        lines.player(showTime) +
+        AppSpacing.xs +
+        lines.material;
+  }
+
+  static double _verticalPadding(bool showTime) => showTime ? AppSpacing.sm : 6;
 
   @override
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final motion = reduceMotion ? Duration.zero : AppDurations.fast;
+    final lines = _Lines(MediaQuery.textScalerOf(context));
     final isLowTime =
         showTime && isActive && timeLeft <= const Duration(seconds: 30);
     final activeBorderColor = isLowTime ? AppColors.error : AppColors.accent;
     final formattedTime = showTime ? _formatTime(context) : null;
-    final playerLabel = label == null
-        ? const SizedBox.shrink()
-        : _buildPlayerLabel(isLowTime);
     final clockAndPlayer = Semantics(
       label: [
         ?label,
@@ -42,45 +61,44 @@ class TimerWidget extends StatelessWidget {
         ?formattedTime,
       ].join(', '),
       excludeSemantics: true,
-      child: formattedTime == null
-          ? playerLabel
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (label != null) ...[
-                  playerLabel,
-                  const SizedBox(height: AppSpacing.xs),
-                ],
-                SizedBox(
-                  width: double.infinity,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      formattedTime,
-                      textAlign: TextAlign.center,
-                      textDirection: TextDirection.ltr,
-                      style: AppTypography.title.copyWith(
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                        color: isActive
-                            ? (isLowTime
-                                  ? AppColors.error
-                                  : AppColors.accentBright)
-                            : AppColors.textPrimary,
-                      ),
-                    ),
+      child: SizedBox(
+        height: lines.player(showTime),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (label != null)
+              _Line(height: lines.label, child: _buildPlayerLabel(isLowTime)),
+            if (label != null && formattedTime != null)
+              const SizedBox(height: AppSpacing.xs),
+            if (formattedTime != null)
+              _Line(
+                height: lines.time,
+                child: Text(
+                  formattedTime,
+                  textDirection: TextDirection.ltr,
+                  style: AppTypography.title.copyWith(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                    color: isActive
+                        ? (isLowTime ? AppColors.error : AppColors.accentBright)
+                        : AppColors.textPrimary,
                   ),
                 ),
-              ],
-            ),
+              ),
+          ],
+        ),
+      ),
     );
 
+    final material = this.material;
+    final borderRadius = BorderRadius.circular(AppRadius.md);
     return Expanded(
       child: AnimatedContainer(
-        duration: reduceMotion ? Duration.zero : AppDurations.fast,
+        duration: motion,
         curve: Curves.easeOutCubic,
+        height: heightOf(context, showTime: showTime),
         padding: EdgeInsets.symmetric(
           horizontal: showTime ? AppSpacing.md : AppSpacing.sm,
-          vertical: showTime ? AppSpacing.sm : 6,
+          vertical: _verticalPadding(showTime),
         ),
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -95,41 +113,41 @@ class TimerWidget extends StatelessWidget {
                   ]
                 : const [AppColors.surfaceElevated, AppColors.surface],
           ),
+          borderRadius: borderRadius,
+        ),
+        // Drawn on top, so its width does not nudge the clock on every turn.
+        foregroundDecoration: BoxDecoration(
           border: Border.all(
             color: isActive ? activeBorderColor : AppColors.dividerSoft,
             width: isActive ? 1.3 : 0.8,
           ),
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderRadius: borderRadius,
         ),
-        child: showTime
-            ? Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  clockAndPlayer,
-                  if (material != null || materialLineHeight > 0) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: materialLineHeight,
-                      ),
-                      child: material ?? const SizedBox.shrink(),
-                    ),
-                  ],
-                ],
-              )
-            : Center(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: materialLineHeight),
-                  child: Wrap(
-                    alignment: WrapAlignment.center,
-                    runAlignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: AppSpacing.sm,
-                    runSpacing: AppSpacing.xs,
-                    children: [clockAndPlayer, ?material],
-                  ),
+        child: Stack(
+          children: [
+            AnimatedAlign(
+              duration: motion,
+              curve: Curves.easeOutCubic,
+              alignment: showMaterialLine || material != null
+                  ? Alignment.topCenter
+                  : Alignment.center,
+              child: clockAndPlayer,
+            ),
+            Align(
+              alignment: Alignment.bottomCenter,
+              // The first capture comes in once the clock has made room for it.
+              child: AnimatedOpacity(
+                duration: motion,
+                curve: const Interval(0.4, 1),
+                opacity: material == null ? 0 : 1,
+                child: _Line(
+                  height: lines.material,
+                  child: material ?? const SizedBox.shrink(),
                 ),
               ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -137,7 +155,6 @@ class TimerWidget extends StatelessWidget {
   Widget _buildPlayerLabel(bool isLowTime) {
     return Row(
       mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         SizedBox.square(
           dimension: 12,
@@ -163,14 +180,11 @@ class TimerWidget extends StatelessWidget {
           ),
         ),
         const SizedBox(width: AppSpacing.xs),
-        Flexible(
-          child: Text(
-            label!,
-            textAlign: TextAlign.center,
-            style: AppTypography.caption.copyWith(
-              fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
-              color: isActive ? AppColors.textPrimary : AppColors.textSecondary,
-            ),
+        Text(
+          label!,
+          style: AppTypography.caption.copyWith(
+            fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
+            color: isActive ? AppColors.textPrimary : AppColors.textSecondary,
           ),
         ),
       ],
@@ -185,6 +199,44 @@ class TimerWidget extends StatelessWidget {
     return formatChessClock(
       timeLeft,
       decimalSeparator: NumberFormat.decimalPattern(locale).symbols.DECIMAL_SEP,
+    );
+  }
+}
+
+/// The height of each line in the card at the player's text size.
+class _Lines {
+  final double label;
+  final double time;
+  final double material;
+
+  _Lines(TextScaler scaler)
+    : label = _height(scaler, AppTypography.caption),
+      time = _height(scaler, AppTypography.title),
+      material = math.max(
+        CapturedMaterial.lineHeight,
+        _height(scaler, AppTypography.caption),
+      );
+
+  double player(bool showTime) =>
+      showTime ? label + AppSpacing.xs + time : label;
+
+  static double _height(TextScaler scaler, TextStyle style) =>
+      scaler.scale(style.fontSize!) * style.height!;
+}
+
+/// Fits its child into one line instead of growing or wrapping.
+class _Line extends StatelessWidget {
+  final double height;
+  final Widget child;
+
+  const _Line({required this.height, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: height,
+      width: double.infinity,
+      child: FittedBox(fit: BoxFit.scaleDown, child: child),
     );
   }
 }

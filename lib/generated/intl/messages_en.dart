@@ -232,6 +232,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Draw_Insufficient_Material": MessageLookupByLibrary.simpleMessage(
       "Draw · Insufficient material",
     ),
+    "Draw_Stalemate": MessageLookupByLibrary.simpleMessage("Draw · Stalemate"),
     "Draw_Threefold_Repetition": MessageLookupByLibrary.simpleMessage(
       "Draw · Threefold repetition",
     ),
@@ -340,7 +341,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Show played moves in a strip during a match.",
     ),
     "Move_Of": m7,
-    "Next": MessageLookupByLibrary.simpleMessage("Next"),
     "Next_Move": MessageLookupByLibrary.simpleMessage("Next move"),
     "Next_Puzzle": MessageLookupByLibrary.simpleMessage("Next Puzzle"),
     "No_Increment": MessageLookupByLibrary.simpleMessage("None"),
@@ -481,7 +481,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Premium_Unlock": MessageLookupByLibrary.simpleMessage("Unlock Premium"),
     "Premium_Unlock_With_Price": m15,
-    "Previous": MessageLookupByLibrary.simpleMessage("Previous"),
     "Previous_Move": MessageLookupByLibrary.simpleMessage("Previous move"),
     "Privacy_Choices": MessageLookupByLibrary.simpleMessage("Privacy Choices"),
     "Purchase_Cancelled": MessageLookupByLibrary.simpleMessage(
@@ -597,12 +596,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "Retry_Turning_Point": MessageLookupByLibrary.simpleMessage(
       "Retry the turning point",
     ),
+    "Review": MessageLookupByLibrary.simpleMessage("Review"),
     "Review_Game": MessageLookupByLibrary.simpleMessage("Review Game"),
     "Review_Move_Title": m29,
     "Saving_Ambulance": MessageLookupByLibrary.simpleMessage(
       "Saving Ambulance",
     ),
     "Settings": MessageLookupByLibrary.simpleMessage("Settings"),
+    "Share": MessageLookupByLibrary.simpleMessage("Share"),
     "Share_Result": MessageLookupByLibrary.simpleMessage("Share Result"),
     "Sharing_Result": MessageLookupByLibrary.simpleMessage(
       "Creating result card...",
@@ -632,6 +633,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Theme_Rook_Mate": MessageLookupByLibrary.simpleMessage("Rook mate"),
     "Time_Increment": MessageLookupByLibrary.simpleMessage("Increment"),
     "Time_Limit": MessageLookupByLibrary.simpleMessage("Time Limit"),
+    "Time_Ran_Out": MessageLookupByLibrary.simpleMessage("Time ran out"),
     "Tip": MessageLookupByLibrary.simpleMessage("Suggest a move"),
     "Tip_Button": MessageLookupByLibrary.simpleMessage(
       "Move suggestion button",

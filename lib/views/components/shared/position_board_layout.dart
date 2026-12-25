@@ -41,7 +41,7 @@ class PositionBoardLayout extends StatelessWidget {
             children: [
               ...beforeBoard,
               if (!split) ...[
-                SizedBox(height: spacing),
+                if (beforeBoard.isNotEmpty) SizedBox(height: spacing),
                 Center(
                   child: ConstrainedBox(
                     constraints: BoxConstraints(maxWidth: usableHeight),
@@ -79,6 +79,9 @@ class PositionBoardLayout extends StatelessWidget {
               const SizedBox(width: gap),
               SizedBox(
                 width: math.min(420.0, usableWidth - side),
+                // Controls that open the panel stay level with the board,
+                // however long the text below them is.
+                height: beforeBoard.isEmpty ? side : null,
                 child: content,
               ),
             ],

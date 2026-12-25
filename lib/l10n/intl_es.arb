@@ -110,8 +110,6 @@
   "Full_Game_Review" : "Revisión completa de la partida",
   "Review_Move_Title" : "Jugada {current} de {total}: {classification}",
   "@Review_Move_Title": {"placeholders": {"current": {}, "total": {}, "classification": {}}},
-  "Previous" : "Anterior",
-  "Next" : "Siguiente",
   "Blunder" : "Error grave",
   "Mistake" : "Error",
   "Inaccuracy" : "Imprecisión",
@@ -363,5 +361,9 @@
   "Pause_Replay" : "Pausar",
   "Board_Display" : "Tablero y vista",
   "Assists_And_Feedback" : "Ayudas y sonido",
-  "Play_Vs_AI_From_Here" : "Jugar contra la IA desde aquí"
+  "Play_Vs_AI_From_Here" : "Jugar contra la IA desde aquí",
+  "Draw_Stalemate" : "Tablas · Rey ahogado",
+  "Time_Ran_Out" : "Se agotó el tiempo",
+  "Review" : "Analizar",
+  "Share" : "Compartir"
 }

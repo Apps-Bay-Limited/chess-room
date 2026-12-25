@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:chess_room/generated/l10n.dart';
 import 'package:chess_room/logic/chess_board.dart';
 import 'package:chess_room/model/app_model.dart';
+import 'package:chess_room/model/match_result.dart';
 import 'package:chess_room/views/components/shared/position_board.dart';
 import 'package:chess_room/views/components/shared/ui_sound.dart';
 import 'package:chess_room/views/components/main_menu_view/game_options/side_picker.dart';
@@ -22,17 +23,26 @@ class ResultShareSection extends StatefulWidget {
   });
 
   @override
-  State<ResultShareSection> createState() => _ResultShareSectionState();
+  State<ResultShareSection> createState() => ResultShareSectionState();
 }
 
-class _ResultShareSectionState extends State<ResultShareSection> {
+class ResultShareSectionState extends State<ResultShareSection> {
   final _cardKey = GlobalKey();
   bool _sharing = false;
 
-  Future<void> _shareResult() async {
+  /// Shares the card as an image. On a tablet the share sheet points at
+  /// [origin], the button that was pressed, or else at this section.
+  Future<void> share({Rect? origin}) async {
     if (_sharing) return;
     setState(() => _sharing = true);
     try {
+      final game = widget.appModel.game;
+      if (game == null) return;
+      await precachePositionBoard(
+        context,
+        board: game.board,
+        pieceTheme: widget.appModel.pieceTheme,
+      );
       await WidgetsBinding.instance.endOfFrame;
       final boundary =
           _cardKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
@@ -49,7 +59,7 @@ class _ResultShareSectionState extends State<ResultShareSection> {
       }
 
       final renderBox = context.findRenderObject() as RenderBox?;
-      final shareOrigin = renderBox == null
+      final sectionBounds = renderBox == null
           ? null
           : renderBox.localToGlobal(Offset.zero) & renderBox.size;
       final strings = S.of(context);
@@ -59,7 +69,7 @@ class _ResultShareSectionState extends State<ResultShareSection> {
           text: _resultText(widget.appModel, strings),
           files: [XFile.fromData(bytes, mimeType: 'image/png')],
           fileNameOverrides: const ['chess-room-result.png'],
-          sharePositionOrigin: shareOrigin,
+          sharePositionOrigin: origin ?? sectionBounds,
         ),
       );
     } finally {
@@ -96,14 +106,14 @@ class _ResultShareSectionState extends State<ResultShareSection> {
         const SizedBox(height: 14),
         CupertinoButton.filled(
           key: const ValueKey('share-result-button'),
-          onPressed: withUiSound(context, _sharing ? null : _shareResult),
+          onPressed: withUiSound(context, _sharing ? null : share),
           child: _sharing
               ? Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const CupertinoActivityIndicator(),
                     const SizedBox(width: 10),
-                    Text(strings.Sharing_Result),
+                    Flexible(child: Text(strings.Sharing_Result)),
                   ],
                 )
               : Row(
@@ -111,7 +121,7 @@ class _ResultShareSectionState extends State<ResultShareSection> {
                   children: [
                     const Icon(CupertinoIcons.share),
                     const SizedBox(width: 8),
-                    Text(strings.Share_Result),
+                    Flexible(child: Text(strings.Share_Result)),
                   ],
                 ),
         ),
@@ -194,13 +204,7 @@ class ResultCard extends StatelessWidget {
 
 String _resultText(AppModel appModel, S strings) {
   if (appModel.isDraw) {
-    return switch (appModel.drawReason) {
-      DrawReason.insufficientMaterial => strings.Draw_Insufficient_Material,
-      DrawReason.threefoldRepetition => strings.Draw_Threefold_Repetition,
-      DrawReason.fiftyMoveRule => strings.Draw_Fifty_Move_Rule,
-      DrawReason.agreement => strings.Draw_By_Agreement,
-      DrawReason.stalemate || null => strings.Stalemate,
-    };
+    return MatchResult.drawText(appModel.drawReason, strings);
   }
   if (appModel.resigned) {
     if (appModel.playerCount == 1) return strings.You_Resigned;

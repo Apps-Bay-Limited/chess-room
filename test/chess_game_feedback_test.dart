@@ -857,9 +857,12 @@ void main() {
       for (final move in ['e2e4', 'd7d6', 'f1b5']) {
         await _playMove(tester, game, move);
       }
+      // Announced at once, shown when the bishop has landed.
+      expect(find.bySemanticsLabel('دور الأسود. الأسود في كش'), findsOneWidget);
+      expect(warning, findsNothing);
+      await _pumpFrames(tester);
       expect(warning, findsOneWidget);
       expect(Directionality.of(tester.element(warning)), TextDirection.rtl);
-      expect(find.bySemanticsLabel('دور الأسود. الأسود في كش'), findsOneWidget);
       expect(_cueWidthsAt(game, 'e8'), isEmpty);
       await game.appModel.setHighContrastBoardCues(true);
       await tester.pump();
@@ -869,7 +872,7 @@ void main() {
       expect(warning, findsNothing);
 
       game.undoMove();
-      await tester.pump(_frame);
+      await _pumpFrames(tester);
       expect(warning, findsOneWidget);
       expect(tester.takeException(), isNull);
     } finally {

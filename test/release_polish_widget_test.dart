@@ -234,12 +234,12 @@ void main() {
     final flipped = tester.widget<PositionBoard>(find.byType(PositionBoard));
     expect(flipped.flipped, isTrue);
     expect(chessPositionToFen(flipped.board, Player.player2), fen);
-    expect(find.byKey(const ValueKey('replay-board-1')), findsOneWidget);
+    expect(flipped.board.moveStack, hasLength(1));
     await tester.tap(find.byKey(const ValueKey('replay-flip-board')));
     await tester.pump();
-    expect(tester.widget<PositionBoard>(find.byType(PositionBoard)).flipped,
-        isFalse);
-    expect(find.byKey(const ValueKey('replay-board-1')), findsOneWidget);
+    final restored = tester.widget<PositionBoard>(find.byType(PositionBoard));
+    expect(restored.flipped, isFalse);
+    expect(restored.board.moveStack, hasLength(1));
     expect(tester.takeException(), isNull);
   });
 

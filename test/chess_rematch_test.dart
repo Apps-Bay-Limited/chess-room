@@ -86,9 +86,12 @@ void main() {
     final scroll = tester.state<ScrollableState>(
       find.ancestor(of: _rematch, matching: find.byType(Scrollable)),
     );
-    await Scrollable.ensureVisible(tester.element(_rematch), alignment: 0.4);
+    // The result is in view from the start. Scroll a little, as a player who
+    // looked at the share card would, but leave the button in reach.
+    expect(scroll.position.pixels, 0);
+    expect(_rematch.hitTestable(), findsOneWidget);
+    scroll.position.jumpTo(20);
     await tester.pump();
-    expect(scroll.position.pixels, greaterThan(0));
 
     await tester.tap(_rematch);
     await tester.pump();

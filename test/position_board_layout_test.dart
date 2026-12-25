@@ -60,7 +60,6 @@ void main() {
     await _tap(tester, 'e4');
     tester.view.physicalSize = const Size(320, 680);
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('opening-board-1')), findsOneWidget);
     expect(tester.widget<PositionBoard>(_board).board.moveStack, hasLength(1));
     expect(tester.takeException(), isNull);
   });
